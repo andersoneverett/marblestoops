@@ -1,0 +1,6 @@
+title: Marble Stoops Site Assets
+author: Marble Stoops
+version: 1.0.0
+contributes:
+  filters:
+    - site-assets.lua

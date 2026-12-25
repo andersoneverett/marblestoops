@@ -1,6 +1,6 @@
-read_data <- function(name) {
+read_utf8_csv <- function(path) {
   read.csv(
-    file.path("data", paste0(name, ".csv")),
+    path,
     stringsAsFactors = FALSE,
     colClasses = "character",
     na.strings = NULL,
@@ -8,16 +8,20 @@ read_data <- function(name) {
     fileEncoding = "UTF-8"
   )
 }
+read_data <- function(name) {
+  read_utf8_csv(file.path("data", paste0(name, ".csv")))
+}
 html_escape <- function(x) {
   x <- gsub("&", "&amp;", x, fixed = TRUE)
   x <- gsub("<", "&lt;", x, fixed = TRUE)
   x <- gsub(">", "&gt;", x, fixed = TRUE)
-  gsub('"', "&quot;", x, fixed = TRUE)
+  x <- gsub('"', "&quot;", x, fixed = TRUE)
+  gsub("'", "&#39;", x, fixed = TRUE)
 }
 yaml_escape <- function(x) {
-  x <- gsub("\\s+", " ", trimws(x))
-  x <- gsub('"', "'", x, fixed = TRUE)
-  x
+  x <- gsub("[[:cntrl:]]+|\\s+", " ", trimws(x))
+  x <- gsub("\\", "\\\\", x, fixed = TRUE)
+  gsub('"', '\\"', x, fixed = TRUE)
 }
 regex_escape <- function(x) gsub("([][{}()+*^$.|\\\\?])", "\\\\\\1", x, perl = TRUE)
 slugify <- function(x) gsub("^-+|-+$", "", gsub("[^a-z0-9]+", "-", tolower(x)))
@@ -43,7 +47,7 @@ dataset_required <- c("dataset_id", "title", "chapter", "file_path", "source_id"
 dataset_statuses <- c("active", "planned", "archived")
 chapter_columns <- c("number", "slug", "title", "era", "status", "summary", "path")
 chapter_statuses <- c("In draft", "Published")
-stat_columns <- c("order", "value", "label")
+charter_link_columns <- c("cycle_id", "letter", "article", "section", "note")
 
 read_measures <- function(cycle_id = NULL) {
   m <- read_data("measures")
@@ -59,14 +63,7 @@ published_ballots <- function() {
 
 read_chapters <- function(path = file.path("data", "chapters.csv")) {
   if (!file.exists(path)) stop("Chapters file not found: ", path)
-  ch <- read.csv(
-    path,
-    stringsAsFactors = FALSE,
-    colClasses = "character",
-    na.strings = NULL,
-    check.names = FALSE,
-    fileEncoding = "UTF-8"
-  )
+  ch <- read_utf8_csv(path)
   if (nrow(ch)) {
     ch <- ch[order(suppressWarnings(as.integer(ch$number))), , drop = FALSE]
     rownames(ch) <- NULL
@@ -74,33 +71,39 @@ read_chapters <- function(path = file.path("data", "chapters.csv")) {
   ch
 }
 
-read_stats <- function(path = file.path("data", "stats.csv")) {
-  if (!file.exists(path)) stop("Stats file not found: ", path)
-  st <- read.csv(
-    path,
-    stringsAsFactors = FALSE,
-    colClasses = "character",
-    na.strings = NULL,
-    check.names = FALSE,
-    fileEncoding = "UTF-8"
-  )
-  if (nrow(st)) {
-    st <- st[order(suppressWarnings(as.integer(st$order))), , drop = FALSE]
-    rownames(st) <- NULL
+read_charter_links <- function(path = file.path("data", "charter_links.csv")) {
+  if (!file.exists(path)) {
+    return(data.frame(cycle_id = character(), letter = character(), article = character(), section = character(), note = character(), stringsAsFactors = FALSE))
   }
-  st
+  read_utf8_csv(path)
 }
 
-render_stats_strip <- function(stats = read_stats()) {
-  if (!nrow(stats)) return(invisible(NULL))
-  cards <- vapply(seq_len(nrow(stats)), function(i) {
-    r <- stats[i, ]
-    sprintf(
-      '<div class="stat-card" role="listitem"><span class="stat-value">%s</span><span class="stat-label">%s</span></div>',
-      html_escape(r$value), html_escape(r$label)
-    )
+charter_article_index <- function(charter = read_data("charter")) {
+  stats::setNames(seq_len(nrow(charter)), charter$num)
+}
+
+charter_href <- function(article, section = "", from = "measure", article_index = charter_article_index()) {
+  idx <- unname(article_index[article])
+  if (is.na(idx)) stop("Unknown Charter article in charter_links.csv: '", article, "'")
+  prefix <- if (identical(from, "measure")) "../../../charter/" else if (identical(from, "charter")) "" else "charter/"
+  href <- sprintf("%sarticle-%02d.html", prefix, idx)
+  if (nzchar(section)) href <- paste0(href, "#s-", slugify(section))
+  href
+}
+
+measure_charter_links <- function(m, links = read_charter_links(), article_index = charter_article_index()) {
+  if (!nrow(links)) return(invisible(NULL))
+  rows <- links[links$cycle_id == m$cycle_id & links$letter == m$letter, , drop = FALSE]
+  if (!nrow(rows)) return(invisible(NULL))
+  items <- vapply(seq_len(nrow(rows)), function(i) {
+    r <- rows[i, ]
+    href <- charter_href(r$article, r$section, from = "measure", article_index = article_index)
+    label <- if (nzchar(r$section)) sprintf("Article %s, \u00a7 %s", r$article, r$section) else sprintf("Article %s", r$article)
+    note_html <- if (nzchar(r$note)) paste0(" — ", html_escape(r$note)) else ""
+    sprintf('<li><a href="%s">%s</a>%s</li>', html_escape(href), html_escape(label), note_html)
   }, "")
-  raw_html_block(paste0('<div class="stats-strip" role="list">\n', paste(cards, collapse = "\n"), "\n</div>"))
+  cat("\n## Related City Charter sections\n\n")
+  raw_html_block(paste0('<div class="charter-related"><ul>', paste(items, collapse = ""), "</ul></div>"))
 }
 
 render_chapter_list <- function(chapters = read_chapters()) {
@@ -137,14 +140,7 @@ render_chapter_list <- function(chapters = read_chapters()) {
 # Supplemental dataset registry (data/datasets.csv) and loader for processed .csv / .rds datasets.
 read_datasets <- function(status = NULL, path = file.path("data", "datasets.csv")) {
   if (!file.exists(path)) stop("Dataset registry not found: ", path)
-  d <- read.csv(
-    path,
-    stringsAsFactors = FALSE,
-    colClasses = "character",
-    na.strings = NULL,
-    check.names = FALSE,
-    fileEncoding = "UTF-8"
-  )
+  d <- read_utf8_csv(path)
   if (!is.null(status)) {
     bad <- setdiff(status, dataset_statuses)
     if (length(bad)) stop("Unknown dataset status: ", paste(bad, collapse = ", "))
@@ -154,7 +150,7 @@ read_datasets <- function(status = NULL, path = file.path("data", "datasets.csv"
   d
 }
 
-read_dataset <- function(dataset_id, registry = NULL) {
+read_dataset <- function(dataset_id, registry = NULL, data_dir = "data") {
   d <- if (is.null(registry)) read_datasets() else registry
   row <- d[d$dataset_id == dataset_id, , drop = FALSE]
   if (nrow(row) != 1L) stop("Expected exactly one dataset in data/datasets.csv for dataset_id = '", dataset_id, "'")
@@ -162,12 +158,17 @@ read_dataset <- function(dataset_id, registry = NULL) {
   if (!nzchar(fp) || !file.exists(fp)) {
     stop("Dataset file not found for '", dataset_id, "': ", fp)
   }
-  ext <- tolower(tools::file_ext(fp))
+  base_dir <- normalizePath(data_dir, winslash = "/", mustWork = TRUE)
+  resolved <- normalizePath(fp, winslash = "/", mustWork = TRUE)
+  if (!startsWith(resolved, paste0(base_dir, "/"))) {
+    stop("Dataset path escapes allowed data directory for '", dataset_id, "': ", fp)
+  }
+  ext <- tolower(tools::file_ext(resolved))
   if (identical(ext, "csv")) {
-    return(read.csv(fp, stringsAsFactors = FALSE, check.names = FALSE, fileEncoding = "UTF-8"))
+    return(read.csv(resolved, stringsAsFactors = FALSE, check.names = FALSE, fileEncoding = "UTF-8"))
   }
   if (identical(ext, "rds")) {
-    return(readRDS(fp))
+    return(readRDS(resolved))
   }
   stop("Unsupported dataset format for '", dataset_id, "': ", fp, " (expected .csv or .rds)")
 }
@@ -209,7 +210,19 @@ read_glossary <- function(path = "glossary.yml") {
       }
     }
   }
-  data.frame(term = terms, def = defs, slug = slugify(terms), stringsAsFactors = FALSE)
+  df <- data.frame(term = terms, def = defs, slug = slugify(terms), stringsAsFactors = FALSE)
+  if (nrow(df)) {
+    ord <- order(nchar(df$term), decreasing = TRUE)
+    df <- df[ord, , drop = FALSE]
+    df$key <- tolower(df$term)
+    df$pattern <- paste0("(?i)(?<![A-Za-z0-9_])", regex_escape(df$term), "(?![A-Za-z0-9_])")
+    rownames(df) <- NULL
+  } else {
+    df$key <- character()
+    df$pattern <- character()
+  }
+  attr(df, "glossary_prepared") <- TRUE
+  df
 }
 
 glossary_button_html <- function(term, display, def) {
@@ -223,7 +236,7 @@ glossary_button_html <- function(term, display, def) {
 
 # Splits text into unprotected prose segments and protected segments (tags, links, headings).
 split_protected_segments <- function(text, is_html = FALSE) {
-  if (!nzchar(text)) return(list())
+  if (!nzchar(text)) return(list(texts = character(), protected = logical()))
   pattern <- if (is_html) {
     "(?is)<button\\b[^>]*>.*?</button>|<a\\b[^>]*>.*?</a>|<h[1-6]\\b[^>]*>.*?</h[1-6]>|<[^>]+>"
   } else {
@@ -231,24 +244,33 @@ split_protected_segments <- function(text, is_html = FALSE) {
   }
   m <- gregexpr(pattern, text, perl = TRUE)[[1]]
   if (length(m) == 1L && m[1] == -1L) {
-    return(list(list(text = text, protected = FALSE)))
+    return(list(texts = text, protected = FALSE))
   }
   lens <- attr(m, "match.length")
-  segs <- list()
+  n_max <- 2L * length(m) + 1L
+  texts <- character(n_max)
+  protected <- logical(n_max)
+  k <- 0L
   cursor <- 1L
   for (i in seq_along(m)) {
     start <- m[i]
     end <- start + lens[i] - 1L
     if (start > cursor) {
-      segs[[length(segs) + 1L]] <- list(text = substr(text, cursor, start - 1L), protected = FALSE)
+      k <- k + 1L
+      texts[k] <- substr(text, cursor, start - 1L)
+      protected[k] <- FALSE
     }
-    segs[[length(segs) + 1L]] <- list(text = substr(text, start, end), protected = TRUE)
+    k <- k + 1L
+    texts[k] <- substr(text, start, end)
+    protected[k] <- TRUE
     cursor <- end + 1L
   }
   if (cursor <= nchar(text)) {
-    segs[[length(segs) + 1L]] <- list(text = substr(text, cursor, nchar(text)), protected = FALSE)
+    k <- k + 1L
+    texts[k] <- substr(text, cursor, nchar(text))
+    protected[k] <- FALSE
   }
-  segs
+  list(texts = texts[seq_len(k)], protected = protected[seq_len(k)])
 }
 
 # Links the first occurrence of each glossary.yml term in prose (outside HTML tags, links, and headings).
@@ -256,40 +278,48 @@ link_glossary_terms <- function(text, glossary = NULL, seen = character(), is_ht
   if (!nzchar(text) || is.null(glossary) || !nrow(glossary)) {
     return(list(text = text, seen = seen))
   }
-  ord <- order(nchar(glossary$term), decreasing = TRUE)
-  g <- glossary[ord, , drop = FALSE]
+  if (isTRUE(attr(glossary, "glossary_prepared"))) {
+    g <- glossary
+  } else {
+    g <- glossary[order(nchar(glossary$term), decreasing = TRUE), , drop = FALSE]
+    g$key <- tolower(g$term)
+    g$pattern <- paste0("(?i)(?<![A-Za-z0-9_])", regex_escape(g$term), "(?![A-Za-z0-9_])")
+  }
   segs <- split_protected_segments(text, is_html = is_html)
+  texts <- segs$texts
+  prot <- segs$protected
   for (i in seq_len(nrow(g))) {
-    term <- g$term[i]
-    key <- tolower(term)
+    key <- g$key[i]
     if (key %in% seen) next
-    pat <- paste0("(?i)(?<![A-Za-z0-9_])", regex_escape(term), "(?![A-Za-z0-9_])")
-    matched <- FALSE
-    for (j in seq_along(segs)) {
-      if (isTRUE(segs[[j]]$protected)) next
-      seg_txt <- segs[[j]]$text
+    pat <- g$pattern[i]
+    open_idx <- which(!prot)
+    if (!length(open_idx)) break
+    for (j in open_idx) {
+      seg_txt <- texts[j]
       hit <- regexpr(pat, seg_txt, perl = TRUE)
       if (hit > 0L) {
         len <- attr(hit, "match.length")
         before <- if (hit > 1L) substr(seg_txt, 1L, hit - 1L) else ""
         found <- substr(seg_txt, hit, hit + len - 1L)
         after <- if (hit + len <= nchar(seg_txt)) substr(seg_txt, hit + len, nchar(seg_txt)) else ""
-        replacement <- list()
-        if (nzchar(before)) replacement[[length(replacement) + 1L]] <- list(text = before, protected = FALSE)
-        replacement[[length(replacement) + 1L]] <- list(text = glossary_button_html(term, found, g$def[i]), protected = TRUE)
-        if (nzchar(after)) replacement[[length(replacement) + 1L]] <- list(text = after, protected = FALSE)
-        left <- if (j > 1L) segs[seq_len(j - 1L)] else list()
-        right <- if (j < length(segs)) segs[(j + 1L):length(segs)] else list()
-        segs <- c(left, replacement, right)
+        rep_txt <- c(
+          if (nzchar(before)) before,
+          glossary_button_html(g$term[i], found, g$def[i]),
+          if (nzchar(after)) after
+        )
+        rep_prot <- c(
+          if (nzchar(before)) FALSE,
+          TRUE,
+          if (nzchar(after)) FALSE
+        )
+        texts <- append(texts[-j], rep_txt, after = j - 1L)
+        prot <- append(prot[-j], rep_prot, after = j - 1L)
         seen <- c(seen, key)
-        matched <- TRUE
         break
       }
     }
-    if (matched) next
   }
-  out <- paste(vapply(segs, function(s) s$text, ""), collapse = "")
-  list(text = out, seen = seen)
+  list(text = paste(texts, collapse = ""), seen = seen)
 }
 
 # Preserve every quoted source line, including headings, voting effects, and choices.
@@ -570,7 +600,7 @@ chapter_measures_table <- function(measures, from = "chapters", ballots = NULL) 
 
 # One full page for one measure: summary first, official question, arguments, election result, quiet sources.
 # Rendered directly into static Markdown/HTML by scripts/build_measures.R at ballots/<year>/question-<letter>/index.qmd.
-measure_page <- function(cycle_id, letter, measures = NULL, ballots = NULL, sources = NULL, glossary = NULL) {
+measure_page <- function(cycle_id, letter, measures = NULL, ballots = NULL, sources = NULL, glossary = NULL, charter_links = NULL) {
   m <- if (is.null(measures)) read_measures(cycle_id) else measures[measures$cycle_id == cycle_id, , drop = FALSE]
   m <- m[m$letter == letter, , drop = FALSE]
   if (nrow(m) != 1L) stop("Expected exactly one measure for ", cycle_id, " ", letter)
@@ -581,6 +611,7 @@ measure_page <- function(cycle_id, letter, measures = NULL, ballots = NULL, sour
   b <- b[1, ]
   s <- if (is.null(sources)) read_data("sources") else sources
   g <- if (is.null(glossary)) read_glossary() else glossary
+  cl <- if (is.null(charter_links)) read_charter_links() else charter_links
 
   # Measure pages live at ballots/<year>/question-<letter>/index.qmd (two levels below ballots/index.qmd).
   cat(sprintf('[<span aria-hidden="true">\u2190</span> %s](../../index.qmd#ballot-%s)\n\n', b$title, b$year))
@@ -593,6 +624,7 @@ measure_page <- function(cycle_id, letter, measures = NULL, ballots = NULL, sour
   measure_arguments(m, glossary = g, seen = linked$seen)
   cat("\n## Election result\n\n")
   measure_result(m)
+  measure_charter_links(m, links = cl)
   measure_sources(m, s = s)
 }
 
@@ -605,11 +637,36 @@ ballot_status <- function(ms) {
   "Results partly certified."
 }
 
-# The Ballot Archive page: each ballot with its status line, narrative, and one card per question.
+# The Ballot Archive page: filter controls plus each ballot with its status line, narrative, and one card per question.
 ballot_archive <- function() {
   b <- published_ballots(); m <- read_measures()
+  pub_m <- m[m$cycle_id %in% b$cycle_id, , drop = FALSE]
+  all_topics <- sort(unique(unlist(lapply(pub_m$topics, function(t) trimws(strsplit(t, ";", fixed = TRUE)[[1]])))))
+  all_topics <- all_topics[nzchar(all_topics)]
+  make_options <- function(vals, all_label) {
+    opts <- c(sprintf('<option value="">%s</option>', html_escape(all_label)),
+              vapply(vals, function(v) sprintf('<option value="%s">%s</option>', html_escape(v), html_escape(v)), ""))
+    paste(opts, collapse = "")
+  }
+  controls <- paste0(
+    '<div class="ballot-controls" role="region" aria-label="Filter ballot questions">',
+    '<label class="visually-hidden" for="ballot-filter">Search ballot questions</label>',
+    '<input type="search" id="ballot-filter" class="glossary-search" placeholder="Search questions, topics, or keywords (e.g., housing, bond, Board of Estimates)..." autocomplete="off">',
+    '<div class="ballot-filter-row">',
+    '<label class="ballot-filter-field"><span>Type</span><select id="ballot-type" class="ballot-select">', make_options(measure_types, "All types"), '</select></label>',
+    '<label class="ballot-filter-field"><span>Proposer</span><select id="ballot-proposer" class="ballot-select">', make_options(measure_proposers, "All proposers"), '</select></label>',
+    '<label class="ballot-filter-field"><span>Topic</span><select id="ballot-topic" class="ballot-select">', make_options(all_topics, "All topics"), '</select></label>',
+    '<label class="ballot-filter-field"><span>Outcome</span><select id="ballot-outcome" class="ballot-select">', make_options(c("Passed", "Failed", "Pending"), "All outcomes"), '</select></label>',
+    '<button type="button" id="ballot-reset" class="ballot-reset" hidden>Reset filters</button>',
+    '</div>',
+    sprintf('<p id="ballot-count" class="glossary-count" aria-live="polite">Showing %d of %d questions</p>', nrow(pub_m), nrow(pub_m)),
+    '<p id="ballot-empty" class="result-pending" hidden>No ballot questions match those filters.</p>',
+    '</div>'
+  )
+  raw_html_block(controls)
+
   for (i in seq_len(nrow(b))) {
-    x <- b[i, ]; ms <- m[m$cycle_id == x$cycle_id, , drop = FALSE]
+    x <- b[i, ]; ms <- pub_m[pub_m$cycle_id == x$cycle_id, , drop = FALSE]
     cat(sprintf("\n## %s {#ballot-%s .ballot-heading}\n\n", x$title, x$year))
     raw_html_block(sprintf('<p class="result-pending">%s</p>', html_escape(ballot_status(ms))))
     cat(escape_markdown_dollars(x$intro), "\n\n", sep = "")
@@ -623,18 +680,23 @@ ballot_archive <- function() {
       } else {
         ""
       }
+      outcome_val <- if (nzchar(r$outcome)) r$outcome else "Pending"
       chip_class <- if (identical(r$outcome, "Passed")) "outcome-chip outcome-passed" else if (identical(r$outcome, "Failed")) "outcome-chip outcome-failed" else "outcome-chip"
       chip_html <- if (nzchar(r$outcome)) {
         sprintf('<div class="card-outcome-row"><span class="%s">%s</span>%s</div>', chip_class, html_escape(r$outcome), share_html)
       } else {
         ""
       }
+      topics_norm <- paste(trimws(strsplit(r$topics, ";", fixed = TRUE)[[1]]), collapse = "|")
+      search_hay <- tolower(paste(x$year, paste("question", r$letter), r$type, r$proposer, r$title, r$if_approved, r$topics, r$keywords, outcome_val))
       sprintf(
-        '<a class="charter-card" href="%s/question-%s/"><small>Question %s \u00b7 %s</small><b>%s</b><small>%s</small>%s</a>',
-        x$year, tolower(r$letter), r$letter, html_escape(r$type), html_escape(r$title), html_escape(first_sentence(r$if_approved)), chip_html
+        '<a class="charter-card ballot-card" href="%s/question-%s/" data-type="%s" data-proposer="%s" data-outcome="%s" data-topics="%s" data-search="%s"><small>Question %s \u00b7 %s</small><b>%s</b><small>%s</small>%s</a>',
+        x$year, tolower(r$letter),
+        html_escape(r$type), html_escape(r$proposer), html_escape(outcome_val), html_escape(topics_norm), html_escape(search_hay),
+        r$letter, html_escape(r$type), html_escape(r$title), html_escape(first_sentence(r$if_approved)), chip_html
       )
     }, "")
-    raw_html_block(paste0('<div class="charter-grid">\n', paste(cards, collapse = "\n"), "\n</div>"))
+    raw_html_block(paste0('<div class="charter-grid ballot-grid">\n', paste(cards, collapse = "\n"), "\n</div>"))
   }
 }
 
@@ -642,7 +704,7 @@ ballot_archive <- function() {
 render_pillar_doors <- function() {
   pillars <- list(
     list(
-      title = "Ballot archive",
+      title = "Ballot Archive",
       href = "ballots/index.html",
       cls = "pillar-card pillar-brick",
       desc = "Read what Baltimore's 2024 and 2026 ballot questions actually did, see the arguments on both sides, and check the certified vote."
@@ -676,21 +738,6 @@ render_pillar_doors <- function() {
   raw_html_block(paste0('<div class="pillar-grid">\n', paste(cards, collapse = "\n"), "\n</div>"))
 }
 
-featured_ballot <- function() {
-  b <- published_ballots()
-  if (!nrow(b)) return(invisible(NULL))
-  x <- b[1, ]; count <- sum(read_data("measures")$cycle_id == x$cycle_id)
-  link <- sprintf("ballots/index.qmd#ballot-%s", x$year)
-  cat(
-    '::: {.featured-guide aria-label="Current ballot archive"}\n\n',
-    "[Ballot archive]{.section-label}\n\n",
-    sprintf("## [%s](%s) {.unnumbered}\n\n", x$title, link),
-    sprintf("%d Baltimore City ballot questions. Plain-language explanations, official wording, and sourced results.\n\n", count),
-    sprintf('[Explore the ballot archive <span aria-hidden="true">\u2192</span>](%s){.guide-button}\n\n', link),
-    ":::\n",
-    sep = ""
-  )
-}
 
 # Renders the searchable A-Z Civic Glossary directory for glossary.qmd.
 glossary_directory <- function(path = "glossary.yml") {
@@ -738,34 +785,5 @@ glossary_directory <- function(path = "glossary.yml") {
     )
   }, "")
 
-  filter_script <- paste(
-    "<script>",
-    "document.addEventListener('DOMContentLoaded', function () {",
-    "  var input = document.getElementById('glossary-filter');",
-    "  var count = document.getElementById('glossary-count');",
-    "  if (!input) return;",
-    "  var entries = Array.prototype.slice.call(document.querySelectorAll('.glossary-entry'));",
-    "  var groups = Array.prototype.slice.call(document.querySelectorAll('.glossary-group'));",
-    "  var total = entries.length;",
-    "  input.addEventListener('input', function () {",
-    "    var q = input.value.trim().toLowerCase();",
-    "    var visible = 0;",
-    "    entries.forEach(function (el) {",
-    "      var hay = el.getAttribute('data-search') || '';",
-    "      var show = !q || hay.indexOf(q) !== -1;",
-    "      el.hidden = !show;",
-    "      if (show) visible += 1;",
-    "    });",
-    "    groups.forEach(function (grp) {",
-    "      var any = grp.querySelector('.glossary-entry:not([hidden])');",
-    "      grp.hidden = !any;",
-    "    });",
-    "    if (count) count.textContent = 'Showing ' + visible + ' of ' + total + ' terms';",
-    "  });",
-    "});",
-    "</script>",
-    sep = "\n"
-  )
-
-  raw_html_block(paste(controls, paste(sections, collapse = "\n"), filter_script, sep = "\n"))
+  raw_html_block(paste(controls, paste(sections, collapse = "\n"), sep = "\n"))
 }

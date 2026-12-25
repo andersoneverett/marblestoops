@@ -97,16 +97,40 @@ for (i in seq_len(nrow(ch))) {
   if (!blank(r$path) && !file.exists(r$path)) err("chapters.csv %s: file not found at %s", id, r$path)
 }
 
-st <- read_stats()
-absent <- setdiff(stat_columns, names(st))
-if (length(absent)) stop("data/stats.csv is missing columns: ", paste(absent, collapse = ", "))
-if (!nrow(st)) stop("data/stats.csv has no rows.")
-if (anyDuplicated(st$order)) err("stats.csv: duplicate order")
-for (i in seq_len(nrow(st))) {
-  r <- st[i, ]; id <- if (blank(r$order)) paste("row", i) else r$order
-  for (f in stat_columns) if (blank(r[[f]])) err("stats.csv %s: missing %s", id, f)
-  if (!blank(r$order) && !grepl("^[0-9]+$", r$order)) err("stats.csv %s: order must be a whole number", id)
+cl <- read_charter_links()
+if (file.exists("data/charter_links.csv")) {
+  absent <- setdiff(charter_link_columns, names(cl))
+  if (length(absent)) stop("data/charter_links.csv is missing columns: ", paste(absent, collapse = ", "))
+  if (nrow(cl) > 0L) {
+    charter_meta <- read_data("charter")
+    xml_targets <- NULL
+    if (file.exists("data/charter.xml") && requireNamespace("xml2", quietly = TRUE)) {
+      root <- xml2::read_xml("data/charter.xml")
+      xml2::xml_ns_strip(root)
+      arts <- xml2::xml_find_all(root, "/document/container")
+      xml_targets <- stats::setNames(
+        lapply(arts, function(a) {
+          vapply(xml2::xml_find_all(a, ".//section"), function(s) {
+            n <- xml2::xml_find_first(s, "./num")
+            if (inherits(n, "xml_missing")) "" else trimws(xml2::xml_text(n))
+          }, "")
+        }),
+        vapply(arts, function(a) trimws(xml2::xml_text(xml2::xml_find_first(a, "./num"))), "")
+      )
+    }
+    measure_keys <- paste(m$cycle_id, m$letter)
+    for (i in seq_len(nrow(cl))) {
+      r <- cl[i, ]; id <- paste(r$cycle_id, r$letter)
+      if (!id %in% measure_keys) err("charter_links.csv row %d: measure '%s' is not in measures.csv", i, id)
+      if (blank(r$article) || !r$article %in% charter_meta$num) {
+        err("charter_links.csv row %d (%s): unknown Charter article '%s'", i, id, r$article)
+      } else if (!blank(r$section) && !is.null(xml_targets) && !r$section %in% xml_targets[[r$article]]) {
+        err("charter_links.csv row %d (%s): section '%s' not found in Charter Article %s", i, id, r$section, r$article)
+      }
+    }
+  }
 }
+
 
 for (f in measure_recommended) if (any(blank(m[[f]]))) note("%s is empty for %d of %d measures", f, sum(blank(m[[f]])), nrow(m))
 cited <- unlist(lapply(c(m$arguments_for, m$arguments_against), markdown_urls))

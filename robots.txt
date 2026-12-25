@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://andersoneverett.github.io/marble-stoops/sitemap.xml
+Sitemap: https://andersoneverett.github.io/marblestoops/sitemap.xml

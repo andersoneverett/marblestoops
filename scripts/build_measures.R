@@ -8,6 +8,7 @@ m <- read_measures()
 b <- published_ballots()
 s <- read_data("sources")
 g <- read_glossary()
+cl <- read_charter_links()
 m <- m[m$cycle_id %in% b$cycle_id, , drop = FALSE]
 
 unlink(Sys.glob("ballots/*/question-*"), recursive = TRUE)
@@ -23,7 +24,7 @@ for (i in seq_len(nrow(m))) {
   stopifnot(nrow(x) == 1L)
   dir <- file.path("ballots", x$year, paste0("question-", tolower(r$letter)))
   dir.create(dir, recursive = TRUE, showWarnings = FALSE)
-  body <- capture.output(measure_page(r$cycle_id, r$letter, measures = m, ballots = b, sources = s, glossary = g))
+  body <- capture.output(measure_page(r$cycle_id, r$letter, measures = m, ballots = b, sources = s, glossary = g, charter_links = cl))
   page <- c(
     "---",
     sprintf('title: "Question %s: %s"', r$letter, yaml_escape(r$title)),

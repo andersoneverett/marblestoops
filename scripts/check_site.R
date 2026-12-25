@@ -1,21 +1,29 @@
 # Checks HTML references in the rendered artifact; no external network requests.
 library(xml2)
 
-check_site <- function(root, prefix = "/marble-stoops/") {
+check_site <- function(root, prefix = "/marblestoops/") {
   root <- normalizePath(root, winslash = "/", mustWork = TRUE)
   pages <- list.files(root, pattern = "\\.html?$", recursive = TRUE, full.names = TRUE, ignore.case = TRUE)
   if (!length(pages)) stop("No rendered HTML pages found in ", root)
   errors <- character()
-  cache <- new.env(parent = emptyenv())
-  document <- function(path) {
-    if (!exists(path, envir = cache, inherits = FALSE)) assign(path, read_html(path), envir = cache)
-    get(path, envir = cache, inherits = FALSE)
+  id_cache <- new.env(parent = emptyenv())
+  extract_ids <- function(doc) {
+    unique(c(xml_attr(xml_find_all(doc, "//*[@id]"), "id"), xml_attr(xml_find_all(doc, "//a[@name]"), "name")))
+  }
+  page_ids <- function(path) {
+    if (!exists(path, envir = id_cache, inherits = FALSE)) {
+      assign(path, extract_ids(read_html(path)), envir = id_cache)
+    }
+    get(path, envir = id_cache, inherits = FALSE)
   }
   fail <- function(page, url, reason) {
     errors <<- c(errors, sprintf("%s: %s [%s]", substring(page, nchar(root) + 2L), url, reason))
   }
   for (page in pages) {
-    doc <- document(page)
+    doc <- read_html(page)
+    if (!exists(page, envir = id_cache, inherits = FALSE)) {
+      assign(page, extract_ids(doc), envir = id_cache)
+    }
     urls <- c(
       xml_attr(xml_find_all(doc, "//a[@href] | //area[@href] | //link[@href]"), "href"),
       xml_attr(xml_find_all(doc, "//script[@src] | //img[@src] | //iframe[@src] | //source[@src] | //video[@src] | //audio[@src] | //embed[@src]"), "src"),
@@ -47,9 +55,7 @@ check_site <- function(root, prefix = "/marble-stoops/") {
       }
       target <- normalizePath(target, winslash = "/", mustWork = TRUE)
       if (nzchar(fragment) && tolower(fragment) != "top" && grepl("\\.html?$", target, ignore.case = TRUE)) {
-        dest <- document(target)
-        ids <- c(xml_attr(xml_find_all(dest, "//*[@id]"), "id"), xml_attr(xml_find_all(dest, "//a[@name]"), "name"))
-        if (!utils::URLdecode(fragment) %in% ids) fail(page, url, "missing HTML fragment target")
+        if (!utils::URLdecode(fragment) %in% page_ids(target)) fail(page, url, "missing HTML fragment target")
       }
     }
   }
@@ -61,7 +67,7 @@ self_test <- function() {
   dir.create(root)
   on.exit(unlink(root, recursive = TRUE), add = TRUE)
   dir.create(file.path(root, "nested"))
-  writeLines('<html><body id="home"><a href="nested/#section">Nested</a><a href="/marble-stoops/nested/index.html?view=1#section">Root</a><a href="#home">Here</a><a href="https://example.org/">External</a></body></html>', file.path(root, "index.html"))
+  writeLines('<html><body id="home"><a href="nested/#section">Nested</a><a href="/marblestoops/nested/index.html?view=1#section">Root</a><a href="#home">Here</a><a href="https://example.org/">External</a></body></html>', file.path(root, "index.html"))
   writeLines('<html><body id="section"><a href="../#home">Back</a></body></html>', file.path(root, "nested", "index.html"))
   stopifnot(length(check_site(root)) == 0L)
   writeLines('<html><body><a href="missing.html">Missing file</a><a href="nested/#absent">Missing anchor</a><script src="missing.js"></script></body></html>', file.path(root, "index.html"))
@@ -75,7 +81,7 @@ if (identical(args, "--self-test")) {
   self_test()
 } else {
   root <- if (length(args)) args[1] else "docs"
-  prefix <- if (length(args) > 1L) args[2] else "/marble-stoops/"
+  prefix <- if (length(args) > 1L) args[2] else "/marblestoops/"
   errors <- check_site(root, prefix)
   if (length(errors)) {
     for (error in errors) message("ERROR: ", error)

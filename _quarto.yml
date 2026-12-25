@@ -5,6 +5,9 @@ project:
   resources:
     - robots.txt
     - images/hero-stoops.png
+    - images/hero-stoops-640.webp
+    - images/hero-stoops-1152.webp
+    - images/og-stoops.jpg
   pre-render:
     - Rscript scripts/check.R
     - Rscript scripts/test_publication.R
@@ -24,8 +27,9 @@ glossary:
   show: true
 website:
   title: "Marble Stoops"
-  site-url: "https://andersoneverett.github.io/marble-stoops"
+  site-url: "https://andersoneverett.github.io/marblestoops"
   description: "Baltimore's ballot questions in plain language, a searchable City Charter, and a plain-language civic glossary."
+  image: images/og-stoops.jpg
   open-graph: true
   navbar:
     pinned: true
@@ -33,7 +37,7 @@ website:
     search: true
     left:
       - href: ballots/index.qmd
-        text: Ballot archive
+        text: Ballot Archive
       - href: charter/index.qmd
         text: City Charter
       - href: glossary.qmd
@@ -64,7 +68,7 @@ website:
   page-footer:
     left: 'Marble Stoops · Everett Anderson · `<span id="bb-year">2026</span>`{=html}'
     right:
-      - text: Ballot archive
+      - text: Ballot Archive
         href: ballots/index.qmd
       - text: City Charter
         href: charter/index.qmd
@@ -74,71 +78,14 @@ website:
         href: about.qmd
       - text: Privacy
         href: privacy.qmd
+filters:
+  - site-assets
 format:
   html:
     theme: [cosmo, styles.scss]
     toc: false
     lang: en
     link-external-newwindow: true
-    include-in-header:
-      - text: |
-          <link rel="preconnect" href="https://fonts.googleapis.com">
-          <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-          <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;0,9..144,800;1,9..144,600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Public+Sans:wght@500;600;700&display=swap" rel="stylesheet">
-    include-after-body:
-      - text: |
-          <script>
-          document.addEventListener("DOMContentLoaded", function () {
-            var el = document.getElementById("bb-year");
-            if (el) el.textContent = String(new Date().getFullYear());
-
-            function closeGlossaries(except) {
-              document.querySelectorAll("button.glossary.is-open").forEach(function (btn) {
-                if (btn !== except) {
-                  btn.classList.remove("is-open", "align-right");
-                  btn.setAttribute("aria-expanded", "false");
-                  var def = btn.querySelector(".def");
-                  if (def) def.hidden = true;
-                }
-              });
-            }
-
-            document.addEventListener("click", function (event) {
-              var btn = event.target.closest("button.glossary");
-              if (!btn) {
-                closeGlossaries(null);
-                return;
-              }
-              if (event.target.closest(".def")) return;
-              var wasOpen = btn.classList.contains("is-open");
-              closeGlossaries(btn);
-              var def = btn.querySelector(".def");
-              if (wasOpen) {
-                btn.classList.remove("is-open", "align-right");
-                btn.setAttribute("aria-expanded", "false");
-                if (def) def.hidden = true;
-              } else {
-                btn.classList.add("is-open");
-                btn.setAttribute("aria-expanded", "true");
-                if (def) {
-                  def.hidden = false;
-                  var rect = def.getBoundingClientRect();
-                  if (rect.right > window.innerWidth - 12) {
-                    btn.classList.add("align-right");
-                  }
-                }
-              }
-            });
-
-            document.addEventListener("keydown", function (event) {
-              if (event.key === "Escape") {
-                var openBtn = document.querySelector("button.glossary.is-open");
-                closeGlossaries(null);
-                if (openBtn) openBtn.focus();
-              }
-            });
-          });
-          </script>
 execute:
   echo: false
   warning: false

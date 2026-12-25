@@ -638,7 +638,7 @@ mark.search-match,
   max-width: none;
 }
 
-/* Ballot archive & measure pages */
+/* Ballot Archive & measure pages */
 h2.ballot-heading {
   font-size: 1.65rem;
   margin-top: 2.8rem;
@@ -1231,5 +1231,169 @@ button.glossary.is-open .def {
   .charter-para .charter-para {
     margin-left: 0.9rem;
     padding-left: 0.65rem;
+  }
+}
+
+/* Ballot Archive filter controls */
+.ballot-controls {
+  background-color: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 0.4rem;
+  padding: 1rem 1.15rem;
+  margin: 1.2rem 0 1.8rem;
+}
+
+.ballot-filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+}
+
+.ballot-filter-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  flex: 1 1 11rem;
+  font-family: var(--font-ui);
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+
+.ballot-select {
+  min-height: 44px;
+  padding: 0.45rem 0.65rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 0.3rem;
+  background-color: var(--marble);
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.ballot-reset {
+  min-height: 44px;
+  padding: 0.45rem 0.95rem;
+  border: 1px solid var(--brick);
+  border-radius: 0.3rem;
+  background-color: transparent;
+  color: var(--brick);
+  font-family: var(--font-ui);
+  font-size: 0.86rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ballot-reset:hover {
+  background-color: var(--brick-bg);
+}
+
+/* Bidirectional Charter <-> Ballot cross-links */
+.charter-related {
+  background-color: var(--paper);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--brick);
+  padding: 0.85rem 1.1rem;
+  border-radius: 0.35rem;
+  font-family: var(--font-ui);
+  font-size: 0.88rem;
+  color: var(--ink-soft);
+  margin: 0.9rem 0 1.35rem;
+}
+
+.charter-related strong {
+  display: block;
+  font-size: 0.78rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink);
+  margin-bottom: 0.45rem;
+}
+
+.charter-related ul {
+  margin: 0;
+  padding-left: 1.15rem;
+}
+
+.charter-related li {
+  margin-bottom: 0.35rem;
+}
+
+.charter-related li:last-child {
+  margin-bottom: 0;
+}
+
+/* Print stylesheet for community meetings, classrooms, and handouts */
+@media print {
+  .navbar,
+  .nav-footer,
+  #quarto-sidebar,
+  #quarto-margin-sidebar,
+  .glossary-controls,
+  .ballot-controls,
+  .ms-actions,
+  .quarto-page-breadcrumbs,
+  .nav-page {
+    display: none !important;
+  }
+
+  html,
+  body {
+    background-color: #FFFFFF !important;
+    color: #000000 !important;
+    font-size: 10.5pt;
+    line-height: 1.5;
+  }
+
+  main.content,
+  .top-level main.content,
+  .chapter-page main.content,
+  .measure-page main.content {
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  a {
+    color: inherit !important;
+    text-decoration: underline;
+  }
+
+  .result-card,
+  .decision-grid .arg,
+  .official-quote,
+  .charter-card,
+  .glossary-entry,
+  .source-note,
+  .charter-note {
+    break-inside: avoid;
+    page-break-inside: avoid;
+    background-color: #FFFFFF !important;
+    box-shadow: none !important;
+  }
+
+  .decision-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+  }
+
+  .vote-bar,
+  .vote-bar span,
+  .outcome-chip,
+  .result-outcome {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  button.glossary {
+    border-bottom: none;
+    background: transparent !important;
+  }
+
+  button.glossary .def {
+    display: none !important;
   }
 }

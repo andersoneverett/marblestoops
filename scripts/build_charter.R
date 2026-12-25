@@ -1,12 +1,49 @@
 # Builds the Charter pages (charter/*.qmd) from data/charter.xml. Runs before `quarto render`.
 library(xml2)
+source("R/publication.R")
+glossary <- read_glossary()
+charter_links <- read_charter_links()
+all_measures <- read_measures()
+pub_ballots <- published_ballots()
+
+render_related_measures <- function(rows, heading = "Related ballot measures") {
+  if (!nrow(rows)) return("")
+  items <- vapply(seq_len(nrow(rows)), function(k) {
+    r <- rows[k, ]
+    m <- all_measures[all_measures$cycle_id == r$cycle_id & all_measures$letter == r$letter, , drop = FALSE]
+    b <- pub_ballots[pub_ballots$cycle_id == r$cycle_id, , drop = FALSE]
+    if (nrow(m) != 1L || nrow(b) != 1L) return("")
+    href <- sprintf("../ballots/%s/question-%s/", b$year[1], tolower(m$letter[1]))
+    outcome_html <- if (nzchar(m$outcome[1])) {
+      cls <- if (identical(m$outcome[1], "Passed")) "outcome-chip outcome-passed" else "outcome-chip outcome-failed"
+      sprintf(' <span class="%s">%s</span>', cls, esc(m$outcome[1]))
+    } else {
+      ""
+    }
+    note_html <- if (nzchar(r$note)) paste0(" — ", esc(r$note)) else ""
+    sprintf('<li><a href="%s">%s Question %s: %s</a>%s%s</li>', href, esc(b$year[1]), esc(m$letter[1]), esc(m$title[1]), outcome_html, note_html)
+  }, "")
+  items <- items[nzchar(items)]
+  if (!length(items)) return("")
+  paste0(
+    "```{=html}\n<div class=\"charter-related\"><strong>", esc(heading), "</strong><ul>",
+    paste(items, collapse = ""),
+    "</ul></div>\n```\n"
+  )
+}
 
 out_dir <- if (length(commandArgs(TRUE))) commandArgs(TRUE)[[1]] else "charter"
 CITY <- "https://codes.baltimorecity.gov/us/md/cities/baltimore/charter"
 
 `%||%` <- function(x, y) if (length(x) == 0 || is.na(x) || !nzchar(x)) y else x
 slug <- function(s) gsub("^-+|-+$", "", gsub("[^a-z0-9]+", "-", tolower(s)))
-esc <- function(s) gsub(">", "&gt;", gsub("<", "&lt;", gsub("&", "&amp;", s, fixed = TRUE), fixed = TRUE), fixed = TRUE)
+esc <- function(s) {
+  s <- gsub("&", "&amp;", s, fixed = TRUE)
+  s <- gsub("<", "&lt;", s, fixed = TRUE)
+  s <- gsub(">", "&gt;", s, fixed = TRUE)
+  s <- gsub('"', "&quot;", s, fixed = TRUE)
+  gsub("'", "&#39;", s, fixed = TRUE)
+}
 txt <- function(el, path) {
   n <- xml_find_first(el, path)
   if (inherits(n, "xml_missing")) "" else xml_text(n)
@@ -17,8 +54,13 @@ title_of <- function(n) {
   h <- txt(n, "./heading")
   if (nzchar(h)) paste0(t, " \u2014 ", h) else t
 }
+yaml_esc <- function(x) {
+  x <- gsub("[[:cntrl:]]+|\\s+", " ", trimws(x))
+  x <- gsub("\\", "\\\\", x, fixed = TRUE)
+  gsub('"', '\\"', x, fixed = TRUE)
+}
 front <- function(title, extra = "") {
-  paste0('---\ntitle: "', gsub('"', "'", title), '"\n', extra, "---\n")
+  paste0('---\ntitle: "', yaml_esc(title), '"\n', extra, "---\n")
 }
 
 if (!file.exists("data/charter.xml")) stop("Missing data/charter.xml")
@@ -35,16 +77,22 @@ if (!length(articles)) stop("No articles found in data/charter.xml")
 nums <- vapply(articles, txt, "", "./num")
 
 sections <- function(node, trail = character()) {
-  out <- list()
-  for (n in kids(node)) {
-    nm <- xml_name(n)
-    if (nm == "section") {
-      out[[length(out) + 1]] <- list(trail = trail, node = n)
-    } else if (nm == "container") {
-      out <- c(out, sections(n, c(trail, title_of(n))))
+  acc <- new.env(parent = emptyenv())
+  acc$items <- list()
+  acc$n <- 0L
+  walk <- function(nd, tr) {
+    for (n in kids(nd)) {
+      nm <- xml_name(n)
+      if (nm == "section") {
+        acc$n <- acc$n + 1L
+        acc$items[[acc$n]] <- list(trail = tr, node = n)
+      } else if (nm == "container") {
+        walk(n, c(tr, title_of(n)))
+      }
     }
   }
-  out
+  walk(node, trail)
+  acc$items
 }
 article_sections <- lapply(articles, sections)
 section_targets <- lapply(article_sections, function(ss) vapply(ss, function(s) slug(txt(s$node, "./num")), ""))
@@ -64,36 +112,41 @@ cite_href <- function(path) {
   href
 }
 
-inline <- function(el) {
+inline <- function(el, cite_map = NULL) {
   parts <- lapply(as.list(xml_contents(el)), function(n) {
     type <- xml_type(n)
     if (type %in% c("text", "cdata")) return(esc(xml_text(n)))
     if (type != "element") return("")
-    inner <- inline(n)
-    href <- if (xml_name(n) == "cite") cite_href(xml_attr(n, "path")) else NA_character_
+    inner <- inline(n, cite_map = cite_map)
+    href <- if (xml_name(n) == "cite") {
+      p <- xml_attr(n, "path") %||% ""
+      if (!is.null(cite_map) && nzchar(p) && p %in% names(cite_map)) cite_map[[p]] else cite_href(p)
+    } else {
+      NA_character_
+    }
     if (is.na(href)) inner else sprintf('<a href="%s">%s</a>', href, inner)
   })
   paste(unlist(parts), collapse = "")
 }
 
-blocks <- function(el) {
+blocks <- function(el, cite_map = NULL) {
   out <- vapply(kids(el), function(n) {
     switch(xml_name(n),
-      text = paste0("<p>", inline(n), "</p>"),
+      text = paste0("<p>", inline(n, cite_map = cite_map), "</p>"),
       para = {
         num <- txt(n, "./num")
         hd <- txt(n, "./heading")
         lead <- trimws(paste0(c(if (nzchar(num)) paste0("<strong>", esc(num), "</strong> "), if (nzchar(hd)) esc(hd)), collapse = ""))
-        paste0('<div class="charter-para">', if (nzchar(lead)) paste0("<p>", lead, "</p>"), blocks(n), "</div>")
+        paste0('<div class="charter-para">', if (nzchar(lead)) paste0("<p>", lead, "</p>"), blocks(n, cite_map = cite_map), "</div>")
       },
       annotations = {
         a <- kids(n)
         if (!length(a)) "" else paste0("<p><small>",
           paste(unique(vapply(a, function(x) xml_attr(x, "type") %||% "Note", "")), collapse = ", "), ": ",
-          paste(vapply(a, inline, ""), collapse = "; "), "</small></p>")
+          paste(vapply(a, inline, "", cite_map = cite_map), collapse = "; "), "</small></p>")
       },
       prefix = , num = , heading = , meta = "",
-      paste0("<p>", inline(n), "</p>"))
+      paste0("<p>", inline(n, cite_map = cite_map), "</p>"))
   }, "")
   paste(out[nzchar(out)], collapse = "\n")
 }
@@ -120,28 +173,51 @@ for (i in seq_along(articles)) {
   note <- info$note[match(nums[i], info$num)] %||% ""
   cites <- unique(xml_attr(xml_find_all(a, ".//cite"), "path"))
   cites <- cites[!is.na(cites) & nzchar(trimws(cites))]
-  unresolved <- cites[vapply(cites, function(path) is.na(cite_href(path)), logical(1))]
+  cite_map <- stats::setNames(vapply(cites, cite_href, NA_character_), cites)
+  unresolved <- cites[is.na(cite_map)]
   if (length(unresolved)) {
     note <- paste(note, "Some source cross-references have no matching local target in this release and are preserved as plain text rather than linked. Consult the official source when following those references.")
     message("Unresolved source citations in Article ", nums[i], ": ", paste(unresolved, collapse = ", "))
   }
-  page <- c(front(title_of(a), meta), source_note(paste0(CITY, "/", nums[i]), note))
+  art_links <- charter_links[charter_links$article == nums[i] & !nzchar(charter_links$section), , drop = FALSE]
+  art_related <- render_related_measures(art_links, heading = "Related ballot measures affecting this article")
+  page_parts <- vector("list", 3L + 5L * length(secs))
+  pk <- 2L
+  page_parts[[1L]] <- front(title_of(a), meta)
+  page_parts[[2L]] <- source_note(paste0(CITY, "/", nums[i]), note)
+  if (nzchar(art_related)) {
+    pk <- pk + 1L
+    page_parts[[pk]] <- art_related
+  }
   last <- character()
+  article_seen <- character()
   for (s in secs) {
     if (length(s$trail) && !identical(s$trail, last)) {
-      page <- c(page, paste0("\n## ", paste(s$trail, collapse = " / "), "\n"))
+      pk <- pk + 1L
+      page_parts[[pk]] <- paste0("\n## ", paste(s$trail, collapse = " / "), "\n")
     }
     last <- s$trail
     num <- txt(s$node, "./num")
     if (identical(nums[i], "I") && identical(num, "19") && !"18" %in% section_targets[[i]]) {
-      page <- c(page, "\n::: {.charter-note}\nNote: Section 18 is omitted in the City of Baltimore Law Library release.\n:::\n")
+      pk <- pk + 1L
+      page_parts[[pk]] <- "\n::: {.charter-note}\nNote: Section 18 is omitted in the City of Baltimore Law Library release.\n:::\n"
     }
     level <- if (length(s$trail)) "###" else "##"
-    page <- c(page,
-              sprintf("\n%s \u00a7 %s. %s {#s-%s}\n", level, num, txt(s$node, "./heading"), slug(num)),
-              paste0("```{=html}\n", clean_charter_html(blocks(s$node)), "\n```\n"))
+    pk <- pk + 1L
+    page_parts[[pk]] <- sprintf("\n%s \u00a7 %s. %s {#s-%s}\n", level, num, txt(s$node, "./heading"), slug(num))
+    sec_links <- charter_links[charter_links$article == nums[i] & charter_links$section == num, , drop = FALSE]
+    sec_related <- render_related_measures(sec_links, heading = "Related ballot measures")
+    if (nzchar(sec_related)) {
+      pk <- pk + 1L
+      page_parts[[pk]] <- sec_related
+    }
+    sec_html <- clean_charter_html(blocks(s$node, cite_map = cite_map))
+    linked <- link_glossary_terms(sec_html, glossary = glossary, seen = article_seen, is_html = TRUE)
+    article_seen <- linked$seen
+    pk <- pk + 1L
+    page_parts[[pk]] <- paste0("```{=html}\n", linked$text, "\n```\n")
   }
-  writeLines(page, sprintf("%s/article-%02d.qmd", out_dir, i), useBytes = TRUE)
+  writeLines(unlist(page_parts[seq_len(pk)], use.names = FALSE), sprintf("%s/article-%02d.qmd", out_dir, i), useBytes = TRUE)
 }
 
 cards <- vapply(seq_along(articles), function(i) {

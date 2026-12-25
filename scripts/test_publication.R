@@ -154,22 +154,28 @@ local({
     nrow(read_datasets(status = "active", path = tmp_reg_path)) == 2L,
     nrow(read_datasets(status = "planned", path = tmp_reg_path)) == 1L
   )
-  loaded_csv <- read_dataset("tmp-csv", registry = tmp_reg)
-  loaded_rds <- read_dataset("tmp-rds", registry = tmp_reg)
+  loaded_csv <- read_dataset("tmp-csv", registry = tmp_reg, data_dir = tmp_dir)
+  loaded_rds <- read_dataset("tmp-rds", registry = tmp_reg, data_dir = tmp_dir)
   stopifnot(
     identical(loaded_csv$neighborhood, sample_df$neighborhood),
     identical(as.integer(loaded_csv$count), sample_df$count),
     identical(loaded_rds, sample_df)
   )
-  bad_ds_id <- tryCatch({ read_dataset("nonexistent", registry = tmp_reg); FALSE }, error = function(e) TRUE)
-  bad_ds_file <- tryCatch({ read_dataset("tmp-planned", registry = tmp_reg); FALSE }, error = function(e) TRUE)
-  stopifnot(isTRUE(bad_ds_id), isTRUE(bad_ds_file))
+  bad_ds_id <- tryCatch({ read_dataset("nonexistent", registry = tmp_reg, data_dir = tmp_dir); FALSE }, error = function(e) TRUE)
+  bad_ds_file <- tryCatch({ read_dataset("tmp-planned", registry = tmp_reg, data_dir = tmp_dir); FALSE }, error = function(e) TRUE)
+  bad_ds_escape <- tryCatch({ read_dataset("tmp-csv", registry = tmp_reg); FALSE }, error = function(e) TRUE)
+  stopifnot(isTRUE(bad_ds_id), isTRUE(bad_ds_file), isTRUE(bad_ds_escape))
 })
 
-# Homepage & public pillar checks: read_chapters(), read_stats(), render_pillar_doors()
+# Security escaping checks: html_escape() and yaml_escape()
+stopifnot(
+  identical(html_escape("A & B <\"C\"> 'D'"), "A &amp; B &lt;&quot;C&quot;&gt; &#39;D&#39;"),
+  identical(yaml_escape('Line 1\n"Quote" \\ end'), 'Line 1 \\"Quote\\" \\\\ end')
+)
+
+# Homepage & public pillar checks: read_chapters(), render_pillar_doors()
 chs <- read_chapters()
-sts <- read_stats()
-stopifnot(nrow(chs) == 5L, nrow(sts) == 3L, all(chs$status == "In draft"))
+stopifnot(nrow(chs) == 5L, all(chs$status == "In draft"))
 pillar_html <- paste(capture.output(render_pillar_doors()), collapse = "\n")
 stopifnot(
   grepl('class="pillar-grid"', pillar_html, fixed = TRUE),
@@ -180,4 +186,24 @@ stopifnot(
   !grepl('style=', pillar_html, fixed = TRUE)
 )
 
-message("Publication regression checks passed for ", nrow(m), " measures, ", nrow(gl), " glossary terms, ", nrow(chs), " chapters, and dataset loaders.")
+# Ballot Archive filter controls & card data attribute checks
+archive_html <- paste(capture.output(ballot_archive()), collapse = "\n")
+stopifnot(
+  grepl('id="ballot-filter"', archive_html, fixed = TRUE),
+  grepl('id="ballot-type"', archive_html, fixed = TRUE),
+  grepl('id="ballot-topic"', archive_html, fixed = TRUE),
+  grepl('data-proposer="Citizen Petition"', archive_html, fixed = TRUE),
+  grepl('data-outcome="Passed"', archive_html, fixed = TRUE)
+)
+
+# Charter <-> Ballot cross-link checks
+cl <- read_charter_links()
+stopifnot(nrow(cl) >= 1L, all(charter_link_columns %in% names(cl)))
+stopifnot(
+  grepl("../../../charter/article-03.html#s-2", page_2024_h, fixed = TRUE),
+  grepl("../../../charter/article-03.html#s-7", page_2024_h, fixed = TRUE)
+)
+page_2026_a <- paste(capture.output(measure_page("2026-general", "A")), collapse = "\n")
+stopifnot(!grepl("## Charter sections", page_2026_a, fixed = TRUE))
+
+message("Publication regression checks passed for ", nrow(m), " measures, ", nrow(gl), " glossary terms, ", nrow(chs), " chapters, ", nrow(cl), " charter links, and dataset loaders.")

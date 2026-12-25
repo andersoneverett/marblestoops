@@ -8,7 +8,6 @@ Imports:
     knitr,
     rmarkdown,
     xml2,
-    ggplot2
-Suggests:
+    ggplot2,
     yaml
 Encoding: UTF-8

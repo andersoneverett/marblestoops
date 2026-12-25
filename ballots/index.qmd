@@ -1,5 +1,5 @@
 ---
-title: "Ballot archive"
+title: "Ballot Archive"
 subtitle: "Baltimore City questions from 2024 and 2026, in plain language."
 description: "Official wording, plain-language summaries, sourced arguments, and certified vote totals for Baltimore City ballot questions from 2024 and 2026."
 page-layout: article

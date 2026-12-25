@@ -1,7 +1,7 @@
 -- Local Quarto shortcode extension compatible with `glossary:` in _quarto.yml
 -- and `{{< glossary "term" >}}` / `{{< glossary "term" display="Label" >}}`.
 
-local cache = nil
+local cache = {}
 
 local function trim(s)
   return (s:gsub("^%s+", ""):gsub("%s+$", ""))
@@ -12,6 +12,7 @@ local function html_escape(s)
   s = s:gsub("<", "&lt;")
   s = s:gsub(">", "&gt;")
   s = s:gsub('"', "&quot;")
+  s = s:gsub("'", "&#39;")
   return s
 end
 
@@ -25,7 +26,25 @@ local function unquote(s)
   return s
 end
 
+local function is_safe_relative_path(path)
+  if not path or path == "" then
+    return false
+  end
+  if path:sub(1, 1) == "/" or path:sub(1, 1) == "\\" or path:match("^[A-Za-z]:") then
+    return false
+  end
+  for seg in path:gmatch("[^/\\]+") do
+    if seg == ".." then
+      return false
+    end
+  end
+  return true
+end
+
 local function open_glossary(path)
+  if not is_safe_relative_path(path) then
+    return nil
+  end
   local candidates = {}
   if quarto and quarto.project and quarto.project.directory then
     table.insert(candidates, quarto.project.directory .. "/" .. path)
@@ -44,13 +63,14 @@ local function open_glossary(path)
 end
 
 local function load_glossary(path)
-  if cache ~= nil then
-    return cache
+  if cache[path] ~= nil then
+    return cache[path]
   end
-  cache = {}
+  local entries = {}
+  cache[path] = entries
   local file = open_glossary(path)
   if not file then
-    return cache
+    return entries
   end
   for line in file:lines() do
     local clean = trim(line)
@@ -59,12 +79,12 @@ local function load_glossary(path)
       if key and val then
         key = unquote(key)
         val = unquote(val)
-        cache[key:lower()] = { term = key, def = val }
+        entries[key:lower()] = { term = key, def = val }
       end
     end
   end
   file:close()
-  return cache
+  return entries
 end
 
 local function meta_string(val, default)

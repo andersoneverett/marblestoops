@@ -18,7 +18,6 @@ run_step <- function(label, cmd, cmd_args) {
 
 run_step("Building Charter pages", rscript, "scripts/build_charter.R")
 run_step("Building measure pages", rscript, "scripts/build_measures.R")
-run_step("Validating data", rscript, "scripts/check.R")
 
 quarto <- Sys.which("quarto")
 if (!nzchar(quarto)) {

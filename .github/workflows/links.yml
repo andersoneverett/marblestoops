@@ -8,12 +8,28 @@ permissions:
 jobs:
   links:
     runs-on: ubuntu-24.04
+    timeout-minutes: 15
     steps:
       - name: Check out publication
-        uses: actions/checkout@v6
-      - name: Set up R
-        uses: r-lib/actions/setup-r@v2
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - name: Check external links with lychee
+        uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
         with:
-          r-version: release
-      - name: Check links
-        run: Rscript scripts/check.R --links --strict
+          fail: true
+          jobSummary: true
+          args: >-
+            --no-progress
+            --scheme http
+            --scheme https
+            --max-retries 2
+            --retry-wait-time 2
+            --exclude '^https://andersoneverett\.github\.io/marblestoops'
+            data/sources.csv
+            glossary.yml
+            index.qmd
+            about.qmd
+            privacy.qmd
+            glossary.qmd
+            ballots/index.qmd
+            charter/index.qmd
+            '_ballot_text/*.md'
