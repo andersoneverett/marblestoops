@@ -119,9 +119,31 @@ stopifnot(
 
 # Glossary checks
 gl <- read_glossary()
-for (term in c("asset-based community development", "ground rent", "restrictive covenant", "redlining", "urban renewal", "tax increment financing")) {
+for (term in c(
+  "asset-based community development", "ground rent", "restrictive covenant",
+  "redlining", "urban renewal", "tax increment financing",
+  "Ordinance of Estimates", "general obligation bond", "Payment in Lieu of Taxes",
+  "tax sale", "community land trust", "referendum"
+)) {
   stopifnot(term %in% gl$term)
 }
+# Plural & case-sensitive acronym matching checks
+gl_linked <- link_glossary_terms("The City Council passed two ordinances and a TIF, plus a PILOT agreement.", glossary = gl)$text
+stopifnot(
+  grepl('data-glossary-term="ordinance">ordinances<', gl_linked, fixed = TRUE),
+  grepl('data-glossary-term="tax increment financing">TIF<', gl_linked, fixed = TRUE),
+  grepl('data-glossary-term="Payment in Lieu of Taxes">PILOT<', gl_linked, fixed = TRUE)
+)
+gl_pilot_lower <- link_glossary_terms("The city launched a pilot program.", glossary = gl)$text
+stopifnot(!grepl('data-glossary-term="Payment in Lieu of Taxes"', gl_pilot_lower, fixed = TRUE))
+
+# Glossary directory anchors & ballot measure backlinks
+gl_dir_html <- paste(capture.output(glossary_directory()), collapse = "\n")
+stopifnot(
+  grepl('id="term-ordinance-of-estimates"', gl_dir_html, fixed = TRUE),
+  grepl('class="glossary-refs"', gl_dir_html, fixed = TRUE),
+  grepl('href="ballots/2026/question-f/"', gl_dir_html, fixed = TRUE)
+)
 
 # Supplemental dataset registry & loader checks: read_datasets() and read_dataset()
 ds <- read_datasets()

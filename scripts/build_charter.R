@@ -181,13 +181,28 @@ for (i in seq_along(articles)) {
   }
   art_links <- charter_links[charter_links$article == nums[i] & !nzchar(charter_links$section), , drop = FALSE]
   art_related <- render_related_measures(art_links, heading = "Related ballot measures affecting this article")
-  page_parts <- vector("list", 3L + 5L * length(secs))
+  has_filter <- length(secs) >= 12L
+  page_parts <- vector("list", 5L + 5L * length(secs))
   pk <- 2L
   page_parts[[1L]] <- front(title_of(a), meta)
   page_parts[[2L]] <- source_note(paste0(CITY, "/", nums[i]), note)
   if (nzchar(art_related)) {
     pk <- pk + 1L
     page_parts[[pk]] <- art_related
+  }
+  if (has_filter) {
+    pk <- pk + 1L
+    page_parts[[pk]] <- sprintf(
+      paste0(
+        "```{=html}\n",
+        '<div class="charter-filter-bar" role="region" aria-label="Filter sections in this article">',
+        '<label class="visually-hidden" for="charter-section-filter">Filter sections in this article</label>',
+        '<input type="search" id="charter-section-filter" class="glossary-search" placeholder="Filter sections in this article (e.g., budget, water, procurement)..." autocomplete="off">',
+        '<p id="charter-section-count" class="glossary-count" aria-live="polite">Showing %d of %d sections</p>',
+        "</div>\n```\n"
+      ),
+      length(secs), length(secs)
+    )
   }
   last <- character()
   article_seen <- character()
@@ -216,6 +231,10 @@ for (i in seq_along(articles)) {
     article_seen <- linked$seen
     pk <- pk + 1L
     page_parts[[pk]] <- paste0("```{=html}\n", linked$text, "\n```\n")
+  }
+  if (has_filter) {
+    pk <- pk + 1L
+    page_parts[[pk]] <- "\n```{=html}\n<p class=\"back-to-top\"><a href=\"#title-block-header\">\u2191 Back to top</a></p>\n```\n"
   }
   writeLines(unlist(page_parts[seq_len(pk)], use.names = FALSE), sprintf("%s/article-%02d.qmd", out_dir, i), useBytes = TRUE)
 }

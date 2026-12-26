@@ -173,6 +173,44 @@ read_dataset <- function(dataset_id, registry = NULL, data_dir = "data") {
   stop("Unsupported dataset format for '", dataset_id, "': ", fp, " (expected .csv or .rds)")
 }
 
+glossary_aliases <- list(
+  "tax increment financing" = c("TIF", "TIFs"),
+  "asset-based community development" = c("ABCD"),
+  "payment in lieu of taxes" = c("PILOT", "PILOTs"),
+  "board of municipal and zoning appeals" = c("BMZA"),
+  "office of the inspector general" = c("OIG"),
+  "community land trust" = c("CLT", "CLTs"),
+  "vacant building notice" = c("VBN", "VBNs"),
+  "capital improvement program" = c("CIP"),
+  "highway user revenue" = c("HUR")
+)
+
+glossary_plural_forms <- function(term) {
+  lc <- tolower(trimws(term))
+  if (!nzchar(lc) || grepl("s$", lc)) return(character())
+  skip_suffix <- "(ing|ize|use|rule|value|burden|housing|development|maryland|estimates|appeals|general|revenue|roll-off|foreclosure|receivership|domain|confirmation|initiative|control)$"
+  if (grepl(skip_suffix, lc, perl = TRUE)) return(character())
+  if (grepl("referendum$", lc)) return(c(paste0(term, "s"), sub("um$", "a", term, ignore.case = TRUE)))
+  if (grepl("[^aeiou]y$", lc)) return(sub("y$", "ies", term, ignore.case = TRUE))
+  if (grepl("(ch|sh|x|z|o)$", lc)) return(paste0(term, "es"))
+  paste0(term, "s")
+}
+
+glossary_term_pattern <- function(term) {
+  ci_forms <- unique(c(term, glossary_plural_forms(term)))
+  ci_forms <- ci_forms[order(nchar(ci_forms), decreasing = TRUE)]
+  ci_part <- paste0("(?i:", paste(regex_escape(ci_forms), collapse = "|"), ")")
+  aliases <- glossary_aliases[[tolower(term)]]
+  if (length(aliases)) {
+    aliases <- aliases[order(nchar(aliases), decreasing = TRUE)]
+    cs_part <- paste0("(?-i:", paste(regex_escape(aliases), collapse = "|"), ")")
+    body <- paste0("(?:", ci_part, "|", cs_part, ")")
+  } else {
+    body <- ci_part
+  }
+  paste0("(?<![A-Za-z0-9_])", body, "(?![A-Za-z0-9_])")
+}
+
 # Reads flat `term: "definition"` entries from glossary.yml (with base-R fallback if yaml pkg is absent).
 read_glossary <- function(path = "glossary.yml") {
   if (!file.exists(path)) {
@@ -215,7 +253,7 @@ read_glossary <- function(path = "glossary.yml") {
     ord <- order(nchar(df$term), decreasing = TRUE)
     df <- df[ord, , drop = FALSE]
     df$key <- tolower(df$term)
-    df$pattern <- paste0("(?i)(?<![A-Za-z0-9_])", regex_escape(df$term), "(?![A-Za-z0-9_])")
+    df$pattern <- vapply(df$term, glossary_term_pattern, "")
     rownames(df) <- NULL
   } else {
     df$key <- character()
@@ -283,7 +321,7 @@ link_glossary_terms <- function(text, glossary = NULL, seen = character(), is_ht
   } else {
     g <- glossary[order(nchar(glossary$term), decreasing = TRUE), , drop = FALSE]
     g$key <- tolower(g$term)
-    g$pattern <- paste0("(?i)(?<![A-Za-z0-9_])", regex_escape(g$term), "(?![A-Za-z0-9_])")
+    g$pattern <- vapply(g$term, glossary_term_pattern, "")
   }
   segs <- split_protected_segments(text, is_html = is_html)
   texts <- segs$texts
@@ -739,6 +777,36 @@ render_pillar_doors <- function() {
 }
 
 
+# Finds published ballot measures whose summary or arguments mention each glossary term.
+glossary_measure_refs <- function(g, measures = read_measures(), ballots = published_ballots()) {
+  refs <- vector("list", nrow(g))
+  if (!nrow(g) || !nrow(measures) || !nrow(ballots)) return(refs)
+  pub_m <- measures[measures$cycle_id %in% ballots$cycle_id, , drop = FALSE]
+  if (!nrow(pub_m)) return(refs)
+  year_map <- stats::setNames(ballots$year, ballots$cycle_id)
+  pub_m$year <- unname(year_map[pub_m$cycle_id])
+  pub_m <- pub_m[order(pub_m$year, decreasing = TRUE, pub_m$letter), , drop = FALSE]
+  prose <- vapply(seq_len(nrow(pub_m)), function(i) {
+    raw <- paste(pub_m$if_approved[i], pub_m$arguments_for[i], pub_m$arguments_against[i], sep = "\n")
+    gsub("\\]\\(https?://[^)[:space:]]+\\)", "]", raw, perl = TRUE)
+  }, "")
+  hrefs <- sprintf("ballots/%s/question-%s/", pub_m$year, tolower(pub_m$letter))
+  labels <- sprintf("%s Q. %s", pub_m$year, pub_m$letter)
+  titles <- sprintf("%s Question %s: %s", pub_m$year, pub_m$letter, pub_m$title)
+  for (k in seq_len(nrow(g))) {
+    hits <- which(grepl(g$pattern[k], prose, perl = TRUE))
+    if (length(hits)) {
+      refs[[k]] <- sprintf(
+        '<a href="%s" title="%s">%s</a>',
+        html_escape(hrefs[hits]),
+        html_escape(titles[hits]),
+        html_escape(labels[hits])
+      )
+    }
+  }
+  refs
+}
+
 # Renders the searchable A-Z Civic Glossary directory for glossary.qmd.
 glossary_directory <- function(path = "glossary.yml") {
   g <- read_glossary(path)
@@ -747,6 +815,7 @@ glossary_directory <- function(path = "glossary.yml") {
     return(invisible(NULL))
   }
   g <- g[order(tolower(g$term)), , drop = FALSE]
+  refs <- glossary_measure_refs(g)
   first_char <- toupper(substr(trimws(g$term), 1L, 1L))
   groups <- ifelse(grepl("^[A-Z]$", first_char), first_char, "0\u20139")
   group_keys <- unique(groups)
@@ -771,12 +840,18 @@ glossary_directory <- function(path = "glossary.yml") {
   sections <- vapply(seq_along(group_keys), function(i) {
     idx <- which(groups == group_keys[i])
     entries <- vapply(idx, function(k) {
+      ref_html <- if (length(refs[[k]])) {
+        paste0('<p class="glossary-refs"><span class="glossary-refs-label">Appears in:</span> ', paste(refs[[k]], collapse = " \u00b7 "), "</p>")
+      } else {
+        ""
+      }
       sprintf(
-        '<div class="glossary-entry" id="term-%s" data-search="%s"><dt>%s</dt><dd>%s</dd></div>',
+        '<div class="glossary-entry" id="term-%s" data-search="%s"><dt>%s</dt><dd>%s%s</dd></div>',
         html_escape(g$slug[k]),
         html_escape(tolower(paste(g$term[k], g$def[k]))),
         html_escape(g$term[k]),
-        html_escape(g$def[k])
+        html_escape(g$def[k]),
+        ref_html
       )
     }, "")
     sprintf(

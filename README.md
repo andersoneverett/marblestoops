@@ -40,9 +40,10 @@ Rscript build.R preview
 
 ## Civic glossary, self-hosted assets & reader features
 
-- **Glossary & shortcodes**: Plain-language definitions live in `glossary.yml` and render on `glossary.qmd` as a searchable A–Z directory. Shortcodes (`{{< glossary "term" >}}`) are backed by a self-contained Quarto extension in `_extensions/glossary/` (matching the `glossary:` config in `_quarto.yml`), so offline and CI builds work with zero extra downloads.
-- **Self-hosted fonts, scripts & JSON-LD**: `_extensions/site-assets/` bundles self-hosted `Fraunces`, `Newsreader`, and `Public Sans` variable `.woff2` fonts (`fonts.css`), consolidated client-side JavaScript (`site.js` for glossary popups, Glossary filtering, and Ballot Archive search/filter controls), and per-page JSON-LD structured data (`WebSite`, `DefinedTermSet`, `Article`, `WebPage`). No third-party font CDNs or inline `<script>` tags are used.
+- **Glossary, shortcodes & backlinks**: Plain-language definitions live in `glossary.yml` and render on `glossary.qmd` as a searchable A–Z directory with jump links, `#term-<slug>` anchors, and **Appears in** backlinks to Ballot Archive measures. Automatic linking in `R/publication.R` supports regular plurals and case-sensitive acronyms (`TIF`, `ABCD`, `PILOT`, `BMZA`, `OIG`, `CLT`, `VBN`, `CIP`, `HUR`). Shortcodes (`{{< glossary "term" >}}`) are backed by a self-contained Quarto extension in `_extensions/glossary/` (matching the `glossary:` config in `_quarto.yml`), so offline and CI builds work with zero extra downloads.
+- **Self-hosted fonts, scripts & JSON-LD**: `_extensions/site-assets/` bundles self-hosted `Fraunces`, `Newsreader`, and `Public Sans` variable `.woff2` fonts (`fonts.css`), consolidated client-side JavaScript (`site.js` for glossary popups, Glossary filtering, shareable URL-synced Ballot Archive filters, in-article Charter section filtering, and one-click `#` copy-link buttons), and per-page JSON-LD structured data (`WebSite`, `DefinedTermSet`, `Article`, `WebPage`). No third-party font CDNs or inline `<script>` tags are used.
 - **Charter ↔ Ballot cross-linking**: `data/charter_links.csv` maps Charter Change ballot measures to their exact City Charter articles and sections, rendering bidirectional links across both sections of the site.
+- **Public data downloads**: `_quarto.yml` publishes `data/measures.csv`, `data/ballots.csv`, `data/charter_links.csv`, `data/sources.csv`, and `glossary.yml` directly into `docs/` and links them from `about.qmd` (`#download-data`).
 
 ## Project structure
 

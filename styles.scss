@@ -1184,6 +1184,20 @@ button.glossary.is-open .def {
   color: var(--ink-soft);
 }
 
+.glossary-refs {
+  font-family: var(--font-ui);
+  font-size: 0.82rem;
+  color: var(--ink-soft);
+  margin: 0.45rem 0 0;
+  line-height: 1.5;
+}
+
+.glossary-refs-label {
+  font-weight: 700;
+  color: var(--ink);
+  margin-right: 0.25rem;
+}
+
 /* Responsive mobile layout (zero horizontal overflow at 375px) */
 @media (max-width: 900px) {
   .ms-hero-grid {
@@ -1326,6 +1340,63 @@ button.glossary.is-open .def {
   margin-bottom: 0;
 }
 
+/* Reader ergonomics: Charter section filter, copy-link anchors, back-to-top */
+.charter-filter-bar {
+  background-color: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 0.4rem;
+  padding: 0.9rem 1.05rem;
+  margin: 1rem 0 1.6rem;
+}
+
+.copy-anchor {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-left: 0.45rem;
+  padding: 0.08rem 0.42rem;
+  min-height: 28px;
+  min-width: 28px;
+  border: 1px solid transparent;
+  border-radius: 0.25rem;
+  background: transparent;
+  color: var(--ink-soft);
+  font-family: var(--font-ui);
+  font-size: 0.78rem;
+  font-weight: 600;
+  vertical-align: middle;
+  opacity: 0.35;
+  cursor: pointer;
+  transition: opacity 0.15s ease, background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+h2:hover .copy-anchor,
+h3:hover .copy-anchor,
+.glossary-entry:hover .copy-anchor,
+.copy-anchor:hover,
+.copy-anchor:focus-visible,
+.copy-anchor.is-copied {
+  opacity: 1;
+  background-color: var(--paper);
+  border-color: var(--line-strong);
+  color: var(--teal);
+}
+
+.copy-anchor.is-copied {
+  background-color: var(--teal-bg);
+  border-color: var(--teal);
+  color: var(--teal);
+}
+
+.back-to-top {
+  margin-top: 2.25rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--line);
+  font-family: var(--font-ui);
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
 /* Print stylesheet for community meetings, classrooms, and handouts */
 @media print {
   .navbar,
@@ -1334,6 +1405,9 @@ button.glossary.is-open .def {
   #quarto-margin-sidebar,
   .glossary-controls,
   .ballot-controls,
+  .charter-filter-bar,
+  .copy-anchor,
+  .back-to-top,
   .ms-actions,
   .quarto-page-breadcrumbs,
   .nav-page {

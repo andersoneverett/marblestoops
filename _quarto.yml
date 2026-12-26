@@ -8,6 +8,11 @@ project:
     - images/hero-stoops-640.webp
     - images/hero-stoops-1152.webp
     - images/og-stoops.jpg
+    - data/measures.csv
+    - data/ballots.csv
+    - data/charter_links.csv
+    - data/sources.csv
+    - glossary.yml
   pre-render:
     - Rscript scripts/check.R
     - Rscript scripts/test_publication.R

@@ -12,7 +12,7 @@ body-classes: top-level
 
 - **[Ballot Archive](ballots/index.qmd)** — Seventeen Baltimore City ballot questions from the 2024 and 2026 general elections. Every question page opens with what the measure does in plain language, followed by the verbatim ballot wording, sourced arguments from public media and officials, certified vote counts, and links to original records. Statewide questions and candidate races are outside this archive.
 - **[Baltimore City Charter](charter/index.qmd)** — All eleven articles of Baltimore's governing charter compiled directly from the City of Baltimore Law Library's published XML release, organized by article and section so residents can read and search specific rules.
-- **[Civic glossary](glossary.qmd)** — Forty-eight legal, financial, and housing terms defined in plain language, with click-to-read definitions linked directly inside ballot summaries.
+- **[Civic glossary](glossary.qmd)** — Plain-language definitions for legal, financial, housing, and election terms, with click-to-read popups linked directly inside ballot summaries and City Charter articles.
 
 ## Who built it
 
@@ -25,6 +25,16 @@ Records, summaries, and vote totals are maintained directly from official filing
 ## Sources and editorial standards {#editorial-standards}
 
 Factual claims, arguments, and election returns link directly to the public records and reporting behind them. Official ballot wording is reproduced verbatim as published—including transcription errors—with source anomalies noted outside the quotation. Ballot origin identifies the formal placement route (City Council referral or citizen petition), not an endorsement.
+
+## Download the data {#download-data}
+
+All structured tables behind the Ballot Archive, City Charter cross-links, and Civic glossary are published as plain-text files for residents, reporters, students, and researchers:
+
+- [Ballot measures (`data/measures.csv`)](data/measures.csv) — One row per Baltimore City ballot question, including plain-language summaries, proposer, topics, keywords, arguments, and certified vote counts.
+- [Ballot cycles (`data/ballots.csv`)](data/ballots.csv) — Election dates, cycle titles, and overview notes for published ballots.
+- [Charter cross-links (`data/charter_links.csv`)](data/charter_links.csv) — Mapping between Charter Change ballot questions and the specific Baltimore City Charter articles and sections they affect.
+- [Source registry (`data/sources.csv`)](data/sources.csv) — Every official filing, election return, and news source cited across the archive.
+- [Civic glossary (`glossary.yml`)](glossary.yml) — Plain-language definitions for all Baltimore governance, budget, housing, and election terms.
 
 ## Understanding results
 
