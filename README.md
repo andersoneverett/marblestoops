@@ -55,7 +55,7 @@ Rscript build.R preview
 - `manifest.webmanifest` & `sw.js` — selective offline PWA manifest and service worker
 - `data/` — structured source records (`ballots.csv`, `measures.csv`, `charter_links.csv`, `sources.csv`, `datasets.csv`, `chapters.csv`, `charter.csv`, `charter-release.txt`, `charter.xml`, and local `data/raw/` staging)
 - `_ballot_text/` — verbatim official ballot wording fragments
-- `images/` — documentary visual assets (`hero-stoops.png`, responsive `hero-stoops-640.webp` and `hero-stoops-1152.webp`, `1200×630` Open Graph preview `og-stoops.jpg`, and `favicon.svg`)
+- `images/` — documentary visual assets (`hero-pink-house.jpg`, responsive `hero-pink-house-640.webp` and `hero-pink-house-1152.webp`, earlier `hero-stoops.png` and variants, `1200×630` Open Graph preview `og-stoops.jpg`, and `favicon.svg`)
 - `styles.scss` — light-only editorial theme (`cosmo` with self-hosted `Fraunces`, `Newsreader`, and `Public Sans`) and `@media print` rules
 - `LICENSE`, `CITATION.cff`, `.pa11yci.json` — dual MIT + CC BY 4.0 licensing, citation metadata, and axe WCAG 2.1 AA accessibility check config
 - `.github/workflows/` — SHA-pinned GitHub Actions for publishing + axe accessibility checks (`publish.yml`), weekly concurrent `lychee` link checking (`links.yml`), and Charter citation diagnostics (`diagnose-charter.yml`)
