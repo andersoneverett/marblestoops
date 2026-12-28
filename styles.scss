@@ -2559,9 +2559,9 @@ h3:hover .handout-save-inline,
   box-shadow: 0 24px 55px var(--desk-shadow), inset 18px 0 24px -18px var(--card-shadow);
 }
 
-/* Red margin rule */
-.ms-page::before {
-  content: "";
+/* Red margin rule. Real element, not ::before: axe flags text under
+   ancestor pseudo-element content as unverifiable contrast (pseudoContent). */
+.ms-margin-rule {
   position: absolute;
   top: 0;
   bottom: 0;
@@ -2838,8 +2838,8 @@ a.ms-hl:focus-visible {
   box-shadow: 0 10px 22px var(--card-shadow);
 }
 
-.ms-home .tool-card::before {
-  content: "";
+/* Card tape: real element for the same axe pseudoContent reason. */
+.ms-card-tape {
   position: absolute;
   top: -12px;
   left: 50%;
@@ -2850,7 +2850,7 @@ a.ms-hl:focus-visible {
   pointer-events: none;
 }
 
-.ms-home .tool-card.ms-tape-pink::before { background-color: var(--tape-pink); }
+.ms-home .tool-card.ms-tape-pink .ms-card-tape { background-color: var(--tape-pink); }
 
 .ms-home .tool-card:hover {
   background-color: var(--card-warm);
@@ -2931,7 +2931,7 @@ a.ms-hl:focus-visible {
 @media (max-width: 700px) {
   .ms-desk { padding: 16px 10px 22px; }
   .ms-page { padding: 26px 20px 34px 34px; }
-  .ms-page::before { left: 21px; }
+  .ms-margin-rule { left: 21px; }
   .ms-page::after { border-top-width: 30px; border-left-width: 30px; }
   .ms-tabs {
     position: static;
@@ -3024,7 +3024,7 @@ a.ms-hl:focus-visible {
 
   .ms-desk { background: none; padding: 0; }
   .ms-page { box-shadow: none; padding: 0; }
-  .ms-page::before, .ms-page::after { display: none; }
+  .ms-margin-rule, .ms-card-tape, .ms-page::after { display: none; }
   .ms-home .tool-card, .ms-home .pillar-card, .ms-home .ms-figure { transform: none; box-shadow: none; }
 
   main.content,

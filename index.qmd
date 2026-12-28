@@ -15,6 +15,7 @@ body-classes: ms-home
     <a class="ms-tab ms-tab-yellow" href="glossary.html">Glossary</a>
   </nav>
   <div class="ms-page">
+    <span class="ms-margin-rule" aria-hidden="true"></span>
     <div class="ms-runhead" aria-hidden="true"><span>Marble Stoops</span><span>Baltimore, Maryland</span></div>
 <section class="ms-hero" aria-labelledby="ms-hero-title">
   <div class="ms-hero-grid">
@@ -55,6 +56,7 @@ body-classes: ms-home
   </div>
   <div class="tool-grid ms-home-tools">
     <a class="tool-card tool-card-teal ms-tool-wide ms-tape-pink" href="tools/ground-rent.html">
+      <span class="ms-card-tape" aria-hidden="true"></span>
       <span class="ms-stake">You own the house. Somebody else owns the dirt.</span>
       <h3 class="tool-title">Ground Rent Redemption Calculator</h3>
       <p class="tool-desc">See what it costs to buy out the ground rent and own the land under your home, too.</p>
@@ -62,6 +64,7 @@ body-classes: ms-home
       <span class="tool-cta" aria-hidden="true">Open calculator</span>
     </a>
     <a class="tool-card tool-card-teal ms-rot-1" href="tools/who-decides.html">
+      <span class="ms-card-tape" aria-hidden="true"></span>
       <span class="ms-stake">Somebody signed off on it. Find out who.</span>
       <h3 class="tool-title">&ldquo;Who Decides This?&rdquo; Charter Navigator</h3>
       <p class="tool-desc">Budget, contracts, zoning, water, parks, police — who actually decides, linked to the Charter text.</p>
@@ -69,6 +72,7 @@ body-classes: ms-home
       <span class="tool-cta" aria-hidden="true">Open navigator</span>
     </a>
     <a class="tool-card tool-card-teal ms-rot-2" href="tools/petition-threshold.html">
+      <span class="ms-card-tape" aria-hidden="true"></span>
       <span class="ms-stake">City Hall won't ask. Ask yourselves.</span>
       <h3 class="tool-title">Citizen Petition Threshold Calculator</h3>
       <p class="tool-desc">Baltimore residents can put a Charter amendment on the ballot themselves. Plan the signatures, the cushion, and the deadlines.</p>
@@ -76,6 +80,7 @@ body-classes: ms-home
       <span class="tool-cta" aria-hidden="true">Open planner</span>
     </a>
     <a class="tool-card tool-card-teal ms-rot-3" href="tools/bond-tracker.html">
+      <span class="ms-card-tape" aria-hidden="true"></span>
       <span class="ms-stake">Voters said yes. Then the money went quiet.</span>
       <h3 class="tool-title">&ldquo;Passed vs. Funded&rdquo; Bond Tracker</h3>
       <p class="tool-desc">Approving a bond question doesn't spend the money. Follow what voters authorized against what actually got funded — no invented percentages.</p>
@@ -83,6 +88,7 @@ body-classes: ms-home
       <span class="tool-cta" aria-hidden="true">Open tracker</span>
     </a>
     <a class="tool-card tool-card-teal ms-rot-4" href="tools/tax-impact.html">
+      <span class="ms-card-tape" aria-hidden="true"></span>
       <span class="ms-stake">Borrowing isn't free. Your house helps pay.</span>
       <h3 class="tool-title">Bond &amp; Household Tax-Impact Explorer</h3>
       <p class="tool-desc">Estimate your home's property tax bill and what city borrowing means at household scale.</p>
