@@ -1,0 +1,196 @@
+---
+title: "\"Who Decides This?\" Charter Navigator"
+subtitle: "Find which Baltimore official, board, or process governs everyday city decisions—linked straight to the City Charter."
+description: "Plain-language guide to who decides Baltimore budgets, contracts, zoning, water, parks, police, and oversight under the Baltimore City Charter."
+page-layout: article
+body-classes: top-level
+---
+
+[← Civic Tools](index.qmd)
+
+Baltimore's governing power is split across the Mayor, the City Council, the five-member [Board of Estimates](../glossary.qmd#term-board-of-estimates), the Comptroller, independent oversight boards, and voters at the ballot box. Use the search box or topic buttons below to jump straight to the governing sections of the [Baltimore City Charter](../charter/index.qmd), or click **Preview text** on any section to read it right here.
+
+```{=html}
+<div class="tool-shell" id="who-decides-app">
+  <div class="wd-controls" role="region" aria-label="Filter Charter decision guides">
+    <label class="visually-hidden" for="wd-search">Search Baltimore city decisions</label>
+    <input type="search" id="wd-search" class="glossary-search" placeholder="Search a topic or question (e.g., budget, zoning, water, contracts, veto, police, audits)..." autocomplete="off">
+    <div class="wd-pills" role="group" aria-label="Filter by category">
+      <button type="button" class="wd-pill is-active" data-wd-cat="" aria-pressed="true">All topics</button>
+      <button type="button" class="wd-pill" data-wd-cat="budget" aria-pressed="false">Budget &amp; Taxes</button>
+      <button type="button" class="wd-pill" data-wd-cat="contracts" aria-pressed="false">Contracts &amp; Land</button>
+      <button type="button" class="wd-pill" data-wd-cat="laws" aria-pressed="false">Laws &amp; Leadership</button>
+      <button type="button" class="wd-pill" data-wd-cat="services" aria-pressed="false">Neighborhoods &amp; Services</button>
+      <button type="button" class="wd-pill" data-wd-cat="oversight" aria-pressed="false">Oversight &amp; Charter</button>
+    </div>
+    <div class="wd-status-row">
+      <p id="wd-count" class="glossary-count" aria-live="polite">Showing 12 of 12 decision guides</p>
+      <button type="button" id="wd-reset" class="ballot-reset" hidden>Reset</button>
+    </div>
+  </div>
+
+  <p id="wd-empty" class="result-pending" hidden>No decision guides match that search. Try a broader term or search the full <a href="../charter/index.html">City Charter</a>.</p>
+
+  <div class="wd-grid">
+    <article class="wd-card" data-wd-cat="budget" data-wd-search="city budget annual spending ordinance of estimates board of estimates mayor city council appropriations fiscal year cuts">
+      <span class="wd-cat-tag">Budget &amp; Taxes</span>
+      <h2 class="wd-title">City budget &amp; annual spending</h2>
+      <p class="wd-who"><strong>Primary deciders:</strong> Mayor, Board of Estimates, and City Council</p>
+      <p class="wd-summary">The Finance Director and Board of Estimates prepare and adopt the proposed Ordinance of Estimates each spring. City Council holds hearings, may reduce or reallocate items within Charter limits, and enacts the final budget before the July 1 fiscal year begins.</p>
+      <ul class="wd-links">
+        <li><a href="../charter/article-06.html#s-3">Article VI, § 3</a> — Fiscal year; Budget schedule <button type="button" class="charter-preview-btn" data-charter-article="VI" data-charter-section="3" data-index-url="../charter/charter-index.json" aria-expanded="false">Preview text</button></li>
+        <li><a href="../charter/article-06.html#s-5">Article VI, § 5</a> — Preparation of proposed Ordinance of Estimates <button type="button" class="charter-preview-btn" data-charter-article="VI" data-charter-section="5" data-index-url="../charter/charter-index.json" aria-expanded="false">Preview text</button></li>
+        <li><a href="../charter/article-06.html#s-6">Article VI, § 6</a> — Adoption of proposed Ordinance of Estimates <button type="button" class="charter-preview-btn" data-charter-article="VI" data-charter-section="6" data-index-url="../charter/charter-index.json" aria-expanded="false">Preview text</button></li>
+        <li><a href="../charter/article-06.html#s-7">Article VI, § 7</a> — Enactment of Ordinance of Estimates <button type="button" class="charter-preview-btn" data-charter-article="VI" data-charter-section="7" data-index-url="../charter/charter-index.json" aria-expanded="false">Preview text</button></li>
+      </ul>
+    </article>
+
+    <article class="wd-card" data-wd-cat="budget" data-wd-search="property taxes tax rates tif tax increment financing special tax district assessment finance collection">
+      <span class="wd-cat-tag">Budget &amp; Taxes</span>
+      <h2 class="wd-title">Property taxes, TIFs &amp; special tax districts</h2>
+      <p class="wd-who"><strong>Primary deciders:</strong> Mayor and City Council (with Department of Finance)</p>
+      <p class="wd-summary">The Mayor and City Council set Baltimore's property tax rate and authorize Tax Increment Financing (TIF) packages or special tax districts by ordinance. The Department of Finance bills and collects city taxes.</p>
+      <ul class="wd-links">
+        <li><a href="../charter/article-01.html#s-6">Article I, § 6</a> — Uniform taxation <button type="button" class="charter-preview-btn" data-charter-article="I" data-charter-section="6" data-index-url="../charter/charter-index.json" aria-expanded="false">Preview text</button></li>
+        <li><a href="../charter/article-02.html#s-39">Article II, § (39)</a> — Property taxes <button type="button" class="charter-preview-btn" data-charter-article="II" data-charter-section="(39)" data-index-url="../charter/charter-index.json" aria-expanded="false">Preview text</button></li>
+        <li><a href="../charter/article-02.html#s-62">Article II, § (62)</a> — Tax increment financing <button type="button" class="charter-preview-btn" data-charter-article="II" data-charter-section="(62)" data-index-url="../charter/charter-index.json" aria-expanded="false">Preview text</button></li>
+        <li><a href="../charter/article-02.html#s-62a">Article II, § (62A)</a> — Special Tax Districts <button type="button" class="charter-preview-btn" data-charter-article="II" data-charter-section="(62A)" data-index-url="../charter/charter-index.json" aria-expanded="false">Preview text</button></li>
+      </ul>
+    </article>
+
+    <article class="wd-card" data-wd-cat="budget" data-wd-search="borrowing bonds general obligation debt capital projects ballot question voters revenue bonds loans">
+      <span class="wd-cat-tag">Budget &amp; Taxes</span>
+      <h2 class="wd-title">City borrowing &amp; bond questions</h2>
+      <p class="wd-who"><strong>Primary deciders:</strong> Mayor, City Council, and Baltimore voters</p>
+      <p class="wd-summary">Long-term general obligation borrowing for schools, housing, parks, and infrastructure requires ordinances passed by the Mayor and City Council and approval by Baltimore voters on the ballot. Certain self-supporting revenue bonds follow separate Charter rules.</p>
+      <ul class="wd-links">
+        <li><a href="../charter/article-02.html#s-33">Article II, § (33)</a> — Stocks, loans, and finance <button type="button" class="charter-preview-btn" data-charter-article="II" data-charter-section="(33)" data-index-url="../charter/charter-index.json" aria-expanded="false">Preview text</button></li>
+        <li><a href="../charter/article-02.html#s-50">Article II, § (50)</a> — Revenue bonds and obligations <button type="button" class="charter-preview-btn" data-charter-article="II" data-charter-section="(50)" data-index-url="../charter/charter-index.json" aria-expanded="false">Preview text</button></li>
+        <li><a href="../charter/article-07.html#s-18">Article VII, § 18</a> — Department of Finance: Registrar of debt <button type="button" class="charter-preview-btn" data-charter-article="VII" data-charter-section="18" data-index-url="../charter/charter-index.json" aria-expanded="false">Preview text</button></li>
+      </ul>
+      <p class="wd-more"><a href="../ballots/index.html?type=Bond">Browse certified bond questions in the Ballot Archive →</a></p>
+    </article>
+
+    <article class="wd-card" data-wd-cat="contracts" data-wd-search="city contracts procurement bids purchasing board of estimates settlements claims vendors spending">
+      <span class="wd-cat-tag">Contracts &amp; Land</span>
+      <h2 class="wd-title">City contracts, purchasing &amp; legal claims</h2>
+      <p class="wd-who"><strong>Primary deciders:</strong> Board of Estimates and Department of Finance</p>
+      <p class="wd-summary">The five-member Board of Estimates (Mayor, City Council President, Comptroller, City Solicitor, and Director of Public Works) approves major city contracts, procurement awards, and legal settlements under competitive bidding rules.</p>
+      <ul class="wd-links">
+        <li><a href="../charter/article-06.html#s-1">Article VI, § 1</a> — Board of Estimates: Establishment and organization <button type="button" class="charter-preview-btn" data-charter-article="VI" data-charter-section="1" data-index-url="../charter/charter-index.json" aria-expanded="false">Preview text</button></li>
+        <li><a href="../charter/article-06.html#s-11">Article VI, § 11</a> — Procurement <button type="button" class="charter-preview-btn" data-charter-article="VI" data-charter-section="11" data-index-url="../charter/charter-index.json" aria-expanded="false">Preview text</button></li>
+        <li><a href="../charter/article-06.html#s-15">Article VI, § 15</a> — Claims against or by City <button type="button" class="charter-preview-btn" data-charter-article="VI" data-charter-section="15" data-index-url="../charter/charter-index.json" aria-expanded="false">Preview text</button></li>
+        <li><a href="../charter/article-07.html#s-17">Article VII, § 17</a> — Department of Finance: Purchasing <button type="button" class="charter-preview-btn" data-charter-article="VII" data-charter-section="17" data-index-url="../charter/charter-index.json" aria-expanded="false">Preview text</button></li>
+      </ul>
+    </article>
+
+    <article class="wd-card" data-wd-cat="contracts" data-wd-search="franchises minor privileges sidewalk street use awnings outdoor dining right of way utilities">
+      <span class="wd-cat-tag">Contracts &amp; Land</span>
+      <h2 class="wd-title">Franchises, street uses &amp; minor privileges</h2>
+      <p class="wd-who"><strong>Primary deciders:</strong> Mayor, City Council, and Board of Estimates</p>
+      <p class="wd-summary">Long-term franchises to use public streets or rights-of-way require an ordinance from the Mayor and City Council after Board of Estimates review. Smaller private uses of public space (minor privileges such as signs, awnings, or encroachments) are handled through the Board of Estimates.</p>
+      <ul class="wd-links">
+        <li><a href="../charter/article-08.html#s-1">Article VIII, § 1</a> — Franchises: Authority to grant <button type="button" class="charter-preview-btn" data-charter-article="VIII" data-charter-section="1" data-index-url="../charter/charter-index.json" aria-expanded="false">Preview text</button></li>
+        <li><a href="../charter/article-08.html#s-2">Article VIII, § 2</a> — Procedures; Compensation; Minor privileges <button type="button" class="charter-preview-btn" data-charter-article="VIII" data-charter-section="2" data-index-url="../charter/charter-index.json" aria-expanded="false">Preview text</button></li>
+        <li><a href="../charter/article-08.html#s-9">Article VIII, § 9</a> — Minor privileges <button type="button" class="charter-preview-btn" data-charter-article="VIII" data-charter-section="9" data-index-url="../charter/charter-index.json" aria-expanded="false">Preview text</button></li>
+      </ul>
+    </article>
+
+    <article class="wd-card" data-wd-cat="contracts" data-wd-search="zoning variances land use planning commission master plan subdivisions bmza board of municipal and zoning appeals development">
+      <span class="wd-cat-tag">Contracts &amp; Land</span>
+      <h2 class="wd-title">Zoning variances, subdivisions &amp; Master Plan</h2>
+      <p class="wd-who"><strong>Primary deciders:</strong> Planning Commission, BMZA, and City Council</p>
+      <p class="wd-summary">The Planning Commission and Department of Planning prepare Baltimore's Master Plan and approve subdivisions. The Board of Municipal and Zoning Appeals (BMZA) hears zoning variances and appeals, while City Council passes zoning code and map changes.</p>
+      <ul class="wd-links">
+        <li><a href="../charter/article-07.html#s-72">Article VII, § 72</a> — Planning Commission: Powers and duties <button type="button" class="charter-preview-btn" data-charter-article="VII" data-charter-section="72" data-index-url="../charter/charter-index.json" aria-expanded="false">Preview text</button></li>
+        <li><a href="../charter/article-07.html#s-74">Article VII, § 74</a> — Department of Planning: Master Plan <button type="button" class="charter-preview-btn" data-charter-article="VII" data-charter-section="74" data-index-url="../charter/charter-index.json" aria-expanded="false">Preview text</button></li>
+        <li><a href="../charter/article-07.html#s-83">Article VII, § 83</a> — Board of Municipal and Zoning Appeals: General powers <button type="button" class="charter-preview-btn" data-charter-article="VII" data-charter-section="83" data-index-url="../charter/charter-index.json" aria-expanded="false">Preview text</button></li>
+        <li><a href="../charter/article-07.html#s-84">Article VII, § 84</a> — Board of Municipal and Zoning Appeals: Zoning appeals <button type="button" class="charter-preview-btn" data-charter-article="VII" data-charter-section="84" data-index-url="../charter/charter-index.json" aria-expanded="false">Preview text</button></li>
+      </ul>
+    </article>
+
+    <article class="wd-card" data-wd-cat="laws" data-wd-search="ordinances laws bills city council mayor veto override resolutions legislation">
+      <span class="wd-cat-tag">Laws &amp; Leadership</span>
+      <h2 class="wd-title">Passing city laws &amp; overriding vetoes</h2>
+      <p class="wd-who"><strong>Primary deciders:</strong> City Council and Mayor</p>
+      <p class="wd-summary">City Council introduces and votes on local ordinances. The Mayor may sign a bill into law or veto it; City Council can override a mayoral veto with a three-fourths vote of all elected members.</p>
+      <ul class="wd-links">
+        <li><a href="../charter/article-03.html#s-11">Article III, § 11</a> — City Council: Legislative powers <button type="button" class="charter-preview-btn" data-charter-article="III" data-charter-section="11" data-index-url="../charter/charter-index.json" aria-expanded="false">Preview text</button></li>
+        <li><a href="../charter/article-03.html#s-14">Article III, § 14</a> — Passage of ordinances and resolutions <button type="button" class="charter-preview-btn" data-charter-article="III" data-charter-section="14" data-index-url="../charter/charter-index.json" aria-expanded="false">Preview text</button></li>
+        <li><a href="../charter/article-04.html#s-5">Article IV, § 5</a> — Mayor: Approval or veto of legislation <button type="button" class="charter-preview-btn" data-charter-article="IV" data-charter-section="5" data-index-url="../charter/charter-index.json" aria-expanded="false">Preview text</button></li>
+      </ul>
+    </article>
+
+    <article class="wd-card" data-wd-cat="laws" data-wd-search="appoint agency heads directors boards commissions city administrator confirm confirmation remove firing vacancy">
+      <span class="wd-cat-tag">Laws &amp; Leadership</span>
+      <h2 class="wd-title">Appointing &amp; removing agency heads</h2>
+      <p class="wd-who"><strong>Primary deciders:</strong> Mayor (appointment) and City Council (confirmation)</p>
+      <p class="wd-summary">The Mayor nominates department heads, board members, and the City Administrator, subject to City Council confirmation. The Mayor may remove most appointed municipal officers, including the City Administrator, under Charter removal rules.</p>
+      <ul class="wd-links">
+        <li><a href="../charter/article-04.html#s-6">Article IV, § 6</a> — Appointments of municipal officers <button type="button" class="charter-preview-btn" data-charter-article="IV" data-charter-section="6" data-index-url="../charter/charter-index.json" aria-expanded="false">Preview text</button></li>
+        <li><a href="../charter/article-07.html#s-136">Article VII, § 136</a> — City Administrator: Appointment, term, etc. <button type="button" class="charter-preview-btn" data-charter-article="VII" data-charter-section="136" data-index-url="../charter/charter-index.json" aria-expanded="false">Preview text</button></li>
+        <li><a href="../charter/article-07.html#s-138">Article VII, § 138</a> — City Administrator: Removal <button type="button" class="charter-preview-btn" data-charter-article="VII" data-charter-section="138" data-index-url="../charter/charter-index.json" aria-expanded="false">Preview text</button></li>
+      </ul>
+    </article>
+
+    <article class="wd-card" data-wd-cat="services" data-wd-search="water sewer stormwater dpw public works pipes rates privatization utility bills">
+      <span class="wd-cat-tag">Neighborhoods &amp; Services</span>
+      <h2 class="wd-title">Water, sewer &amp; public works</h2>
+      <p class="wd-who"><strong>Primary deciders:</strong> Department of Public Works and Board of Estimates</p>
+      <p class="wd-summary">The Department of Public Works runs Baltimore's water supply, sanitary sewers, and street cleaning. The City Charter establishes utility governance rules and protects the water and sewer systems as inalienable public assets.</p>
+      <ul class="wd-links">
+        <li><a href="../charter/article-06.html#s-18">Article VI, § 18</a> — Water, sanitary wastewater, and stormwater utilities <button type="button" class="charter-preview-btn" data-charter-article="VI" data-charter-section="18" data-index-url="../charter/charter-index.json" aria-expanded="false">Preview text</button></li>
+        <li><a href="../charter/article-07.html#s-33">Article VII, § 33</a> — Department of Public Works: Water supply <button type="button" class="charter-preview-btn" data-charter-article="VII" data-charter-section="33" data-index-url="../charter/charter-index.json" aria-expanded="false">Preview text</button></li>
+        <li><a href="../charter/article-07.html#s-34">Article VII, § 34</a> — Department of Public Works: Sewage <button type="button" class="charter-preview-btn" data-charter-article="VII" data-charter-section="34" data-index-url="../charter/charter-index.json" aria-expanded="false">Preview text</button></li>
+        <li><a href="../charter/article-02.html#s-45">Article II, § (45)</a> — Water powers <button type="button" class="charter-preview-btn" data-charter-article="II" data-charter-section="(45)" data-index-url="../charter/charter-index.json" aria-expanded="false">Preview text</button></li>
+      </ul>
+    </article>
+
+    <article class="wd-card" data-wd-cat="services" data-wd-search="parks recreation inner harbor affordable housing trust fund children youth fund public property">
+      <span class="wd-cat-tag">Neighborhoods &amp; Services</span>
+      <h2 class="wd-title">Parks, Inner Harbor &amp; dedicated city funds</h2>
+      <p class="wd-who"><strong>Primary deciders:</strong> Recreation &amp; Parks, Mayor/Council, and Charter fund rules</p>
+      <p class="wd-summary">The Department of Recreation and Parks manages parks and rec centers. Article I of the Charter sets binding rules for Inner Harbor Park and dedicated funds such as the Affordable Housing Trust Fund and Children and Youth Fund.</p>
+      <ul class="wd-links">
+        <li><a href="../charter/article-01.html#s-9">Article I, § 9</a> — Inner Harbor Park <button type="button" class="charter-preview-btn" data-charter-article="I" data-charter-section="9" data-index-url="../charter/charter-index.json" aria-expanded="false">Preview text</button></li>
+        <li><a href="../charter/article-01.html#s-13">Article I, § 13</a> — Children and Youth Fund <button type="button" class="charter-preview-btn" data-charter-article="I" data-charter-section="13" data-index-url="../charter/charter-index.json" aria-expanded="false">Preview text</button></li>
+        <li><a href="../charter/article-01.html#s-14">Article I, § 14</a> — Affordable housing trust fund <button type="button" class="charter-preview-btn" data-charter-article="I" data-charter-section="14" data-index-url="../charter/charter-index.json" aria-expanded="false">Preview text</button></li>
+        <li><a href="../charter/article-07.html#s-67">Article VII, § 67</a> — Recreation and Parks Director: Powers and duties <button type="button" class="charter-preview-btn" data-charter-article="VII" data-charter-section="67" data-index-url="../charter/charter-index.json" aria-expanded="false">Preview text</button></li>
+      </ul>
+    </article>
+
+    <article class="wd-card" data-wd-cat="services" data-wd-search="police department commissioner local control policing public safety">
+      <span class="wd-cat-tag">Neighborhoods &amp; Services</span>
+      <h2 class="wd-title">Police Department &amp; local governance</h2>
+      <p class="wd-who"><strong>Primary deciders:</strong> Mayor, City Council, and Police Commissioner</p>
+      <p class="wd-summary">After Baltimore voters approved local control in 2022, the Baltimore City Police Department was established inside the City Charter as a municipal department led by the Police Commissioner.</p>
+      <ul class="wd-links">
+        <li><a href="../charter/article-07.html#s-141">Article VII, § 141</a> — Baltimore City Police Department: Department established <button type="button" class="charter-preview-btn" data-charter-article="VII" data-charter-section="141" data-index-url="../charter/charter-index.json" aria-expanded="false">Preview text</button></li>
+        <li><a href="../charter/article-02.html#s-27">Article II, § (27)</a> — Police power <button type="button" class="charter-preview-btn" data-charter-article="II" data-charter-section="(27)" data-index-url="../charter/charter-index.json" aria-expanded="false">Preview text</button></li>
+        <li><a href="../charter/article-02.html#s-71">Article II, § (71)</a> — Commission to Restore Trust in Policing <button type="button" class="charter-preview-btn" data-charter-article="II" data-charter-section="(71)" data-index-url="../charter/charter-index.json" aria-expanded="false">Preview text</button></li>
+      </ul>
+    </article>
+
+    <article class="wd-card" data-wd-cat="oversight" data-wd-search="audits comptroller inspector general oig ethics board fraud waste abuse charter revision commission amend">
+      <span class="wd-cat-tag">Oversight &amp; Charter</span>
+      <h2 class="wd-title">Audits, ethics, Inspector General &amp; Charter revision</h2>
+      <p class="wd-who"><strong>Primary deciders:</strong> Comptroller, OIG, Board of Ethics, and Charter Revision Commission</p>
+      <p class="wd-summary">The elected Comptroller oversees agency audits; the independent Office of the Inspector General investigates fraud, waste, and abuse; the Board of Ethics enforces conflict-of-interest rules; and the Charter Revision Commission studies and proposes Charter updates.</p>
+      <ul class="wd-links">
+        <li><a href="../charter/article-05.html#s-8">Article V, § 8</a> — Department of Audits: General powers and duties <button type="button" class="charter-preview-btn" data-charter-article="V" data-charter-section="8" data-index-url="../charter/charter-index.json" aria-expanded="false">Preview text</button></li>
+        <li><a href="../charter/article-07.html#s-109">Article VII, § 109</a> — Board of Ethics: Powers and duties <button type="button" class="charter-preview-btn" data-charter-article="VII" data-charter-section="109" data-index-url="../charter/charter-index.json" aria-expanded="false">Preview text</button></li>
+        <li><a href="../charter/article-10.html#s-4">Article X, § 4</a> — Office of Inspector General: Powers and Duties <button type="button" class="charter-preview-btn" data-charter-article="X" data-charter-section="4" data-index-url="../charter/charter-index.json" aria-expanded="false">Preview text</button></li>
+        <li><a href="../charter/article-11.html#s-4">Article XI, § 4</a> — Charter Revision Commission: Duties <button type="button" class="charter-preview-btn" data-charter-article="XI" data-charter-section="4" data-index-url="../charter/charter-index.json" aria-expanded="false">Preview text</button></li>
+      </ul>
+    </article>
+  </div>
+</div>
+```
+
+## Need a specific section not listed here?
+
+Search all 11 articles and 314 sections directly in the [Baltimore City Charter](../charter/index.qmd), or check how recent Charter amendments changed city authority in the [Ballot Archive](../ballots/index.qmd).
+
+::: {.source-note}
+**Reference note.** This navigator summarizes institutional roles established in the Baltimore City Charter for educational orientation. State law (including Maryland Code provisions governing Baltimore City Public Schools, state highways, and elections) and the Baltimore City Code also shape how specific agencies operate.
+:::

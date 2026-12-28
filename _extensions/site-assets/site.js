@@ -74,6 +74,7 @@ document.addEventListener("DOMContentLoaded", function () {
       document.getElementById("charter-section-filter") ||
       document.getElementById("ballot-filter") ||
       document.getElementById("glossary-filter") ||
+      document.getElementById("wd-search") ||
       document.querySelector("#quarto-search button, .aa-DetachedSearchButton")
     );
   }
@@ -82,7 +83,8 @@ document.addEventListener("DOMContentLoaded", function () {
     document.getElementById("charter-global-search") ||
     document.getElementById("charter-section-filter") ||
     document.getElementById("ballot-filter") ||
-    document.getElementById("glossary-filter");
+    document.getElementById("glossary-filter") ||
+    document.getElementById("wd-search");
   if (localSearchInput && !localSearchInput.title) {
     localSearchInput.title = "Press / to jump to search";
   }
@@ -1464,6 +1466,76 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     updateGroundRent();
+  }
+
+  // "Who Decides This?" Charter Navigator (tools/who-decides.qmd)
+  var wdApp = document.getElementById("who-decides-app");
+  if (wdApp) {
+    var wdSearch = document.getElementById("wd-search");
+    var wdPills = Array.prototype.slice.call(wdApp.querySelectorAll("[data-wd-cat].wd-pill"));
+    var wdCards = Array.prototype.slice.call(wdApp.querySelectorAll(".wd-card"));
+    var wdCount = document.getElementById("wd-count");
+    var wdEmpty = document.getElementById("wd-empty");
+    var wdReset = document.getElementById("wd-reset");
+    var wdActiveCat = "";
+    var wdTotal = wdCards.length;
+
+    function applyWdFilter() {
+      var q = wdSearch ? wdSearch.value.trim().toLowerCase() : "";
+      var tokens = q ? q.split(/\s+/).filter(Boolean) : [];
+      var visible = 0;
+
+      wdCards.forEach(function (card) {
+        var catOk = !wdActiveCat || card.getAttribute("data-wd-cat") === wdActiveCat;
+        var hay = (card.getAttribute("data-wd-search") || "") + " " + (card.textContent || "").toLowerCase();
+        var textOk = true;
+        for (var i = 0; i < tokens.length; i += 1) {
+          if (hay.indexOf(tokens[i]) === -1) {
+            textOk = false;
+            break;
+          }
+        }
+        var show = catOk && textOk;
+        card.hidden = !show;
+        if (show) visible += 1;
+      });
+
+      if (wdCount) {
+        wdCount.textContent = "Showing " + visible + " of " + wdTotal + " decision guide" + (wdTotal === 1 ? "" : "s");
+      }
+      if (wdEmpty) wdEmpty.hidden = visible > 0;
+      if (wdReset) wdReset.hidden = !(q || wdActiveCat);
+    }
+
+    wdPills.forEach(function (pill) {
+      pill.addEventListener("click", function () {
+        wdActiveCat = pill.getAttribute("data-wd-cat") || "";
+        wdPills.forEach(function (p) {
+          var active = p === pill;
+          p.classList.toggle("is-active", active);
+          p.setAttribute("aria-pressed", active ? "true" : "false");
+        });
+        applyWdFilter();
+      });
+    });
+
+    if (wdSearch) {
+      wdSearch.addEventListener("input", applyWdFilter);
+    }
+
+    if (wdReset) {
+      wdReset.addEventListener("click", function () {
+        if (wdSearch) wdSearch.value = "";
+        wdActiveCat = "";
+        wdPills.forEach(function (p) {
+          var active = (p.getAttribute("data-wd-cat") || "") === "";
+          p.classList.toggle("is-active", active);
+          p.setAttribute("aria-pressed", active ? "true" : "false");
+        });
+        applyWdFilter();
+        if (wdSearch) wdSearch.focus();
+      });
+    }
   }
 
   // Selective Offline PWA Service Worker registration

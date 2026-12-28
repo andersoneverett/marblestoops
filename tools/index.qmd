@@ -18,6 +18,12 @@ Every tool here runs entirely in your browser. Nothing you enter is saved to a s
     <p class="tool-desc">Estimate the statutory buyout price to convert a Baltimore leasehold home to fee simple, check the 3-year back-rent cap, and review the SDAT redemption steps.</p>
     <span class="tool-cta" aria-hidden="true">Open calculator →</span>
   </a>
+  <a class="tool-card tool-card-teal" href="who-decides.html">
+    <span class="tool-tag">City Charter · Governance</span>
+    <h3 class="tool-title">"Who Decides This?" Charter Navigator</h3>
+    <p class="tool-desc">Find which Baltimore official, board, or process governs budgets, contracts, zoning, water, parks, police, and oversight—with inline City Charter previews.</p>
+    <span class="tool-cta" aria-hidden="true">Open navigator →</span>
+  </a>
 </div>
 ```
 
@@ -27,11 +33,6 @@ These tools are next in line as we expand Marble Stoops from a static reference 
 
 ```{=html}
 <div class="tool-grid">
-  <div class="tool-card tool-card-upcoming">
-    <span class="tool-tag">City Charter · Planned</span>
-    <h3 class="tool-title">"Who Decides This?" Charter Navigator</h3>
-    <p class="tool-desc">A plain-language decision guide routing everyday Baltimore questions—contracts, zoning, budgets, and appointments—straight to the governing City Charter sections.</p>
-  </div>
   <div class="tool-card tool-card-upcoming">
     <span class="tool-tag">Ballot Access · Planned</span>
     <h3 class="tool-title">Citizen Petition Threshold Calculator</h3>

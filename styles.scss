@@ -2187,6 +2187,121 @@ h3:hover .handout-save-inline,
   }
 }
 
+/* "Who Decides This?" Charter Navigator */
+.wd-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+}
+
+.wd-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.wd-pill {
+  min-height: 44px;
+  padding: 0.3rem 0.85rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background-color: var(--marble);
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.wd-pill:hover,
+.wd-pill.is-active {
+  border-color: var(--teal);
+  background-color: var(--teal-bg);
+  color: var(--teal);
+}
+
+.wd-status-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.wd-status-row .glossary-count {
+  margin: 0;
+}
+
+.wd-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.05rem;
+}
+
+.wd-card {
+  background-color: var(--marble);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--teal);
+  border-radius: 0.4rem;
+  padding: 1.15rem 1.25rem;
+}
+
+.wd-cat-tag {
+  display: inline-block;
+  font-family: var(--font-ui);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--teal);
+  margin-bottom: 0.25rem;
+}
+
+.wd-title {
+  font-family: var(--font-display);
+  font-size: 1.28rem;
+  font-weight: 700;
+  margin: 0 0 0.4rem;
+  color: var(--ink);
+}
+
+.wd-who {
+  font-family: var(--font-ui);
+  font-size: 0.86rem;
+  color: var(--ink);
+  margin: 0 0 0.5rem;
+}
+
+.wd-summary {
+  font-size: 0.98rem;
+  line-height: 1.55;
+  color: var(--ink-soft);
+  margin: 0 0 0.75rem;
+}
+
+.wd-links {
+  margin: 0;
+  padding-left: 1.15rem;
+  font-family: var(--font-ui);
+  font-size: 0.86rem;
+  color: var(--ink-soft);
+}
+
+.wd-links li {
+  margin-bottom: 0.35rem;
+}
+
+.wd-links li:last-child {
+  margin-bottom: 0;
+}
+
+.wd-more {
+  font-family: var(--font-ui);
+  font-size: 0.84rem;
+  font-weight: 600;
+  margin: 0.7rem 0 0;
+}
+
 /* Print stylesheet for community meetings, classrooms, and handouts */
 @media print {
   .navbar,
@@ -2207,6 +2322,7 @@ h3:hover .handout-save-inline,
   .ms-actions,
   .calc-presets,
   .calc-actions,
+  .wd-controls,
   .quarto-page-breadcrumbs,
   .nav-page {
     display: none !important;
