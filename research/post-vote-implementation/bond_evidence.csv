@@ -1,0 +1,51 @@
+record_id,cycle_id,letter,fiscal_year,as_of_date,stage,amount_usd,scope,source_id,source_locator
+auth-2016-A,2016-general,A,,,authorized,6000000,Affordable housing,impl-election-2016,Bond Issues; Question A
+auth-2016-B,2016-general,B,,,authorized,34000000,School,impl-election-2016,Bond Issues; Question B
+auth-2016-C,2016-general,C,,,authorized,45000000,Community and economic development,impl-election-2016,Bond Issues; Question C
+auth-2016-D,2016-general,D,,,authorized,45000000,Recreation and parks and public facilities,impl-election-2016,Bond Issues; Question D
+auth-2018-A,2018-general,A,,,authorized,10000000,Affordable housing,impl-election-2018,Bond Issues; Question A
+auth-2018-B,2018-general,B,,,authorized,38000000,School,impl-election-2018,Bond Issues; Question B
+auth-2018-C,2018-general,C,,,authorized,47000000,Community and economic development,impl-election-2018,Bond Issues; Question C
+auth-2018-D,2018-general,D,,,authorized,65000000,Recreation and parks and public facilities,impl-election-2018,Bond Issues; Question D
+auth-2020-A,2020-general,A,,,authorized,12000000,Affordable housing,impl-election-2020,Bond Issues; Question A
+auth-2020-B,2020-general,B,,,authorized,38000000,School,impl-election-2020,Bond Issues; Question B
+auth-2020-C,2020-general,C,,,authorized,38000000,Community and economic development,impl-election-2020,Bond Issues; Question C
+auth-2020-D,2020-general,D,,,authorized,72000000,Public infrastructure,impl-election-2020,Bond Issues; Question D
+auth-2022-A,2022-general,A,,,authorized,14000000,Affordable housing,impl-election-2022,Bond Issues; Question A
+auth-2022-B,2022-general,B,,,authorized,38000000,School,impl-election-2022,Bond Issues; Question B
+auth-2022-C,2022-general,C,,,authorized,36000000,Community and economic development,impl-election-2022,Bond Issues; Question C
+auth-2022-D,2022-general,D,,,authorized,72000000,Public infrastructure,impl-election-2022,Bond Issues; Question D
+auth-2024-A,2024-general,A,,,authorized,20000000,Affordable housing,b24-archives,Bond Issues; Question A
+auth-2024-B,2024-general,B,,,authorized,55000000,School,b24-archives,Bond Issues; Question B
+auth-2024-C,2024-general,C,,,authorized,50000000,Community and economic development,b24-archives,Bond Issues; Question C
+auth-2024-D,2024-general,D,,,authorized,125000000,Public infrastructure,b24-archives,Bond Issues; Question D
+budget-2022-go,,,2022,,appropriated,80000000,"All GO capital funding, annual budget",impl-budget-fy25,Capital Funds / General Oblig. Bonds
+budget-2023-go,,,2023,,appropriated,80000000,"All GO capital funding, annual budget",impl-budget-fy25,Capital Funds / General Oblig. Bonds
+budget-2024-go,,,2024,,appropriated,80000000,"All GO capital funding, annual budget",impl-budget-fy25,Capital Funds / General Oblig. Bonds
+budget-2025-go,,,2025,,appropriated,80000000,"All GO capital funding, annual budget",impl-budget-fy25,Capital Funds / General Oblig. Bonds
+budget-2026-go,,,2026,,appropriated,125000000,"All GO capital funding, adopted annual budget",impl-budget-fy26,Capital Funds table and General Obligation Bonds section
+plan-2027-go,,,2027,,planned,125000000,"All GO capital funding, FY2027 outer year in FY2026 book",impl-budget-fy26,Six-Year Capital Plan; Gen. Oblig. Bonds row; FY27 column
+budget-2023-school,,,2023,,appropriated,19000000,School facilities GO capital funding,impl-budget-fy23,School funding discussion; $19 million in new GO funding
+budget-2026-school,,,2026,,appropriated,27500000,Baltimore City Public Schools facilities GO capital funding,impl-budget-fy26,General Obligation Bonds; Funded projects for Fiscal 2026
+issue-2019-A,,,,2019-05-21,issued,64855000,General obligation bonds Series 2019-A,impl-cafr-fy19,Fixed Rate General Obligation Bonds paragraph
+issue-2019-B,,,,2019-05-21,issued,21145000,General obligation bonds Series 2019-B,impl-cafr-fy19,Fixed Rate General Obligation Bonds paragraph
+issue-fy2024-rollforward,,,2024,2024-06-30,issued,0,Governmental activities GO bonds: reported new debt issued,impl-acfr-fy24,Long-term obligations / GO total / New Debt Issued
+unissued-2019-1,,,,2019-06-30,authorized_unissued,114899000,Schools,impl-cafr-fy19,GO debt summary / Authorized But Unissued
+unissued-2019-2,,,,2019-06-30,authorized_unissued,149981000,Public buildings and facilities,impl-cafr-fy19,GO debt summary / Authorized But Unissued
+unissued-2019-3,,,,2019-06-30,authorized_unissued,134300000,Urban renewal and development,impl-cafr-fy19,GO debt summary / Authorized But Unissued
+unissued-2019-4,,,,2019-06-30,authorized_unissued,11857000,Recreation and parks,impl-cafr-fy19,GO debt summary / Authorized But Unissued
+unissued-2019-5,,,,2019-06-30,authorized_unissued,435539000,All purposes in summary,impl-cafr-fy19,GO debt summary / Authorized But Unissued
+unissued-2024-1,,,,2024-06-30,authorized_unissued,141804000,Schools,impl-acfr-fy24,GO debt summary / Authorized But Unissued
+unissued-2024-2,,,,2024-06-30,authorized_unissued,220534000,Public buildings and facilities,impl-acfr-fy24,GO debt summary / Authorized But Unissued
+unissued-2024-3,,,,2024-06-30,authorized_unissued,169314000,Urban renewal and development,impl-acfr-fy24,GO debt summary / Authorized But Unissued
+unissued-2024-4,,,,2024-06-30,authorized_unissued,5440000,Recreation and parks,impl-acfr-fy24,GO debt summary / Authorized But Unissued
+unissued-2024-5,,,,2024-06-30,authorized_unissued,561536000,All purposes in summary,impl-acfr-fy24,GO debt summary / Authorized But Unissued
+capex-2018,,,2018,2018-06-30,spent,186541000,"Capital Projects Fund expenditures, all included financing sources",impl-acfr-fy24,Governmental expenditure statistics / Capital projects fund
+capex-2019,,,2019,2019-06-30,spent,241506000,"Capital Projects Fund expenditures, all included financing sources",impl-acfr-fy24,Governmental expenditure statistics / Capital projects fund
+capex-2020,,,2020,2020-06-30,spent,258800000,"Capital Projects Fund expenditures, all included financing sources",impl-acfr-fy24,Governmental expenditure statistics / Capital projects fund
+capex-2021,,,2021,2021-06-30,spent,153872000,"Capital Projects Fund expenditures, all included financing sources",impl-acfr-fy24,Governmental expenditure statistics / Capital projects fund
+capex-2022,,,2022,2022-06-30,spent,161181000,"Capital Projects Fund expenditures, all included financing sources",impl-acfr-fy24,Governmental expenditure statistics / Capital projects fund
+capex-2023,,,2023,2023-06-30,spent,177426000,"Capital Projects Fund expenditures, all included financing sources",impl-acfr-fy24,Governmental expenditure statistics / Capital projects fund
+capex-2024,,,2024,2024-06-30,spent,184926000,"Capital Projects Fund expenditures, all included financing sources",impl-acfr-fy24,Governmental expenditure statistics / Capital projects fund
+capital-balance-2024,,,,2024-06-30,restricted_fund_balance,48593000,"Capital Projects Fund restricted fund balance, all sources",impl-acfr-fy24,Governmental fund balance statistics / Capital projects fund
+capital-commitments-2024,,,,2024-06-30,committed,30865000,"Outstanding capital project commitments, governmental activities",impl-acfr-fy24,Capital commitments disclosure
