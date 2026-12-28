@@ -722,7 +722,7 @@ document.addEventListener("DOMContentLoaded", function () {
   // Quiet "Cite this page" drawer on reference & chapter pages
   var path = window.location.pathname || "";
   var citeEligible =
-    /\/(ballots|charter|chapters)(\/|$)/i.test(path) ||
+    /\/(ballots|charter|chapters|tools)(\/|$)/i.test(path) ||
     /\/glossary(\.html)?$/i.test(path);
   var titleHeader = document.getElementById("title-block-header");
   if (citeEligible && titleHeader && !titleHeader.querySelector(".cite-wrap")) {
@@ -1277,6 +1277,194 @@ document.addEventListener("DOMContentLoaded", function () {
   });
 
   renderHandout();
+
+  // Ground Rent Redemption Calculator (tools/ground-rent.qmd)
+  var grRoot = document.getElementById("ground-rent-calc");
+  if (grRoot) {
+    var grRentInput = document.getElementById("gr-annual-rent");
+    var grEraSel = document.getElementById("gr-era");
+    var grPreWrap = document.getElementById("gr-pre1884-wrap");
+    var grIrredCheck = document.getElementById("gr-irredeemable");
+    var grRegSel = document.getElementById("gr-registered");
+    var grUnpaidInput = document.getElementById("gr-unpaid-years");
+    var grMethodSel = document.getElementById("gr-method");
+    var grPriceEl = document.getElementById("gr-redemption-price");
+    var grFormulaEl = document.getElementById("gr-formula-note");
+    var grBuyoutEl = document.getElementById("gr-out-buyout");
+    var grBackEl = document.getElementById("gr-out-backrent");
+    var grFeeEl = document.getElementById("gr-out-fee");
+    var grTotalEl = document.getElementById("gr-out-total");
+    var grContextEl = document.getElementById("gr-context-note");
+    var grAlertEl = document.getElementById("gr-status-callout");
+    var grCopyBtn = document.getElementById("gr-copy-btn");
+    var grPrintBtn = document.getElementById("gr-print-btn");
+    var grPresets = Array.prototype.slice.call(grRoot.querySelectorAll("[data-gr-preset]"));
+
+    var grEraConfig = {
+      "1982-2007": { rate: 0.12, label: "12% capitalization rate (8.33\u00d7 annual rent)", eraName: "July 2, 1982 \u2013 January 21, 2007" },
+      "1888-1982": { rate: 0.06, label: "6% capitalization rate (16.67\u00d7 annual rent)", eraName: "April 6, 1888 \u2013 July 1, 1982" },
+      "1884-1888": { rate: 0.04, label: "4% capitalization rate (25.00\u00d7 annual rent)", eraName: "April 9, 1884 \u2013 April 5, 1888" },
+      "pre-1884": { rate: 0.06, label: "6% statutory cap rate (if no renewal preserved irredeemability)", eraName: "Before April 9, 1884" }
+    };
+
+    function formatUsd(amount) {
+      if (!isFinite(amount)) return "$0.00";
+      return "$" + amount.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function getGrState() {
+      var rentRaw = parseFloat(grRentInput ? grRentInput.value : "0");
+      var rent = isFinite(rentRaw) && rentRaw >= 0 ? Math.min(rentRaw, 50000) : 0;
+      var era = grEraSel ? grEraSel.value : "1888-1982";
+      var cfg = grEraConfig[era] || grEraConfig["1888-1982"];
+      var isPre1884 = era === "pre-1884";
+      var isIrredeemable = Boolean(isPre1884 && grIrredCheck && grIrredCheck.checked);
+      var reg = grRegSel ? grRegSel.value : "yes";
+      var unpaidRaw = parseFloat(grUnpaidInput ? grUnpaidInput.value : "0");
+      var unpaidYears = isFinite(unpaidRaw) && unpaidRaw >= 0 ? Math.min(Math.round(unpaidRaw), 30) : 0;
+      var method = grMethodSel ? grMethodSel.value : "sdat-regular";
+      var fee = method === "sdat-expedited" ? 70 : method === "sdat-regular" ? 20 : 0;
+      var cappedYears = reg === "no" ? 0 : Math.min(unpaidYears, 3);
+      var backRent = rent * cappedYears;
+      var buyout = isIrredeemable ? NaN : rent / cfg.rate;
+      var total = isIrredeemable ? NaN : buyout + backRent + fee;
+      return {
+        rent: rent,
+        era: era,
+        cfg: cfg,
+        isPre1884: isPre1884,
+        isIrredeemable: isIrredeemable,
+        reg: reg,
+        unpaidYears: unpaidYears,
+        cappedYears: cappedYears,
+        backRent: backRent,
+        method: method,
+        fee: fee,
+        buyout: buyout,
+        total: total
+      };
+    }
+
+    function updateGroundRent() {
+      var st = getGrState();
+      if (grPreWrap) grPreWrap.hidden = !st.isPre1884;
+
+      grPresets.forEach(function (btn) {
+        var val = Number(btn.getAttribute("data-gr-preset"));
+        var active = Math.abs(st.rent - val) < 0.005;
+        btn.classList.toggle("is-active", active);
+        btn.setAttribute("aria-pressed", active ? "true" : "false");
+      });
+
+      if (st.isIrredeemable) {
+        if (grPriceEl) grPriceEl.textContent = "Negotiable";
+        if (grFormulaEl) grFormulaEl.textContent = "Preserved irredeemable lease (pre-April 9, 1884 with timely SDAT renewal)";
+        if (grBuyoutEl) grBuyoutEl.textContent = "Negotiable with owner";
+        if (grTotalEl) grTotalEl.textContent = "Depends on negotiated price";
+      } else {
+        if (grPriceEl) grPriceEl.textContent = formatUsd(st.buyout);
+        if (grFormulaEl) grFormulaEl.textContent = formatUsd(st.rent) + " \u00f7 " + st.cfg.label;
+        if (grBuyoutEl) grBuyoutEl.textContent = formatUsd(st.buyout);
+        if (grTotalEl) grTotalEl.textContent = formatUsd(st.total);
+      }
+
+      if (grBackEl) {
+        if (st.reg === "no" && st.unpaidYears > 0) {
+          grBackEl.textContent = "$0.00 (not collectible while unregistered)";
+        } else if (st.unpaidYears > 3) {
+          grBackEl.textContent = formatUsd(st.backRent) + " (capped at 3 of " + st.unpaidYears + " yrs)";
+        } else if (st.cappedYears > 0) {
+          grBackEl.textContent = formatUsd(st.backRent) + " (" + st.cappedYears + " yr" + (st.cappedYears === 1 ? "" : "s") + ")";
+        } else {
+          grBackEl.textContent = "$0.00";
+        }
+      }
+      if (grFeeEl) grFeeEl.textContent = formatUsd(st.fee);
+
+      if (grContextEl) {
+        if (st.isIrredeemable) {
+          grContextEl.textContent = "Because a timely renewal notice preserved irredeemability, the ground rent holder is not required to sell at a statutory capitalization rate\u2014though they may still agree to a negotiated buyout.";
+        } else if (st.rent <= 0) {
+          grContextEl.textContent = "Enter an annual ground rent above $0 to calculate the statutory redemption price and break-even timeline.";
+        } else {
+          var yrsToBreakEven = (st.buyout / st.rent).toFixed(1);
+          var thirtyYr = formatUsd(st.rent * 30);
+          grContextEl.textContent =
+            "Paying " + formatUsd(st.rent) + " a year adds up to " + formatUsd(st.buyout) +
+            " in " + yrsToBreakEven + " years\u2014and " + thirtyYr +
+            " over 30 years. Redeeming eliminates the annual payment permanently.";
+        }
+      }
+
+      var alerts = [];
+      if (st.isIrredeemable) {
+        alerts.push("Pre-1884 irredeemable notice: Confirm the renewal filing in SDAT's Ground Rent Registry and consult a Maryland real estate attorney or title company before negotiating.");
+      }
+      if (st.reg === "no") {
+        alerts.push("Unregistered ground rent: Under Md. Code, Real Property \u00a7 8-806, a holder cannot legally collect ground rent unless the lease is registered with SDAT.");
+      } else if (st.reg === "unsure") {
+        alerts.push("Check SDAT first: Verify registration in SDAT's Ground Rent Registry before paying any back rent or filing a redemption application.");
+      }
+      if (st.reg !== "no" && st.unpaidYears > 3) {
+        alerts.push("3-year cap applied: You entered " + st.unpaidYears + " unpaid years, but Maryland law (\u00a7 8-806) limits collectible back ground rent to 3 years.");
+      }
+      if (grAlertEl) {
+        if (alerts.length) {
+          grAlertEl.textContent = alerts.join(" ");
+          grAlertEl.hidden = false;
+        } else {
+          grAlertEl.textContent = "";
+          grAlertEl.hidden = true;
+        }
+      }
+    }
+
+    grPresets.forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        if (grRentInput) {
+          grRentInput.value = btn.getAttribute("data-gr-preset") || "90";
+          updateGroundRent();
+        }
+      });
+    });
+
+    [grRentInput, grUnpaidInput].forEach(function (el) {
+      if (el) el.addEventListener("input", updateGroundRent);
+    });
+    [grEraSel, grIrredCheck, grRegSel, grMethodSel].forEach(function (el) {
+      if (el) el.addEventListener("change", updateGroundRent);
+    });
+
+    if (grCopyBtn) {
+      grCopyBtn.addEventListener("click", function () {
+        var st = getGrState();
+        var lines = [
+          "Marble Stoops \u2014 Ground Rent Redemption Estimate",
+          "Annual ground rent: " + formatUsd(st.rent),
+          "Lease period: " + st.cfg.eraName,
+          "Statutory buyout: " + (st.isIrredeemable ? "Negotiable (preserved irredeemable)" : formatUsd(st.buyout)),
+          "Collectible back rent: " + (grBackEl ? grBackEl.textContent : formatUsd(st.backRent)),
+          "SDAT application fee: " + formatUsd(st.fee),
+          "Estimated cash needed (excl. recording fees): " + (st.isIrredeemable ? "Depends on negotiated price" : formatUsd(st.total)),
+          "Source: " + window.location.origin + window.location.pathname
+        ];
+        copyText(lines.join("\n")).then(function () {
+          grCopyBtn.textContent = "Copied";
+          window.setTimeout(function () {
+            grCopyBtn.textContent = "Copy summary";
+          }, 1600);
+        });
+      });
+    }
+
+    if (grPrintBtn) {
+      grPrintBtn.addEventListener("click", function () {
+        window.print();
+      });
+    }
+
+    updateGroundRent();
+  }
 
   // Selective Offline PWA Service Worker registration
   if (

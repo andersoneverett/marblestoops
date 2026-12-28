@@ -1,0 +1,53 @@
+---
+title: "Civic Tools"
+subtitle: "Practical calculators and navigators grounded in Baltimore City and Maryland law."
+description: "Browser-based Baltimore civic calculators and reference tools built from primary law and public records."
+page-layout: article
+body-classes: top-level
+---
+
+Every tool here runs entirely in your browser. Nothing you enter is saved to a server or shared with anyone.
+
+## Available now
+
+```{=html}
+<div class="tool-grid">
+  <a class="tool-card tool-card-teal" href="ground-rent.html">
+    <span class="tool-tag">Homeownership · Maryland Law</span>
+    <h3 class="tool-title">Ground Rent Redemption Calculator</h3>
+    <p class="tool-desc">Estimate the statutory buyout price to convert a Baltimore leasehold home to fee simple, check the 3-year back-rent cap, and review the SDAT redemption steps.</p>
+    <span class="tool-cta" aria-hidden="true">Open calculator →</span>
+  </a>
+</div>
+```
+
+## In development
+
+These tools are next in line as we expand Marble Stoops from a static reference into an everyday civic toolkit:
+
+```{=html}
+<div class="tool-grid">
+  <div class="tool-card tool-card-upcoming">
+    <span class="tool-tag">City Charter · Planned</span>
+    <h3 class="tool-title">"Who Decides This?" Charter Navigator</h3>
+    <p class="tool-desc">A plain-language decision guide routing everyday Baltimore questions—contracts, zoning, budgets, and appointments—straight to the governing City Charter sections.</p>
+  </div>
+  <div class="tool-card tool-card-upcoming">
+    <span class="tool-tag">Ballot Access · Planned</span>
+    <h3 class="tool-title">Citizen Petition Threshold Calculator</h3>
+    <p class="tool-desc">Check signature requirements, verification cushions, and Charter deadlines for placing a citizen-initiated amendment on the Baltimore ballot.</p>
+  </div>
+  <div class="tool-card tool-card-upcoming">
+    <span class="tool-tag">Public Finance · Planned</span>
+    <h3 class="tool-title">"Passed vs. Funded" Bond Tracker</h3>
+    <p class="tool-desc">Compare voter-approved general obligation bond ceilings against annual appropriations and authorized-but-unissued debt across recent Baltimore election cycles.</p>
+  </div>
+  <div class="tool-card tool-card-upcoming">
+    <span class="tool-tag">Public Finance · Planned</span>
+    <h3 class="tool-title">Bond &amp; Household Tax-Impact Explorer</h3>
+    <p class="tool-desc">Explore how Baltimore's general obligation borrowing relates to the city property tax rate and an individual home's assessed value.</p>
+  </div>
+</div>
+```
+
+Looking for primary text or definitions instead? Jump to the [Ballot Archive](../ballots/index.qmd), the searchable [City Charter](../charter/index.qmd), or the [Civic Glossary](../glossary.qmd).

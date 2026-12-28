@@ -1876,6 +1876,317 @@ h3:hover .handout-save-inline,
   display: none;
 }
 
+/* Civic Tools hub & interactive calculators */
+.tool-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 1.15rem;
+  margin: 1.25rem 0 2rem;
+}
+
+.tool-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  background-color: var(--card);
+  border: 1px solid var(--line);
+  border-top: 4px solid var(--line-strong);
+  border-radius: 0.4rem;
+  padding: 1.2rem 1.25rem;
+  color: var(--ink);
+  text-decoration: none !important;
+  transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.15s ease;
+}
+
+.tool-card-teal {
+  border-top-color: var(--teal);
+}
+
+.tool-card-teal:hover {
+  border-color: var(--teal);
+  background-color: var(--teal-bg);
+  color: var(--ink);
+  transform: translateY(-2px);
+}
+
+.tool-card-upcoming {
+  background-color: var(--paper);
+  border-top-color: var(--line-strong);
+}
+
+.tool-tag {
+  font-family: var(--font-ui);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--teal);
+}
+
+.tool-card-upcoming .tool-tag {
+  color: var(--ink-soft);
+}
+
+.tool-title {
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  font-weight: 700;
+  margin: 0;
+  color: var(--ink);
+}
+
+.tool-desc {
+  font-size: 0.96rem;
+  line-height: 1.5;
+  color: var(--ink-soft);
+  margin: 0;
+  flex-grow: 1;
+}
+
+.tool-cta {
+  font-family: var(--font-ui);
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--teal);
+  margin-top: 0.35rem;
+}
+
+.tool-shell {
+  background-color: var(--card);
+  border: 1px solid var(--line);
+  border-top: 4px solid var(--teal);
+  border-radius: 0.45rem;
+  padding: 1.35rem;
+  margin: 1.4rem 0 2rem;
+}
+
+.calc-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  gap: 1.6rem;
+  align-items: start;
+}
+
+.calc-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+}
+
+.calc-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.calc-label {
+  font-family: var(--font-ui);
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.calc-input,
+.calc-select {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 0.3rem;
+  background-color: var(--marble);
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-size: 0.96rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.calc-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.15rem;
+}
+
+.calc-preset-btn {
+  min-height: 44px;
+  min-width: 48px;
+  padding: 0.25rem 0.75rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background-color: var(--marble);
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.calc-preset-btn:hover,
+.calc-preset-btn.is-active {
+  border-color: var(--teal);
+  background-color: var(--teal-bg);
+  color: var(--teal);
+}
+
+.calc-checkbox-field {
+  padding: 0.75rem 0.9rem;
+  border: 1px solid var(--line);
+  border-radius: 0.35rem;
+  background-color: var(--paper);
+}
+
+.calc-check-label {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  font-family: var(--font-ui);
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.calc-checkbox {
+  width: 20px;
+  height: 20px;
+  margin-top: 0.1rem;
+  flex-shrink: 0;
+  accent-color: var(--teal);
+}
+
+.calc-help {
+  font-family: var(--font-ui);
+  font-size: 0.8rem;
+  line-height: 1.45;
+  color: var(--ink-soft);
+  margin: 0;
+}
+
+.calc-output {
+  background-color: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 0.4rem;
+  padding: 1.25rem;
+}
+
+.calc-output-eyebrow {
+  font-family: var(--font-ui);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--teal);
+  margin: 0 0 0.25rem;
+}
+
+.calc-big-number {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 4vw, 2.7rem);
+  font-weight: 800;
+  line-height: 1.1;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  margin: 0 0 0.35rem;
+}
+
+.calc-formula-note {
+  font-family: var(--font-ui);
+  font-size: 0.84rem;
+  color: var(--ink-soft);
+  margin: 0 0 1rem;
+}
+
+.calc-breakdown {
+  margin: 0 0 1rem;
+  border-top: 1px solid var(--line-strong);
+}
+
+.calc-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.75rem;
+  padding: 0.55rem 0;
+  border-bottom: 1px solid var(--line);
+  font-family: var(--font-ui);
+  font-size: 0.88rem;
+}
+
+.calc-row dt {
+  font-weight: 500;
+  color: var(--ink-soft);
+}
+
+.calc-row dd {
+  margin: 0;
+  font-weight: 700;
+  color: var(--ink);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.calc-row-total {
+  border-bottom: 0;
+  padding-top: 0.7rem;
+  font-size: 0.96rem;
+}
+
+.calc-row-total dt,
+.calc-row-total dd {
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.calc-context-note {
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: var(--ink);
+  margin: 0 0 0.9rem;
+}
+
+.calc-alert {
+  background-color: var(--gold-bg);
+  border: 1px solid var(--gold);
+  border-left: 4px solid var(--gold-text);
+  border-radius: 0.3rem;
+  padding: 0.7rem 0.85rem;
+  margin: 0 0 1rem;
+  font-family: var(--font-ui);
+  font-size: 0.82rem;
+  line-height: 1.45;
+  color: var(--ink);
+}
+
+.calc-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 0.85rem;
+}
+
+.calc-actions .handout-btn {
+  min-height: 44px;
+}
+
+.calc-footnote {
+  font-family: var(--font-ui);
+  font-size: 0.78rem;
+  line-height: 1.45;
+  color: var(--ink-soft);
+  margin: 0;
+}
+
+@media (max-width: 760px) {
+  .calc-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .tool-shell {
+    padding: 1.05rem;
+  }
+}
+
 /* Print stylesheet for community meetings, classrooms, and handouts */
 @media print {
   .navbar,
@@ -1894,6 +2205,8 @@ h3:hover .handout-save-inline,
   .copy-anchor,
   .back-to-top,
   .ms-actions,
+  .calc-presets,
+  .calc-actions,
   .quarto-page-breadcrumbs,
   .nav-page {
     display: none !important;

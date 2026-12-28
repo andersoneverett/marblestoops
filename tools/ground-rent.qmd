@@ -1,0 +1,171 @@
+---
+title: "Ground Rent Redemption Calculator"
+subtitle: "Estimate the statutory buyout price to convert a Baltimore leasehold home to fee simple."
+description: "Calculate Maryland's statutory ground rent redemption price, check the 3-year back-rent cap, and review SDAT redemption steps for Baltimore homeowners."
+page-layout: article
+body-classes: top-level
+---
+
+[← Civic Tools](index.qmd)
+
+Many Baltimore rowhouses are still subject to [ground rent](../glossary.qmd#term-ground-rent)—an annual payment to the owner of the land beneath the house. Under Maryland law (`Md. Code, Real Property § 8-110`), most residential homeowners have the legal right to **redeem** (buy out) their ground rent at a fixed capitalization rate and own both the house and the land in fee simple.
+
+```{=html}
+<div class="tool-shell" id="ground-rent-calc">
+  <div class="calc-grid">
+    <form class="calc-form" id="gr-form" novalidate>
+      <div class="calc-field">
+        <label class="calc-label" for="gr-annual-rent">Annual ground rent ($)</label>
+        <input type="number" id="gr-annual-rent" class="calc-input" value="90" min="0" max="50000" step="1" inputmode="decimal" aria-describedby="gr-rent-help">
+        <div class="calc-presets" role="group" aria-label="Common Baltimore annual ground rents">
+          <button type="button" class="calc-preset-btn" data-gr-preset="60">$60</button>
+          <button type="button" class="calc-preset-btn" data-gr-preset="90">$90</button>
+          <button type="button" class="calc-preset-btn" data-gr-preset="120">$120</button>
+          <button type="button" class="calc-preset-btn" data-gr-preset="150">$150</button>
+        </div>
+        <p class="calc-help" id="gr-rent-help">Enter the total yearly amount (for example, $45 paid twice a year = $90).</p>
+      </div>
+
+      <div class="calc-field">
+        <label class="calc-label" for="gr-era">When was the ground lease created?</label>
+        <select id="gr-era" class="calc-select" aria-describedby="gr-era-help">
+          <option value="1888-1982" selected>April 6, 1888 – July 1, 1982 (6% cap rate · most rowhouses)</option>
+          <option value="1982-2007">July 2, 1982 – January 21, 2007 (12% cap rate)</option>
+          <option value="1884-1888">April 9, 1884 – April 5, 1888 (4% cap rate)</option>
+          <option value="pre-1884">Before April 9, 1884 (check irredeemability status)</option>
+        </select>
+        <p class="calc-help" id="gr-era-help">Check your deed or SDAT's Ground Rent Registry for the original lease date. New residential ground leases were banned starting January 22, 2007.</p>
+      </div>
+
+      <div class="calc-field calc-checkbox-field" id="gr-pre1884-wrap" hidden>
+        <label class="calc-check-label" for="gr-irredeemable">
+          <input type="checkbox" id="gr-irredeemable" class="calc-checkbox">
+          <span>Owner filed a renewal notice with SDAT on or before April 1, 2023 to preserve irredeemability</span>
+        </label>
+        <p class="calc-help">If no timely renewal notice was filed, a pre-1884 lease became redeemable under Maryland law.</p>
+      </div>
+
+      <div class="calc-field">
+        <label class="calc-label" for="gr-registered">Is the ground rent registered with SDAT?</label>
+        <select id="gr-registered" class="calc-select" aria-describedby="gr-reg-help">
+          <option value="yes" selected>Yes — listed in SDAT's Ground Rent Registry</option>
+          <option value="no">No — not registered with SDAT</option>
+          <option value="unsure">Not sure — haven't checked yet</option>
+        </select>
+        <p class="calc-help" id="gr-reg-help">Under § 8-806, a ground rent holder cannot collect rent unless the lease is registered with SDAT and notice is mailed at least 60 days before payment is due.</p>
+      </div>
+
+      <div class="calc-field">
+        <label class="calc-label" for="gr-unpaid-years">Unpaid back ground rent (years)</label>
+        <input type="number" id="gr-unpaid-years" class="calc-input" value="0" min="0" max="30" step="1" inputmode="numeric" aria-describedby="gr-back-help">
+        <p class="calc-help" id="gr-back-help">Maryland law caps collectible back rent at 3 years (§ 8-806).</p>
+      </div>
+
+      <div class="calc-field">
+        <label class="calc-label" for="gr-method">How are you redeeming?</label>
+        <select id="gr-method" class="calc-select">
+          <option value="sdat-regular" selected>Through SDAT — Regular processing ($20 fee, ~9 weeks)</option>
+          <option value="sdat-expedited">Through SDAT — Expedited processing ($70 fee, ~5 weeks)</option>
+          <option value="direct">Directly with the ground rent holder ($0 SDAT fee)</option>
+        </select>
+      </div>
+    </form>
+
+    <section class="calc-output" aria-live="polite" aria-label="Estimated ground rent redemption breakdown">
+      <p class="calc-output-eyebrow">Estimated statutory buyout</p>
+      <p class="calc-big-number" id="gr-redemption-price">$1,500.00</p>
+      <p class="calc-formula-note" id="gr-formula-note">$90.00 ÷ 6% capitalization rate (16.67× annual rent)</p>
+
+      <dl class="calc-breakdown">
+        <div class="calc-row">
+          <dt>Statutory redemption lump sum</dt>
+          <dd id="gr-out-buyout">$1,500.00</dd>
+        </div>
+        <div class="calc-row">
+          <dt>Collectible back rent</dt>
+          <dd id="gr-out-backrent">$0.00</dd>
+        </div>
+        <div class="calc-row">
+          <dt>SDAT application fee</dt>
+          <dd id="gr-out-fee">$20.00</dd>
+        </div>
+        <div class="calc-row calc-row-total">
+          <dt>Estimated cash needed</dt>
+          <dd id="gr-out-total">$1,520.00</dd>
+        </div>
+      </dl>
+
+      <p class="calc-context-note" id="gr-context-note">Paying $90.00 a year adds up to $1,500.00 in 16.7 years—and $2,700.00 over 30 years. Redeeming eliminates the annual payment permanently.</p>
+
+      <div class="calc-alert" id="gr-status-callout" hidden></div>
+
+      <div class="calc-actions">
+        <button type="button" class="handout-btn handout-btn-primary" id="gr-copy-btn">Copy summary</button>
+        <button type="button" class="handout-btn" id="gr-print-btn">Print estimate</button>
+      </div>
+      <p class="calc-footnote">Excludes Baltimore City Circuit Court land-record recording fees and any optional title or attorney fees. A ground rent holder may agree to a lower buyout price than the statutory formula.</p>
+    </section>
+  </div>
+</div>
+
+<noscript>
+  <p class="source-note">JavaScript is turned off, so the interactive calculator is inactive. Use the statutory capitalization table below: divide your annual ground rent by the capitalization rate for your lease era (for example, $90 ÷ 0.06 = $1,500).</p>
+</noscript>
+```
+
+## Statutory capitalization rates
+
+Under `Md. Code, Real Property § 8-110`, the maximum statutory redemption price equals the annual ground rent divided by the capitalization rate for the date the lease was created:
+
+| Lease creation period | Capitalization rate | Multiplier | Example (\$90/yr rent) |
+| :--- | :--- | :--- | :--- |
+| July 2, 1982 – January 21, 2007 | 12% | 8.33× | \$750.00 |
+| April 6, 1888 – July 1, 1982 | 6% | 16.67× | \$1,500.00 |
+| April 9, 1884 – April 5, 1888 | 4% | 25.00× | \$2,250.00 |
+| Before April 9, 1884 | Negotiable if renewed; otherwise redeemable | Varies | Check SDAT renewal |
+
+Maryland prohibited creating new residential ground leases on or after **January 22, 2007**.
+
+## How to redeem your ground rent
+
+1. **Look up your property in SDAT's Ground Rent Registry.** Confirm whether the ground rent is registered, who holds it, and the lease creation date shown in land records.
+2. **Check whether any bill is legally collectible.** A ground rent holder cannot collect rent unless the lease is registered with SDAT and written notice was mailed at least **60 days** before payment was due (`§ 8-806`). Even when registered, collectible back rent is capped at **3 years**.
+3. **Choose direct redemption or SDAT's redemption program.** You can contact the ground rent holder directly—some owners accept less than the statutory formula—or apply through the State Department of Assessments and Taxation (`§ 8-805`), which is especially useful if the owner cannot be located or has not communicated in 3 years.
+4. **File the SDAT application and fee.** Mail the Redemption Application with a check or money order for **\$20** (regular processing, roughly 9 weeks) or **\$70** (expedited processing, roughly 5 weeks) to SDAT, 700 East Pratt Street, 2nd Floor, Suite 2700, Baltimore, MD 21202.
+5. **Complete payment after the 100-day waiting period.** No sooner than **100 days** after SDAT approves your application, mail the Affidavit of Certificate of Redemption and a certified check for the lump-sum redemption amount to SDAT.
+6. **Record your Certificate of Redemption.** Once SDAT issues the Certificate of Redemption, record it in Baltimore City Circuit Court land records so your deed reflects fee-simple ownership.
+
+Income-eligible homeowners may qualify for assistance through the Maryland Department of Housing and Community Development (DHCD) Ground Rent Redemption Loan Program (`Md. Code, Real Property § 8-804`) or free legal guidance from Maryland Volunteer Lawyers Service (MVLS).
+
+## Sources and legal note
+
+```{r}
+#| results: asis
+source("R/publication.R")
+sources <- read_data("sources")
+sdat <- sources[sources$source_id == "research-sdat-ground-rent", , drop = FALSE]
+items <- character()
+if (nrow(sdat) == 1L) {
+  items <- c(
+    items,
+    sprintf(
+      '<li>Official registry and redemption program: <a href="%s">%s</a>, %s</li>',
+      html_escape(sdat$url[1]),
+      html_escape(sdat$title[1]),
+      html_escape(sdat$publisher[1])
+    )
+  )
+}
+items <- c(
+  items,
+  "<li>Statutory capitalization rates and redemption right: Maryland Code, Real Property &sect; 8-110</li>",
+  "<li>Ground Rent Redemption Loan Program: Maryland Code, Real Property &sect; 8-804</li>",
+  "<li>SDAT Ground Rent Redemption Program: Maryland Code, Real Property &sect; 8-805</li>",
+  "<li>Registration requirement, 60-day notice, and 3-year back-rent cap: Maryland Code, Real Property &sect; 8-806</li>"
+)
+raw_html_block(paste0('<div class="sources-quiet"><ul>', paste(items, collapse = ""), "</ul></div>"))
+```
+
+::: {.source-note}
+**Informational estimate only.** This calculator illustrates Maryland's statutory ground rent redemption formulas for general educational use and is not legal or financial advice. Deed covenants, irredeemability renewals, title searches, and Baltimore City Circuit Court recording fees vary by property; verify your lease terms with SDAT, a licensed Maryland attorney, or a title company before completing a redemption.
+:::

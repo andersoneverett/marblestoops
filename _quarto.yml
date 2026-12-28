@@ -30,6 +30,8 @@ project:
     - ballots/index.qmd
     - ballots/*/question-*/index.qmd
     - charter/*.qmd
+    - tools/index.qmd
+    - tools/*.qmd
 corrections_email: "correction@marblestoop.com"
 glossary:
   path: glossary.yml
@@ -51,6 +53,8 @@ website:
         text: Ballot Archive
       - href: charter/index.qmd
         text: City Charter
+      - href: tools/index.qmd
+        text: Tools
       - href: glossary.qmd
         text: Glossary
       - href: about.qmd
@@ -83,6 +87,8 @@ website:
         href: ballots/index.qmd
       - text: City Charter
         href: charter/index.qmd
+      - text: Tools
+        href: tools/index.qmd
       - text: Glossary
         href: glossary.qmd
       - text: About
