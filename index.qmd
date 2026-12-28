@@ -46,6 +46,6 @@ render_pillar_doors()
   <p class="ms-eyebrow">About</p>
   <h2 id="about-heading">Plain-language civic reference for Baltimore</h2>
   <p>Everett Anderson, a Baltimore student and writer, builds and maintains Marble Stoops independently of city government and political campaigns. Every ballot summary, vote count, and Charter page links back to the public record behind it. Send corrections to <a href="mailto:correction@marblestoop.com">correction@marblestoop.com</a>.</p>
-  <p class="home-about-link"><a href="about.html">About the project, sources, and standards <span aria-hidden="true">→</span></a></p>
+  <p class="home-about-link"><a href="about.html">About the project, sources, and standards</a></p>
 </section>
 ```

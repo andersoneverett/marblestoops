@@ -607,17 +607,16 @@ mark.search-match,
   font-weight: 600;
 }
 
-.home-about-link a,
-.home-about-link a span {
-  color: var(--teal-hover);
-  opacity: 1;
-}
-
 .home-about-link a {
   display: inline-flex;
   align-items: center;
   gap: 0.3rem;
   min-height: 44px;
+  color: var(--teal-hover);
+}
+
+.home-about-link a::after {
+  content: "\2192";
 }
 
 /* Page-to-page navigation (Charter & chapters): override cosmo muted gray for WCAG AA/AAA contrast */
