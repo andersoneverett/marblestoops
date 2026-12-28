@@ -4,7 +4,7 @@ Research date: 2026-12-27. Scope: all five book chapters and the civic reference
 
 ## Integration and verification
 
-`datasets.csv` contains 23 proposed rows in the exact data/datasets.csv schema; all planned with blank snapshot dates. `sources.csv` contains 21 proposed additions in the exact data/sources.csv schema. Do not overwrite the existing public source registry with this additions-only file. Existing public registries, chapter drafts, ballot facts, roadmap checkboxes, and site configuration are unchanged.
+The 23 planned dataset rows from this research handoff have been integrated into `data/datasets.csv` (the duplicate `research/datasets.csv` staging copy was removed to prevent drift); all remain `planned` with blank snapshot dates. `research/sources.csv` contains 21 proposed additions in the exact `data/sources.csv` schema—do not overwrite the existing public source registry with this additions-only file.
 
 Read ../AGENTS.md and ../ROADMAP.md before integration. The prior research inspected those files and both registries plus data/chapters.csv; follow-up inspected current main and scripts/check.R. Python checks of draft CSV structure and source relationships passed. R checks, regression tests, Quarto build, rendered-site checks and CI were not run. No raw inputs, processed datasets, prep scripts, maps or chapter findings were produced.
 
