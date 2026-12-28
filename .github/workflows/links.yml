@@ -27,14 +27,15 @@ jobs:
             data/sources.csv
             glossary.yml
             index.qmd
-            about.qmd
-            privacy.qmd
-            glossary.qmd
+            about/index.qmd
+            privacy/index.qmd
+            glossary/index.qmd
             ballots/index.qmd
             charter/index.qmd
-            'chapters/*.qmd'
-            'charter/article-*.qmd'
+            'chapters/*/index.qmd'
+            'charter/article-*/index.qmd'
             'ballots/*/question-*/index.qmd'
             '_ballot_text/**/*.qmd'
-            'tools/*.qmd'
+            tools/index.qmd
+            'tools/*/index.qmd'
             research/post-vote-implementation/sources.csv

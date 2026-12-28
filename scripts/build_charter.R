@@ -13,7 +13,7 @@ render_related_measures <- function(rows, heading = "Related ballot measures") {
     m <- all_measures[all_measures$cycle_id == r$cycle_id & all_measures$letter == r$letter, , drop = FALSE]
     b <- pub_ballots[pub_ballots$cycle_id == r$cycle_id, , drop = FALSE]
     if (nrow(m) != 1L || nrow(b) != 1L) return("")
-    href <- sprintf("../ballots/%s/question-%s/", b$year[1], tolower(m$letter[1]))
+    href <- sprintf("../../ballots/%s/question-%s/", b$year[1], tolower(m$letter[1]))
     outcome_html <- if (nzchar(m$outcome[1])) {
       cls <- if (identical(m$outcome[1], "Passed")) "outcome-chip outcome-passed" else "outcome-chip outcome-failed"
       sprintf(' <span class="%s">%s</span>', cls, esc(m$outcome[1]))
@@ -103,7 +103,7 @@ cite_href <- function(path) {
   p <- trimws(strsplit(path, "|", fixed = TRUE)[[1]])
   i <- match(p[1], nums)
   if (is.na(i)) return(NA_character_)
-  href <- sprintf("article-%02d.html", i)
+  href <- sprintf("../article-%02d/", i)
   if (length(p) > 1 && nzchar(p[2])) {
     target <- slug(sub("\u00a7", "", p[2], fixed = TRUE))
     if (!nzchar(target) || !target %in% section_targets[[i]]) return(NA_character_)
@@ -183,6 +183,7 @@ strip_html_plain <- function(html) {
 
 dir.create(out_dir, showWarnings = FALSE, recursive = TRUE)
 unlink(list.files(out_dir, "[.]qmd$", full.names = TRUE))
+unlink(Sys.glob(file.path(out_dir, "article-*")), recursive = TRUE)
 meta <- 'toc: true\ntoc-title: "In this article"\ntoc-depth: 3\npage-navigation: true\n'
 counts <- integer(length(articles))
 index_entries <- character(sum(lengths(article_sections)))
@@ -259,7 +260,7 @@ for (i in seq_along(articles)) {
       json_str(art_title),
       json_str(num),
       json_str(sec_heading),
-      json_str(sprintf("article-%02d.html#s-%s", i, sec_slug)),
+      json_str(sprintf("article-%02d/#s-%s", i, sec_slug)),
       json_str(strip_html_plain(sec_html))
     )
     linked <- link_glossary_terms(sec_html, glossary = glossary, seen = article_seen, is_html = TRUE)
@@ -271,7 +272,9 @@ for (i in seq_along(articles)) {
     pk <- pk + 1L
     page_parts[[pk]] <- "\n```{=html}\n<p class=\"back-to-top\"><a href=\"#title-block-header\">\u2191 Back to top</a></p>\n```\n"
   }
-  writeLines(unlist(page_parts[seq_len(pk)], use.names = FALSE), sprintf("%s/article-%02d.qmd", out_dir, i), useBytes = TRUE)
+  art_dir <- sprintf("%s/article-%02d", out_dir, i)
+  dir.create(art_dir, showWarnings = FALSE, recursive = TRUE)
+  writeLines(unlist(page_parts[seq_len(pk)], use.names = FALSE), file.path(art_dir, "index.qmd"), useBytes = TRUE)
 }
 
 writeLines(
@@ -282,7 +285,7 @@ writeLines(
 
 cards <- vapply(seq_along(articles), function(i) {
   d <- info$description[match(nums[i], info$num)] %||% ""
-  sprintf('<a class="charter-card" href="article-%02d.html"><small>Article %s</small><b>%s</b><small>%s</small><small>%d section%s</small></a>',
+  sprintf('<a class="charter-card" href="article-%02d/"><small>Article %s</small><b>%s</b><small>%s</small><small>%d section%s</small></a>',
           i, esc(nums[i]), esc(txt(articles[[i]], "./heading")), esc(d), counts[i], if (counts[i] == 1) "" else "s")
 }, "")
 search_box <- paste0(

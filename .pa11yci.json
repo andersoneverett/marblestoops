@@ -13,21 +13,21 @@
     }
   },
   "urls": [
-    "http://127.0.0.1:4173/index.html",
-    "http://127.0.0.1:4173/ballots/index.html",
-    "http://127.0.0.1:4173/charter/index.html",
-    "http://127.0.0.1:4173/glossary.html",
-    "http://127.0.0.1:4173/about.html",
+    "http://127.0.0.1:4173/",
+    "http://127.0.0.1:4173/ballots/",
+    "http://127.0.0.1:4173/charter/",
+    "http://127.0.0.1:4173/glossary/",
+    "http://127.0.0.1:4173/about/",
     "http://127.0.0.1:4173/404.html",
-    "http://127.0.0.1:4173/tools/index.html",
-    "http://127.0.0.1:4173/tools/ground-rent.html",
-    "http://127.0.0.1:4173/tools/who-decides.html",
-    "http://127.0.0.1:4173/tools/petition-threshold.html",
-    "http://127.0.0.1:4173/tools/bond-tracker.html",
-    "http://127.0.0.1:4173/tools/tax-impact.html",
-    "http://127.0.0.1:4173/ballots/2026/question-a/index.html",
-    "http://127.0.0.1:4173/charter/article-01.html",
-    "http://127.0.0.1:4173/privacy.html",
-    "http://127.0.0.1:4173/chapters/01.html"
+    "http://127.0.0.1:4173/tools/",
+    "http://127.0.0.1:4173/tools/ground-rent/",
+    "http://127.0.0.1:4173/tools/who-decides/",
+    "http://127.0.0.1:4173/tools/petition-threshold/",
+    "http://127.0.0.1:4173/tools/bond-tracker/",
+    "http://127.0.0.1:4173/tools/tax-impact/",
+    "http://127.0.0.1:4173/ballots/2026/question-a/",
+    "http://127.0.0.1:4173/charter/article-01/",
+    "http://127.0.0.1:4173/privacy/",
+    "http://127.0.0.1:4173/chapters/01/"
   ]
 }

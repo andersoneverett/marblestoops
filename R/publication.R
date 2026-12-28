@@ -86,7 +86,7 @@ charter_href <- function(article, section = "", from = "measure", article_index 
   idx <- unname(article_index[article])
   if (is.na(idx)) stop("Unknown Charter article in charter_links.csv: '", article, "'")
   prefix <- if (identical(from, "measure")) "../../../charter/" else if (identical(from, "charter")) "" else "charter/"
-  href <- sprintf("%sarticle-%02d.html", prefix, idx)
+  href <- sprintf("%sarticle-%02d/", prefix, idx)
   if (nzchar(section)) href <- paste0(href, "#s-", slugify(section))
   href
 }
@@ -544,7 +544,7 @@ measure_link <- function(cycle_id, letter, label = NULL, from = "chapters", meas
 
   slug <- paste0("question-", tolower(m$letter))
   href <- if (from %in% c("chapters", "charter")) {
-    sprintf("../ballots/%s/%s/index.qmd", b$year, slug)
+    sprintf("../../ballots/%s/%s/index.qmd", b$year, slug)
   } else if (identical(from, "ballots")) {
     sprintf("%s/%s/index.qmd", b$year, slug)
   } else if (identical(from, "measure")) {
@@ -705,19 +705,19 @@ render_pillar_doors <- function() {
   pillars <- list(
     list(
       title = "Ballot Archive",
-      href = "ballots/index.html",
+      href = "ballots/",
       cls = "pillar-card pillar-brick",
       desc = "Read what Baltimore's ballot questions actually did, see the arguments on both sides, and check the certified vote."
     ),
     list(
       title = "City Charter",
-      href = "charter/index.html",
+      href = "charter/",
       cls = "pillar-card pillar-teal",
       desc = "Search Baltimore's governing rules by topic or article—from the Board of Estimates to contracts, parks, and city departments."
     ),
     list(
       title = "Civic Glossary",
-      href = "glossary.html",
+      href = "glossary/",
       cls = "pillar-card pillar-gold",
       desc = "Look up plain-language definitions for ground rent, general obligation bonds, franchises, minor privileges, and other city terms."
     )
@@ -752,7 +752,7 @@ glossary_measure_refs <- function(g, measures = read_measures(), ballots = publi
     raw <- paste(pub_m$if_approved[i], pub_m$arguments_for[i], pub_m$arguments_against[i], sep = "\n")
     gsub("\\]\\(https?://[^)[:space:]]+\\)", "]", raw, perl = TRUE)
   }, "")
-  hrefs <- sprintf("ballots/%s/question-%s/", pub_m$year, tolower(pub_m$letter))
+  hrefs <- sprintf("../ballots/%s/question-%s/", pub_m$year, tolower(pub_m$letter))
   labels <- sprintf("%s Q. %s", pub_m$year, pub_m$letter)
   titles <- sprintf("%s Question %s: %s", pub_m$year, pub_m$letter, pub_m$title)
   for (k in seq_len(nrow(g))) {

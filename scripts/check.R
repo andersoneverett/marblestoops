@@ -150,7 +150,7 @@ if (file.exists("_quarto.yml") && file.exists("data/charter.csv") && requireName
     sb_entries <- unlist(lapply(charter_sb[[1L]]$contents, function(item) {
       if (is.character(item)) item else if (is.list(item) && !is.null(item$href)) item$href else character()
     }), use.names = FALSE)
-    expected_articles <- sprintf("charter/article-%02d.qmd", seq_len(nrow(read_data("charter"))))
+    expected_articles <- sprintf("charter/article-%02d/index.qmd", seq_len(nrow(read_data("charter"))))
     missing_sb <- setdiff(expected_articles, sb_entries)
     if (length(missing_sb)) {
       err("_quarto.yml: Charter sidebar is missing %s", paste(missing_sb, collapse = ", "))

@@ -10,9 +10,9 @@ body-classes: ms-home
 <div class="ms-desk">
   <nav class="ms-tabs" aria-label="Front page shortcuts">
     <a class="ms-tab ms-tab-yellow" href="#tools">Tools</a>
-    <a class="ms-tab ms-tab-teal" href="ballots/index.html">Ballot Archive</a>
-    <a class="ms-tab ms-tab-pink" href="charter/index.html">Charter</a>
-    <a class="ms-tab ms-tab-yellow" href="glossary.html">Glossary</a>
+    <a class="ms-tab ms-tab-teal" href="ballots/">Ballot Archive</a>
+    <a class="ms-tab ms-tab-pink" href="charter/">Charter</a>
+    <a class="ms-tab ms-tab-yellow" href="glossary/">Glossary</a>
   </nav>
   <div class="ms-page">
     <span class="ms-margin-rule" aria-hidden="true"></span>
@@ -23,7 +23,7 @@ body-classes: ms-home
       <p class="ms-stamp">For the people who live with it</p>
       <h1 id="ms-hero-title" class="ms-title"><span class="ms-title-line">Marble</span><span class="ms-title-line ms-title-brick">Stoops</span></h1>
       <p class="ms-subtitle">Who gets to <span class="ms-circled">decide</span> what Baltimore neighborhoods become?</p>
-      <p class="ms-dek">Your block gets decided somewhere — City Hall, the ballot box, a <a class="ms-hl ms-hl-yellow" href="glossary.html#term-ground-rent">ground landlord</a>, a bond ledger. Too often by people who don't live on it, while the people who held it together live with the result.</p>
+      <p class="ms-dek">Your block gets decided somewhere — City Hall, the ballot box, a <a class="ms-hl ms-hl-yellow" href="glossary/#term-ground-rent">ground landlord</a>, a bond ledger. Too often by people who don't live on it, while the people who held it together live with the result.</p>
       <p class="ms-thesis">They call it <s class="ms-crossed">revitalization</s> <span class="ms-hl ms-hl-pink">somebody else's plan</span>. Marble Stoops puts the receipts and the levers in residents' hands: what voters actually approved, the rules as written, and tools you can use today.</p>
       <p class="ms-margin-note">they count on you not reading it. read it. &darr;</p>
       <div class="ms-actions">
@@ -55,7 +55,7 @@ body-classes: ms-home
     <p class="ms-section-lead">Tools for right now. Each one answers a question somebody hoped you wouldn't ask.</p>
   </div>
   <div class="tool-grid ms-home-tools">
-    <a class="tool-card tool-card-teal ms-tool-wide ms-tape-pink" href="tools/ground-rent.html">
+    <a class="tool-card tool-card-teal ms-tool-wide ms-tape-pink" href="tools/ground-rent/">
       <span class="ms-card-tape" aria-hidden="true"></span>
       <span class="ms-stake">You own the house. Somebody else owns the dirt.</span>
       <h3 class="tool-title">Ground Rent Redemption Calculator</h3>
@@ -63,7 +63,7 @@ body-classes: ms-home
       <span class="ms-start">Start here if a ground rent bill shows up for a house you thought was fully yours.</span>
       <span class="tool-cta" aria-hidden="true">Open calculator</span>
     </a>
-    <a class="tool-card tool-card-teal ms-rot-1" href="tools/who-decides.html">
+    <a class="tool-card tool-card-teal ms-rot-1" href="tools/who-decides/">
       <span class="ms-card-tape" aria-hidden="true"></span>
       <span class="ms-stake">Somebody signed off on it. Find out who.</span>
       <h3 class="tool-title">&ldquo;Who Decides This?&rdquo; Charter Navigator</h3>
@@ -71,7 +71,7 @@ body-classes: ms-home
       <span class="ms-start">Start here if City Hall keeps pointing at somebody else.</span>
       <span class="tool-cta" aria-hidden="true">Open navigator</span>
     </a>
-    <a class="tool-card tool-card-teal ms-rot-2" href="tools/petition-threshold.html">
+    <a class="tool-card tool-card-teal ms-rot-2" href="tools/petition-threshold/">
       <span class="ms-card-tape" aria-hidden="true"></span>
       <span class="ms-stake">City Hall won't ask. Ask yourselves.</span>
       <h3 class="tool-title">Citizen Petition Threshold Calculator</h3>
@@ -79,7 +79,7 @@ body-classes: ms-home
       <span class="ms-start">Start here if the change you want will never come from inside.</span>
       <span class="tool-cta" aria-hidden="true">Open planner</span>
     </a>
-    <a class="tool-card tool-card-teal ms-rot-3" href="tools/bond-tracker.html">
+    <a class="tool-card tool-card-teal ms-rot-3" href="tools/bond-tracker/">
       <span class="ms-card-tape" aria-hidden="true"></span>
       <span class="ms-stake">Voters said yes. Then the money went quiet.</span>
       <h3 class="tool-title">&ldquo;Passed vs. Funded&rdquo; Bond Tracker</h3>
@@ -87,7 +87,7 @@ body-classes: ms-home
       <span class="ms-start">Start here if a promised project never broke ground.</span>
       <span class="tool-cta" aria-hidden="true">Open tracker</span>
     </a>
-    <a class="tool-card tool-card-teal ms-rot-4" href="tools/tax-impact.html">
+    <a class="tool-card tool-card-teal ms-rot-4" href="tools/tax-impact/">
       <span class="ms-card-tape" aria-hidden="true"></span>
       <span class="ms-stake">Borrowing isn't free. Your house helps pay.</span>
       <h3 class="tool-title">Bond &amp; Household Tax-Impact Explorer</h3>
@@ -105,17 +105,17 @@ body-classes: ms-home
     <p class="ms-section-lead">The proof, in plain language, linked back to the public record.</p>
   </div>
   <div class="pillar-grid">
-    <a class="pillar-card pillar-brick ms-ref-teal" href="ballots/index.html">
+    <a class="pillar-card pillar-brick ms-ref-teal" href="ballots/">
       <h3 class="pillar-title"><span class="ms-hl ms-hl-teal">Ballot Archive</span></h3>
       <p class="pillar-desc">What voters actually approved — the exact wording, the arguments on both sides, and the certified result.</p>
       <span class="pillar-cta" aria-hidden="true">Read the questions</span>
     </a>
-    <a class="pillar-card pillar-teal ms-ref-pink" href="charter/index.html">
+    <a class="pillar-card pillar-teal ms-ref-pink" href="charter/">
       <h3 class="pillar-title"><span class="ms-hl ms-hl-pink">City Charter</span></h3>
       <p class="pillar-desc">The rules as written. Search who holds which power before somebody tells you it's out of their hands.</p>
       <span class="pillar-cta" aria-hidden="true">Search the rules</span>
     </a>
-    <a class="pillar-card pillar-gold ms-ref-yellow" href="glossary.html">
+    <a class="pillar-card pillar-gold ms-ref-yellow" href="glossary/">
       <h3 class="pillar-title"><span class="ms-hl ms-hl-yellow">Civic Glossary</span></h3>
       <p class="pillar-desc">Words translated. Ground rent, general obligation bonds, franchises — said plainly, the way they'd sound on the stoop.</p>
       <span class="pillar-cta" aria-hidden="true">Translate a term</span>
@@ -127,7 +127,7 @@ body-classes: ms-home
   <p class="ms-eyebrow">About</p>
   <h2 id="about-heading">Built from the stoop up</h2>
   <p>Everett Anderson, a Baltimore student and writer, builds and maintains Marble Stoops independently of city government and political campaigns. Every summary links back to the public record behind it. Found an error? Send corrections to <a href="mailto:correction@marblestoop.com">correction@marblestoop.com</a>.</p>
-  <p class="home-about-link"><a href="about.html">About the project, sources, and standards</a></p>
+  <p class="home-about-link"><a href="about/">About the project, sources, and standards</a></p>
   <p class="ms-signoff">&mdash; from the stoop, for the block.</p>
 </section>
   </div>

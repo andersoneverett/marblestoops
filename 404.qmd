@@ -15,7 +15,7 @@ The link you followed may be outdated, or the address may have been typed incorr
 - [Ballot Archive](ballots/index.qmd) — Certified Baltimore City ballot questions in plain language
 - [Baltimore City Charter](charter/index.qmd) — Searchable edition of all eleven Charter articles
 - [Civic Tools](tools/index.qmd) — Practical calculators and navigators grounded in Baltimore City and Maryland law
-- [Civic Glossary](glossary.qmd) — Plain-language definitions for Baltimore civic, budget, and housing terms
-- [About & Data Downloads](about.qmd)
+- [Civic Glossary](glossary/index.qmd) — Plain-language definitions for Baltimore civic, budget, and housing terms
+- [About & Data Downloads](about/index.qmd)
 
 If you reached this page from a broken link on Marble Stoops, please let us know at [correction@marblestoop.com](mailto:correction@marblestoop.com).

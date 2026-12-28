@@ -6,9 +6,9 @@ page-layout: article
 body-classes: top-level
 ---
 
-[← Civic Tools](index.qmd)
+[← Civic Tools](../index.qmd)
 
-When Baltimore voters approve a [general obligation bond](../glossary.qmd#term-general-obligation-bond) on the ballot, the City does **not** automatically raise the property tax rate—Baltimore typically schedules new borrowing as older bonds are paid off so debt service fits within the existing **\$2.248 per \$100** City tax rate. Still, every dollar of bond debt service draws on the same local tax base.
+When Baltimore voters approve a [general obligation bond](../../glossary/index.qmd#term-general-obligation-bond) on the ballot, the City does **not** automatically raise the property tax rate—Baltimore typically schedules new borrowing as older bonds are paid off so debt service fits within the existing **\$2.248 per \$100** City tax rate. Still, every dollar of bond debt service draws on the same local tax base.
 
 Use this explorer to estimate a Baltimore home's annual property tax bill and calculate an **illustrative proportional share** of annual debt service for recent Baltimore bond packages.
 
@@ -136,7 +136,7 @@ Use this explorer to estimate a Baltimore home's annual property tax bill and ca
 
 - **Base City + State rates:** Baltimore City's nominal real property tax rate is **\$2.248 per \$100** of assessed value (FY2027), plus Maryland's statewide **\$0.112 per \$100** rate (**\$2.360** combined before credits or special benefits districts).
 - **Owner-occupant protections:** Primary residents who file a one-time **Homestead Tax Credit** application with SDAT cap annual taxable assessment growth at **4%** in **FY2027** (scheduled to rise to **5%** starting **FY2028**, July 1, 2027, under Baltimore's 2026 property tax reduction legislation; a home sale resets the cap for the new buyer, who must apply within 180 days in Baltimore City). Homestead approval also automatically activates Baltimore's **Targeted Homeowners Tax Credit (THTC)**, which applies a credit to the **improved portion** of assessed value (\$0.268 per \$100 of improvements in FY2027, producing an average effective City rate of roughly **\$2.038 per \$100** for FY2027). Income-eligible homeowners may also qualify for the separate Maryland Homeowners' Property Tax Credit on the first \$300,000 of assessed value.
-- **Why bond votes rarely change the rate:** General obligation bonds are backed by Baltimore's full faith and credit, but the City manages capital borrowing through a rolling Six-Year Capital Improvement Program. See the ["Passed vs. Funded" Bond Tracker](bond-tracker.qmd) to compare voter ceilings against annual GO appropriations and the authorized-but-unissued backlog.
+- **Why bond votes rarely change the rate:** General obligation bonds are backed by Baltimore's full faith and credit, but the City manages capital borrowing through a rolling Six-Year Capital Improvement Program. See the ["Passed vs. Funded" Bond Tracker](../bond-tracker/index.qmd) to compare voter ceilings against annual GO appropriations and the authorized-but-unissued backlog.
 
 ## Sources and methodology note
 

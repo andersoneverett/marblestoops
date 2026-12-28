@@ -6,9 +6,9 @@ page-layout: article
 body-classes: top-level
 ---
 
-[← Civic Tools](index.qmd)
+[← Civic Tools](../index.qmd)
 
-Many Baltimore rowhouses are still subject to [ground rent](../glossary.qmd#term-ground-rent)—an annual payment to the owner of the land beneath the house. Under Maryland law (`Md. Code, Real Property § 8-804`), most residential homeowners have the legal right to **redeem** (buy out) their ground rent using a statutory multiplier and own both the house and the land in fee simple.
+Many Baltimore rowhouses are still subject to [ground rent](../../glossary/index.qmd#term-ground-rent)—an annual payment to the owner of the land beneath the house. Under Maryland law (`Md. Code, Real Property § 8-804`), most residential homeowners have the legal right to **redeem** (buy out) their ground rent using a statutory multiplier and own both the house and the land in fee simple.
 
 ```{=html}
 <div class="tool-shell" id="ground-rent-calc">

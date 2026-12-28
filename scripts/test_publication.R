@@ -97,7 +97,7 @@ lnk_ch <- measure_link("2026-general", "A")
 lnk_root <- measure_link("2024-general", "H", label = "2024 Question H", from = "root")
 lnk_bal <- measure_link("2026-general", "I", from = "ballots")
 stopifnot(
-  identical(lnk_ch, "[2026 Question A: Affordable Housing](../ballots/2026/question-a/index.qmd)"),
+  identical(lnk_ch, "[2026 Question A: Affordable Housing](../../ballots/2026/question-a/index.qmd)"),
   identical(lnk_root, "[2024 Question H](ballots/2024/question-h/index.qmd)"),
   identical(lnk_bal, "[2026 Question I: Baltimore Baby Fund](2026/question-i/index.qmd)")
 )
@@ -107,8 +107,8 @@ stopifnot(isTRUE(bad_link))
 tbl <- paste(capture.output(chapter_measures_table(filter_measures(proposer = "Citizen Petition"))), collapse = "\n")
 stopifnot(
   grepl("| Election | Question | Type | Proposer | Outcome |", tbl, fixed = TRUE),
-  grepl("../ballots/2024/question-h/index.qmd", tbl, fixed = TRUE),
-  grepl("../ballots/2026/question-i/index.qmd", tbl, fixed = TRUE)
+  grepl("../../ballots/2024/question-h/index.qmd", tbl, fixed = TRUE),
+  grepl("../../ballots/2026/question-i/index.qmd", tbl, fixed = TRUE)
 )
 
 # Glossary checks
@@ -136,7 +136,7 @@ gl_dir_html <- paste(capture.output(glossary_directory()), collapse = "\n")
 stopifnot(
   grepl('id="term-ordinance-of-estimates"', gl_dir_html, fixed = TRUE),
   grepl('class="glossary-refs"', gl_dir_html, fixed = TRUE),
-  grepl('href="ballots/2026/question-f/"', gl_dir_html, fixed = TRUE)
+  grepl('href="../ballots/2026/question-f/"', gl_dir_html, fixed = TRUE)
 )
 
 # Supplemental dataset registry & loader checks: read_datasets() and read_dataset()
@@ -220,8 +220,8 @@ stopifnot(
 cl <- read_charter_links()
 stopifnot(nrow(cl) >= 1L, all(charter_link_columns %in% names(cl)))
 stopifnot(
-  grepl("../../../charter/article-03.html#s-2", page_2024_h, fixed = TRUE),
-  grepl("../../../charter/article-03.html#s-7", page_2024_h, fixed = TRUE),
+  grepl("../../../charter/article-03/#s-2", page_2024_h, fixed = TRUE),
+  grepl("../../../charter/article-03/#s-7", page_2024_h, fixed = TRUE),
   grepl('class="charter-preview-btn"', page_2024_h, fixed = TRUE)
 )
 page_2026_a <- paste(capture.output(measure_page("2026-general", "A")), collapse = "\n")

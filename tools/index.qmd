@@ -10,31 +10,31 @@ Every tool here runs entirely in your browser. Nothing you enter is saved to a s
 
 ```{=html}
 <div class="tool-grid">
-  <a class="tool-card tool-card-teal" href="ground-rent.html">
+  <a class="tool-card tool-card-teal" href="ground-rent/">
     <span class="tool-tag">Homeownership · Maryland Law</span>
     <h3 class="tool-title">Ground Rent Redemption Calculator</h3>
     <p class="tool-desc">Estimate the statutory buyout price to convert a Baltimore leasehold home to fee simple, check the 3-year back-rent cap, and review the SDAT redemption steps.</p>
     <span class="tool-cta" aria-hidden="true">Open calculator →</span>
   </a>
-  <a class="tool-card tool-card-teal" href="who-decides.html">
+  <a class="tool-card tool-card-teal" href="who-decides/">
     <span class="tool-tag">City Charter · Governance</span>
     <h3 class="tool-title">"Who Decides This?" Charter Navigator</h3>
     <p class="tool-desc">Find which Baltimore official, board, or process governs budgets, contracts, zoning, water, parks, police, and oversight—with inline City Charter previews.</p>
     <span class="tool-cta" aria-hidden="true">Open navigator →</span>
   </a>
-  <a class="tool-card tool-card-teal" href="petition-threshold.html">
+  <a class="tool-card tool-card-teal" href="petition-threshold/">
     <span class="tool-tag">Ballot Access · Maryland Law</span>
     <h3 class="tool-title">Citizen Petition Threshold Calculator</h3>
     <p class="tool-desc">Plan signature targets, verification cushions, canvassing pace, and Maryland Election Law Title 6 deadlines for a Baltimore City Charter amendment petition.</p>
     <span class="tool-cta" aria-hidden="true">Open planner →</span>
   </a>
-  <a class="tool-card tool-card-teal" href="bond-tracker.html">
+  <a class="tool-card tool-card-teal" href="bond-tracker/">
     <span class="tool-tag">Public Finance · 2016–2026</span>
     <h3 class="tool-title">"Passed vs. Funded" Bond Tracker</h3>
     <p class="tool-desc">Compare voter-approved general obligation bond ceilings against annual GO budgets, unissued debt backlog, capital spending, and major Charter amendment milestones.</p>
     <span class="tool-cta" aria-hidden="true">Open tracker →</span>
   </a>
-  <a class="tool-card tool-card-teal" href="tax-impact.html">
+  <a class="tool-card tool-card-teal" href="tax-impact/">
     <span class="tool-tag">Public Finance · Property Tax</span>
     <h3 class="tool-title">Bond &amp; Household Tax-Impact Explorer</h3>
     <p class="tool-desc">Estimate a Baltimore home's annual property tax bill and explore how general obligation bond borrowing relates to the city tax base.</p>
@@ -43,4 +43,4 @@ Every tool here runs entirely in your browser. Nothing you enter is saved to a s
 </div>
 ```
 
-Looking for primary text or definitions instead? Jump to the [Ballot Archive](../ballots/index.qmd), the searchable [City Charter](../charter/index.qmd), or the [Civic Glossary](../glossary.qmd).
+Looking for primary text or definitions instead? Jump to the [Ballot Archive](../ballots/index.qmd), the searchable [City Charter](../charter/index.qmd), or the [Civic Glossary](../glossary/index.qmd).

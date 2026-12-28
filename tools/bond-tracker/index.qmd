@@ -6,7 +6,7 @@ page-layout: article
 body-classes: top-level
 ---
 
-[← Civic Tools](index.qmd)
+[← Civic Tools](../index.qmd)
 
 Approving a Baltimore bond question on Election Day does **not** spend the money. A voter-approved bond only sets a legal borrowing ceiling. Before projects break ground, the Mayor and City Council must appropriate funds in an annual Capital Improvement Program (CIP), the City must issue bonds, and agencies must spend the proceeds.
 
@@ -73,7 +73,7 @@ cycle_cards <- vapply(years_desc, function(yr) {
     r <- sub[i, ]
     q_label <- sprintf("Question %s: %s", r$letter, r$scope)
     if (as.character(yr) %in% published_years) {
-      href <- sprintf("../ballots/%d/question-%s/index.html", yr, tolower(r$letter))
+      href <- sprintf("../../ballots/%d/question-%s/", yr, tolower(r$letter))
       label_html <- sprintf('<a href="%s">%s</a>', html_escape(href), html_escape(q_label))
     } else {
       label_html <- html_escape(q_label)
@@ -242,49 +242,49 @@ Passing a Charter amendment changes Baltimore's legal framework, but implementat
       <span class="wd-cat-tag">2016 Question E · Dedicated fund</span>
       <h3 class="wd-title">Children and Youth Fund</h3>
       <p class="wd-summary">Charter Article I, § 13 mandates an annual appropriation of at least $0.03 per $100 of the assessed or assessable value of all property in Baltimore City ($14.2M budgeted in FY2024; $15.2M in FY2025). BCYF Inc. serves as fiscal agent; City Code (including Ord. 26-114) requires quarterly grantee reporting and triennial Comptroller performance audits beginning FY2027. The Office of the Inspector General listed a November 2025 preliminary review and November 2026 follow-up.</p>
-      <p class="wd-more"><a href="../charter/article-01.html#s-13">Read Charter Article I, § 13 →</a></p>
+      <p class="wd-more"><a href="../../charter/article-01/#s-13">Read Charter Article I, § 13 →</a></p>
     </article>
 
     <article class="wd-card" data-bt-ccat="funds">
       <span class="wd-cat-tag">2016 Question J · Dedicated fund</span>
       <h3 class="wd-title">Affordable Housing Trust Fund</h3>
       <p class="wd-summary">Separate from affordable-housing GO bonds. Charter Article I, § 14 created a nonlapsing trust fund, and Ordinance 18-215 dedicated yield-excise-tax proceeds up to $16M (plus half above $16M) subject to annual appropriation. DHCD's FY2026 Community Land Trust awards list Eagles Nest ($600,000) and Harlem Park ($480,000) pending Board of Estimates approval.</p>
-      <p class="wd-more"><a href="../charter/article-01.html#s-14">Read Charter Article I, § 14 →</a></p>
+      <p class="wd-more"><a href="../../charter/article-01/#s-14">Read Charter Article I, § 14 →</a></p>
     </article>
 
     <article class="wd-card" data-bt-ccat="waterfront">
       <span class="wd-cat-tag">2018 Question E · Public utilities</span>
       <h3 class="wd-title">Water &amp; sewer privatization ban</h3>
       <p class="wd-summary">Established inalienability and franchise restrictions protecting Baltimore's water and sewer systems (not a capital appropriation). A Regional Water Governance Task Force voted recommendations in January 2024, and a subsequent Mayor's Work Group is studying regional-authority options; no system transfer has been executed.</p>
-      <p class="wd-more"><a href="../charter/article-08.html#s-1">Read Charter Article VIII, § 1 →</a></p>
+      <p class="wd-more"><a href="../../charter/article-08/#s-1">Read Charter Article VIII, § 1 →</a></p>
     </article>
 
     <article class="wd-card" data-bt-ccat="governance">
       <span class="wd-cat-tag">2020 Question F · Budget authority</span>
       <h3 class="wd-title">City Council budget reallocation</h3>
       <p class="wd-summary">Expanded City Council's authority to reallocate funds within Charter limits rather than only cutting proposed spending. The Department of Planning identifies FY2024 as the first fiscal year in which Council could both reduce and add general-fund capital projects.</p>
-      <p class="wd-more"><a href="../charter/article-06.html#s-7">Read Charter Article VI, § 7 →</a></p>
+      <p class="wd-more"><a href="../../charter/article-06/#s-7">Read Charter Article VI, § 7 →</a></p>
     </article>
 
     <article class="wd-card" data-bt-ccat="governance">
       <span class="wd-cat-tag">2022 Question H &amp; 2024 Question E · Policing</span>
       <h3 class="wd-title">Police Department local control</h3>
       <p class="wd-summary">Implemented in two stages: an initial transfer into the City Charter took effect January 1, 2023 (2021 Ch. 133), and removal of remaining state legislative restrictions took effect January 1, 2025 following 2024 Ch. 947 and voter ratification of Question E. Expanded legal authority is distinct from subsequent policy or budget changes.</p>
-      <p class="wd-more"><a href="../ballots/2022/question-h/index.html">2022 Question H</a> · <a href="../ballots/2024/question-e/index.html">2024 Question E</a> · <a href="../charter/article-07.html#s-141">Charter Article VII, § 141</a></p>
+      <p class="wd-more"><a href="../../ballots/2022/question-h/">2022 Question H</a> · <a href="../../ballots/2024/question-e/">2024 Question E</a> · <a href="../../charter/article-07/#s-141">Charter Article VII, § 141</a></p>
     </article>
 
     <article class="wd-card" data-bt-ccat="waterfront">
       <span class="wd-cat-tag">2024 Question F · Waterfront</span>
       <h3 class="wd-title">Harborplace park-use amendment</h3>
       <p class="wd-summary">Modified Inner Harbor Park use restrictions (not a bond authorization or construction contract). After the Supreme Court of Maryland allowed ballot certification (opinion issued January 28, 2025), the City reported Board of Estimates approval of agreement terms on December 2, 2026—including a reported 99-year lease at $50,000/year and a $10M developer community-fund commitment. Projected 2027 work and 2031 phase-one completion remain conditional.</p>
-      <p class="wd-more"><a href="../ballots/2024/question-f/index.html">2024 Question F</a> · <a href="../charter/article-01.html#s-9">Charter Article I, § 9</a></p>
+      <p class="wd-more"><a href="../../ballots/2024/question-f/">2024 Question F</a> · <a href="../../charter/article-01/#s-9">Charter Article I, § 9</a></p>
     </article>
 
     <article class="wd-card" data-bt-ccat="funds">
       <span class="wd-cat-tag">2024 Question G · Dedicated fund</span>
       <h3 class="wd-title">Community Reinvestment &amp; Reparations Fund</h3>
       <p class="wd-summary">Created a nonlapsing fund in Charter Article I, § 20 for State cannabis-tax disbursements and future appropriations, without fixing an annual dollar amount. The Commission lists an October 2026 report; February and April 2026 Maryland Attorney General opinion requests are posted publicly (not an AG opinion or court ruling), and state reporting guidance set October 1, 2026 for initial local distribution plans.</p>
-      <p class="wd-more"><a href="../ballots/2024/question-g/index.html">2024 Question G</a></p>
+      <p class="wd-more"><a href="../../ballots/2024/question-g/">2024 Question G</a></p>
     </article>
   </div>
 </div>

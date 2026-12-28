@@ -732,7 +732,7 @@ document.addEventListener("DOMContentLoaded", function () {
   var path = window.location.pathname || "";
   var citeEligible =
     /\/(ballots|charter|chapters|tools)(\/|$)/i.test(path) ||
-    /\/glossary(\.html)?$/i.test(path);
+    /\/glossary(\.html|\/)?$/i.test(path);
   var titleHeader = document.getElementById("title-block-header");
   if (citeEligible && titleHeader && !titleHeader.querySelector(".cite-wrap")) {
     var months = [

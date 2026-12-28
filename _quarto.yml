@@ -20,18 +20,21 @@ project:
   pre-render:
     - Rscript scripts/check.R
     - Rscript scripts/test_publication.R
+  post-render:
+    - Rscript scripts/clean_urls.R
   render:
     - index.qmd
-    - about.qmd
-    - privacy.qmd
-    - glossary.qmd
+    - about/index.qmd
+    - privacy/index.qmd
+    - glossary/index.qmd
     - 404.qmd
-    - chapters/*.qmd
+    - chapters/*/index.qmd
     - ballots/index.qmd
     - ballots/*/question-*/index.qmd
-    - charter/*.qmd
+    - charter/index.qmd
+    - charter/article-*/index.qmd
     - tools/index.qmd
-    - tools/*.qmd
+    - tools/*/index.qmd
 corrections_email: "correction@marblestoop.com"
 glossary:
   path: glossary.yml
@@ -56,23 +59,23 @@ website:
           - text: City Charter
             href: charter/index.qmd
           - text: Civic Glossary
-            href: glossary.qmd
+            href: glossary/index.qmd
       - text: Tools
         menu:
           - text: All Civic Tools
             href: tools/index.qmd
           - text: "---"
           - text: Ground Rent Redemption Calculator
-            href: tools/ground-rent.qmd
+            href: tools/ground-rent/index.qmd
           - text: '"Who Decides This?" Charter Navigator'
-            href: tools/who-decides.qmd
+            href: tools/who-decides/index.qmd
           - text: Citizen Petition Threshold Calculator
-            href: tools/petition-threshold.qmd
+            href: tools/petition-threshold/index.qmd
           - text: '"Passed vs. Funded" Bond Tracker'
-            href: tools/bond-tracker.qmd
+            href: tools/bond-tracker/index.qmd
           - text: Bond & Household Tax-Impact Explorer
-            href: tools/tax-impact.qmd
-      - href: about.qmd
+            href: tools/tax-impact/index.qmd
+      - href: about/index.qmd
         text: About
   search:
     location: navbar
@@ -84,17 +87,17 @@ website:
       contents:
         - text: "Charter home"
           href: charter/index.qmd
-        - charter/article-01.qmd
-        - charter/article-02.qmd
-        - charter/article-03.qmd
-        - charter/article-04.qmd
-        - charter/article-05.qmd
-        - charter/article-06.qmd
-        - charter/article-07.qmd
-        - charter/article-08.qmd
-        - charter/article-09.qmd
-        - charter/article-10.qmd
-        - charter/article-11.qmd
+        - charter/article-01/index.qmd
+        - charter/article-02/index.qmd
+        - charter/article-03/index.qmd
+        - charter/article-04/index.qmd
+        - charter/article-05/index.qmd
+        - charter/article-06/index.qmd
+        - charter/article-07/index.qmd
+        - charter/article-08/index.qmd
+        - charter/article-09/index.qmd
+        - charter/article-10/index.qmd
+        - charter/article-11/index.qmd
   page-footer:
     left: 'Marble Stoops · Everett Anderson · `<span id="bb-year">2026</span>`{=html}'
     right:
@@ -105,11 +108,11 @@ website:
       - text: Tools
         href: tools/index.qmd
       - text: Glossary
-        href: glossary.qmd
+        href: glossary/index.qmd
       - text: About
-        href: about.qmd
+        href: about/index.qmd
       - text: Privacy
-        href: privacy.qmd
+        href: privacy/index.qmd
 filters:
   - site-assets
 format:

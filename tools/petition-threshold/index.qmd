@@ -6,9 +6,9 @@ page-layout: article
 body-classes: top-level
 ---
 
-[← Civic Tools](index.qmd)
+[← Civic Tools](../index.qmd)
 
-Under **Article XI-A, § 5 of the Maryland Constitution**, Baltimore residents can place a proposed amendment to the [City Charter](../charter/index.qmd) directly on the general election ballot by petition. While the Constitution sets a baseline of 20% of registered voters, it caps the requirement at **10,000 valid signatures**—so in Baltimore City, the legal floor is always **10,000 registered city voters**.
+Under **Article XI-A, § 5 of the Maryland Constitution**, Baltimore residents can place a proposed amendment to the [City Charter](../../charter/index.qmd) directly on the general election ballot by petition. While the Constitution sets a baseline of 20% of registered voters, it caps the requirement at **10,000 valid signatures**—so in Baltimore City, the legal floor is always **10,000 registered city voters**.
 
 Because some collected signatures are routinely disqualified during verification (duplicates, non-city addresses, unregistered signers, or incomplete entries), campaigns collect a buffer above 10,000. Use the planner below to estimate your raw collection goal, weekly canvassing pace, and key Maryland statutory deadlines.
 
@@ -129,7 +129,7 @@ Because some collected signatures are routinely disqualified during verification
 
 ## Recent Baltimore citizen petitions
 
-Here is every citizen-initiated Charter amendment currently in the Marble Stoops [Ballot Archive](../ballots/index.qmd):
+Here is every citizen-initiated Charter amendment currently in the Marble Stoops [Ballot Archive](../../ballots/index.qmd):
 
 ```{r}
 #| results: asis

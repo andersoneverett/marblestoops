@@ -10,10 +10,10 @@ body-classes: top-level
 
 ## What's inside
 
-- **[Civic Tools](tools/index.qmd)** — Five browser-based calculators and navigators grounded in Baltimore City and Maryland law: the Ground Rent Redemption Calculator, "Who Decides This?" Charter Navigator, Citizen Petition Threshold Calculator, "Passed vs. Funded" Bond Tracker, and Bond & Household Tax-Impact Explorer.
-- **[Ballot Archive](ballots/index.qmd)** — Baltimore City ballot questions from recent general elections. Every question page opens with what the measure does in plain language, followed by the verbatim ballot wording, sourced arguments from public media and officials, certified vote counts, and links to original records. Statewide questions and candidate races are outside this archive.
-- **[Baltimore City Charter](charter/index.qmd)** — All eleven articles of Baltimore's governing charter compiled directly from the City of Baltimore Law Library's published XML release, organized by article and section so residents can read and search specific rules.
-- **[Civic Glossary](glossary.qmd)** — Plain-language definitions for legal, financial, housing, and election terms, with click-to-read popups linked directly inside ballot summaries and City Charter articles.
+- **[Civic Tools](../tools/index.qmd)** — Five browser-based calculators and navigators grounded in Baltimore City and Maryland law: the Ground Rent Redemption Calculator, "Who Decides This?" Charter Navigator, Citizen Petition Threshold Calculator, "Passed vs. Funded" Bond Tracker, and Bond & Household Tax-Impact Explorer.
+- **[Ballot Archive](../ballots/index.qmd)** — Baltimore City ballot questions from recent general elections. Every question page opens with what the measure does in plain language, followed by the verbatim ballot wording, sourced arguments from public media and officials, certified vote counts, and links to original records. Statewide questions and candidate races are outside this archive.
+- **[Baltimore City Charter](../charter/index.qmd)** — All eleven articles of Baltimore's governing charter compiled directly from the City of Baltimore Law Library's published XML release, organized by article and section so residents can read and search specific rules.
+- **[Civic Glossary](../glossary/index.qmd)** — Plain-language definitions for legal, financial, housing, and election terms, with click-to-read popups linked directly inside ballot summaries and City Charter articles.
 
 ## Who built it
 
@@ -31,11 +31,11 @@ Factual claims, arguments, and election returns link directly to the public reco
 
 All structured tables behind the Ballot Archive, City Charter cross-links, and Civic Glossary are published as plain-text files for residents, reporters, students, and researchers:
 
-- [Ballot measures (`data/measures.csv`)](data/measures.csv) — One row per Baltimore City ballot question, including plain-language summaries, proposer, topics, keywords, arguments, and certified vote counts.
-- [Ballot cycles (`data/ballots.csv`)](data/ballots.csv) — Election dates, cycle titles, and overview notes for published ballots.
-- [Charter cross-links (`data/charter_links.csv`)](data/charter_links.csv) — Mapping between Charter Change ballot questions and the specific Baltimore City Charter articles and sections they affect.
-- [Source registry (`data/sources.csv`)](data/sources.csv) — Every official filing, election return, and news source cited across the archive.
-- [Civic Glossary (`glossary.yml`)](glossary.yml) — Plain-language definitions for all Baltimore governance, budget, housing, and election terms.
+- [Ballot measures (`data/measures.csv`)](../data/measures.csv) — One row per Baltimore City ballot question, including plain-language summaries, proposer, topics, keywords, arguments, and certified vote counts.
+- [Ballot cycles (`data/ballots.csv`)](../data/ballots.csv) — Election dates, cycle titles, and overview notes for published ballots.
+- [Charter cross-links (`data/charter_links.csv`)](../data/charter_links.csv) — Mapping between Charter Change ballot questions and the specific Baltimore City Charter articles and sections they affect.
+- [Source registry (`data/sources.csv`)](../data/sources.csv) — Every official filing, election return, and news source cited across the archive.
+- [Civic Glossary (`glossary.yml`)](../glossary.yml) — Plain-language definitions for all Baltimore governance, budget, housing, and election terms.
 
 Original summaries, glossary definitions, and structured tables are licensed under CC BY 4.0, and code/build scripts are licensed under the MIT License (see `LICENSE` and `CITATION.cff` in the repository). Official ballot wording and City Charter text remain public government records.
 
