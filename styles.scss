@@ -2,6 +2,10 @@
 
 $body-bg: #FAF6EF !default;
 $body-color: #1E1914 !default;
+$link-color: #14746F !default;
+$link-hover-color: #0F5C58 !default;
+$text-muted: #5A5144 !default;
+$secondary: #5A5144 !default;
 $font-family-sans-serif: "Public Sans", system-ui, -apple-system, sans-serif !default;
 $headings-font-family: "Fraunces", Georgia, "Times New Roman", serif !default;
 $line-height-base: 1.65 !default;
@@ -603,11 +607,31 @@ mark.search-match,
   font-weight: 600;
 }
 
+.home-about-link a,
+.home-about-link a span {
+  color: var(--teal-hover);
+  opacity: 1;
+}
+
 .home-about-link a {
   display: inline-flex;
   align-items: center;
   gap: 0.3rem;
   min-height: 44px;
+}
+
+/* Page-to-page navigation (Charter & chapters): override cosmo muted gray for WCAG AA/AAA contrast */
+.nav-page a,
+.nav-page a .nav-page-text,
+.nav-page a i {
+  color: var(--ink-soft) !important;
+  opacity: 1;
+}
+
+.nav-page a:hover,
+.nav-page a:hover .nav-page-text,
+.nav-page a:hover i {
+  color: var(--teal-hover) !important;
 }
 
 /* Top-level & chapter headings */
