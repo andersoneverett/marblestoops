@@ -231,4 +231,71 @@ function bootWithElements(byId) {
   assert.strictEqual(els["ti-out-sbd"].textContent, "$375.00");
 })();
 
-console.log("Calculator unit tests passed (ground-rent, petition-threshold, tax-impact).");
+// 4. Bond Tracker ARIA keyboard tab navigation
+(function testBondTrackerTabs() {
+  const tabs = [
+    makeElement("bt-tab-auth", { attrs: { "data-bt-tab": "auth", "aria-selected": "true", tabindex: "0" }, classes: ["is-active"] }),
+    makeElement("bt-tab-budget", { attrs: { "data-bt-tab": "budget", "aria-selected": "false", tabindex: "-1" } }),
+    makeElement("bt-tab-unissued", { attrs: { "data-bt-tab": "unissued", "aria-selected": "false", tabindex: "-1" } }),
+    makeElement("bt-tab-capex", { attrs: { "data-bt-tab": "capex", "aria-selected": "false", tabindex: "-1" } }),
+  ];
+  const panels = [
+    makeElement("bt-panel-auth", { hidden: false }),
+    makeElement("bt-panel-budget", { hidden: true }),
+    makeElement("bt-panel-unissued", { hidden: true }),
+    makeElement("bt-panel-capex", { hidden: true }),
+  ];
+  let focusedId = null;
+  tabs.forEach((t) => {
+    t.focus = () => { focusedId = t.id; };
+    const origDispatch = t.dispatch;
+    t.dispatchKey = (key) => {
+      // Trigger keydown handlers registered via addEventListener
+      t.addEventListener && null;
+      return origDispatch;
+    };
+  });
+  const keyListeners = new Map();
+  tabs.forEach((t) => {
+    const origAdd = t.addEventListener;
+    t.addEventListener = (ev, fn) => {
+      if (ev === "keydown") {
+        const arr = keyListeners.get(t.id) || [];
+        arr.push(fn);
+        keyListeners.set(t.id, arr);
+      }
+      origAdd(ev, fn);
+    };
+  });
+  const app = makeElement("bond-tracker-app");
+  app.querySelectorAll = (sel) => {
+    if (sel === "[data-bt-tab]") return tabs;
+    if (sel === ".bt-panel") return panels;
+    return [];
+  };
+  bootWithElements({ "bond-tracker-app": app });
+
+  function pressKey(tab, key) {
+    (keyListeners.get(tab.id) || []).forEach((fn) => fn({ key, preventDefault() {} }));
+  }
+
+  pressKey(tabs[0], "ArrowRight");
+  assert.strictEqual(tabs[1].getAttribute("aria-selected"), "true");
+  assert.strictEqual(tabs[1].getAttribute("tabindex"), "0");
+  assert.strictEqual(tabs[0].getAttribute("tabindex"), "-1");
+  assert.strictEqual(panels[1].hidden, false);
+  assert.strictEqual(panels[0].hidden, true);
+  assert.strictEqual(focusedId, "bt-tab-budget");
+
+  pressKey(tabs[1], "End");
+  assert.strictEqual(tabs[3].getAttribute("aria-selected"), "true");
+  assert.strictEqual(panels[3].hidden, false);
+  assert.strictEqual(focusedId, "bt-tab-capex");
+
+  pressKey(tabs[3], "Home");
+  assert.strictEqual(tabs[0].getAttribute("aria-selected"), "true");
+  assert.strictEqual(panels[0].hidden, false);
+  assert.strictEqual(focusedId, "bt-tab-auth");
+})();
+
+console.log("Calculator and UI unit tests passed (ground-rent, petition-threshold, tax-impact, bond-tracker-tabs).");

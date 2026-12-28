@@ -57,20 +57,29 @@ function isStaticAssetRequest(req, url) {
   return false;
 }
 
-function staleWhileRevalidate(request, cacheName) {
+function staleWhileRevalidate(event, request, cacheName) {
+  var networkUpdate = caches.open(cacheName).then(function (cache) {
+    return fetch(request)
+      .then(function (resp) {
+        if (resp && resp.ok && resp.type === "basic") {
+          return cache.put(request, resp.clone()).then(function () {
+            return resp;
+          });
+        }
+        return resp;
+      })
+      .catch(function () {
+        return undefined;
+      });
+  });
+
+  if (event && typeof event.waitUntil === "function") {
+    event.waitUntil(networkUpdate);
+  }
+
   return caches.open(cacheName).then(function (cache) {
     return cache.match(request).then(function (cached) {
-      var networkPromise = fetch(request)
-        .then(function (resp) {
-          if (resp && resp.ok && resp.type === "basic") {
-            cache.put(request, resp.clone());
-          }
-          return resp;
-        })
-        .catch(function () {
-          return cached;
-        });
-      return cached || networkPromise;
+      return cached || networkUpdate;
     });
   });
 }
@@ -98,7 +107,7 @@ self.addEventListener("fetch", function (event) {
   if (/\/sw\.js$/i.test(url.pathname)) return;
 
   if (isStaticAssetRequest(req, url)) {
-    event.respondWith(staleWhileRevalidate(req, REF_CACHE));
+    event.respondWith(staleWhileRevalidate(event, req, REF_CACHE));
   } else {
     event.respondWith(networkFirst(req, PAGE_CACHE));
   }

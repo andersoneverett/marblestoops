@@ -159,10 +159,10 @@ com24 <- ev$amount_num[ev$record_id == "capital-commitments-2024"][1]
 html_out <- paste0(
   '<div class="tool-shell" id="bond-tracker-app">',
   '<div class="bt-tabs" role="tablist" aria-label="Bond tracking stages">',
-  '<button type="button" class="bt-tab is-active" role="tab" id="bt-tab-auth" aria-selected="true" aria-controls="bt-panel-auth" data-bt-tab="auth">1. Voter ceilings</button>',
-  '<button type="button" class="bt-tab" role="tab" id="bt-tab-budget" aria-selected="false" aria-controls="bt-panel-budget" data-bt-tab="budget">2. Annual GO budgets</button>',
-  '<button type="button" class="bt-tab" role="tab" id="bt-tab-unissued" aria-selected="false" aria-controls="bt-panel-unissued" data-bt-tab="unissued">3. Unissued backlog</button>',
-  '<button type="button" class="bt-tab" role="tab" id="bt-tab-capex" aria-selected="false" aria-controls="bt-panel-capex" data-bt-tab="capex">4. Capital spending</button>',
+  '<button type="button" class="bt-tab is-active" role="tab" id="bt-tab-auth" aria-selected="true" aria-controls="bt-panel-auth" tabindex="0" data-bt-tab="auth">1. Voter ceilings</button>',
+  '<button type="button" class="bt-tab" role="tab" id="bt-tab-budget" aria-selected="false" aria-controls="bt-panel-budget" tabindex="-1" data-bt-tab="budget">2. Annual GO budgets</button>',
+  '<button type="button" class="bt-tab" role="tab" id="bt-tab-unissued" aria-selected="false" aria-controls="bt-panel-unissued" tabindex="-1" data-bt-tab="unissued">3. Unissued backlog</button>',
+  '<button type="button" class="bt-tab" role="tab" id="bt-tab-capex" aria-selected="false" aria-controls="bt-panel-capex" tabindex="-1" data-bt-tab="capex">4. Capital spending</button>',
   '</div>',
 
   # Panel 1: Voter Ceilings

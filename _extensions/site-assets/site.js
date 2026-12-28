@@ -153,7 +153,7 @@ document.addEventListener("DOMContentLoaded", function () {
     if (navigator.clipboard && navigator.clipboard.writeText) {
       return navigator.clipboard.writeText(text);
     }
-    return new Promise(function (resolve) {
+    return new Promise(function (resolve, reject) {
       var ta = document.createElement("textarea");
       ta.value = text;
       ta.setAttribute("readonly", "");
@@ -161,13 +161,18 @@ document.addEventListener("DOMContentLoaded", function () {
       ta.style.opacity = "0";
       document.body.appendChild(ta);
       ta.select();
+      var ok = false;
       try {
-        document.execCommand("copy");
+        ok = Boolean(document.execCommand && document.execCommand("copy"));
       } catch (e) {
-        // Ignore clipboard fallback failures
+        ok = false;
       }
       document.body.removeChild(ta);
-      resolve();
+      if (ok) {
+        resolve();
+      } else {
+        reject(new Error("Clipboard copy unavailable"));
+      }
     });
   }
 
@@ -185,14 +190,16 @@ document.addEventListener("DOMContentLoaded", function () {
       if (window.history && window.history.replaceState) {
         window.history.replaceState(null, "", "#" + targetId);
       }
-      copyText(url).then(function () {
-        btn.textContent = "Copied";
-        btn.classList.add("is-copied");
-        window.setTimeout(function () {
-          btn.textContent = "#";
-          btn.classList.remove("is-copied");
-        }, 1600);
-      });
+      copyText(url)
+        .then(function () {
+          btn.textContent = "Copied";
+          btn.classList.add("is-copied");
+          window.setTimeout(function () {
+            btn.textContent = "#";
+            btn.classList.remove("is-copied");
+          }, 1600);
+        })
+        .catch(function () {});
     });
     hostEl.appendChild(btn);
   }
@@ -867,14 +874,16 @@ document.addEventListener("DOMContentLoaded", function () {
     });
 
     copyBtn.addEventListener("click", function () {
-      copyText(output.textContent || "").then(function () {
-        copyBtn.textContent = "Copied";
-        copyBtn.classList.add("is-copied");
-        window.setTimeout(function () {
-          copyBtn.textContent = "Copy citation";
-          copyBtn.classList.remove("is-copied");
-        }, 1600);
-      });
+      copyText(output.textContent || "")
+        .then(function () {
+          copyBtn.textContent = "Copied";
+          copyBtn.classList.add("is-copied");
+          window.setTimeout(function () {
+            copyBtn.textContent = "Copy citation";
+            copyBtn.classList.remove("is-copied");
+          }, 1600);
+        })
+        .catch(function () {});
     });
 
     window.addEventListener("hashchange", function () {
@@ -892,11 +901,40 @@ document.addEventListener("DOMContentLoaded", function () {
   // Browser-only Reading List / Meeting Handout Builder (localStorage, zero backend)
   var HANDOUT_KEY = "marblestoops_handout_v1";
 
+  function safeHandoutUrl(rawUrl) {
+    if (typeof rawUrl !== "string" || !rawUrl.trim()) return "";
+    try {
+      var parsed = new URL(rawUrl, window.location.origin);
+      if (parsed.protocol !== "http:" && parsed.protocol !== "https:") return "";
+      if (parsed.origin !== window.location.origin) return "";
+      return parsed.href;
+    } catch (e) {
+      return "";
+    }
+  }
+
   function readHandout() {
     try {
       var raw = window.localStorage.getItem(HANDOUT_KEY);
       var parsed = raw ? JSON.parse(raw) : [];
-      return Array.isArray(parsed) ? parsed : [];
+      if (!Array.isArray(parsed)) return [];
+      return parsed
+        .filter(function (it) {
+          return it && typeof it === "object" && typeof it.id === "string" && typeof it.title === "string";
+        })
+        .map(function (it) {
+          var safeUrl = safeHandoutUrl(it.url);
+          return {
+            id: it.id,
+            type: typeof it.type === "string" ? it.type : "Reference",
+            title: it.title,
+            summary: typeof it.summary === "string" ? it.summary : "",
+            url: safeUrl
+          };
+        })
+        .filter(function (it) {
+          return Boolean(it.url);
+        });
     } catch (e) {
       return [];
     }
@@ -1062,12 +1100,14 @@ document.addEventListener("DOMContentLoaded", function () {
         lines.push("   " + it.url);
         lines.push("");
       });
-      copyText(lines.join("\n").trim()).then(function () {
-        copyListBtn.textContent = "Copied";
-        window.setTimeout(function () {
-          copyListBtn.textContent = "Copy list";
-        }, 1600);
-      });
+      copyText(lines.join("\n").trim())
+        .then(function () {
+          copyListBtn.textContent = "Copied";
+          window.setTimeout(function () {
+            copyListBtn.textContent = "Copy list";
+          }, 1600);
+        })
+        .catch(function () {});
     });
 
     var clearBtn = document.createElement("button");
@@ -1449,12 +1489,14 @@ document.addEventListener("DOMContentLoaded", function () {
           "Estimated cash needed (excl. recording fees): " + (st.isIrredeemable ? "Depends on negotiated price" : formatUsd(st.total)),
           "Source: " + window.location.origin + window.location.pathname
         ];
-        copyText(lines.join("\n")).then(function () {
-          grCopyBtn.textContent = "Copied";
-          window.setTimeout(function () {
-            grCopyBtn.textContent = "Copy summary";
-          }, 1600);
-        });
+        copyText(lines.join("\n"))
+          .then(function () {
+            grCopyBtn.textContent = "Copied";
+            window.setTimeout(function () {
+              grCopyBtn.textContent = "Copy summary";
+            }, 1600);
+          })
+          .catch(function () {});
       });
     }
 
@@ -1707,12 +1749,14 @@ document.addEventListener("DOMContentLoaded", function () {
           "Effective if approved (30 days after, art. XI-A \u00a7 5): " + formatUtcDate(st.effectiveDate),
           "Source: " + window.location.origin + window.location.pathname
         ];
-        copyText(lines.join("\n")).then(function () {
-          ptCopyBtn.textContent = "Copied";
-          window.setTimeout(function () {
-            ptCopyBtn.textContent = "Copy plan";
-          }, 1600);
-        });
+        copyText(lines.join("\n"))
+          .then(function () {
+            ptCopyBtn.textContent = "Copied";
+            window.setTimeout(function () {
+              ptCopyBtn.textContent = "Copy plan";
+            }, 1600);
+          })
+          .catch(function () {});
       });
     }
 
@@ -1730,17 +1774,33 @@ document.addEventListener("DOMContentLoaded", function () {
   if (btApp) {
     var btTabs = Array.prototype.slice.call(btApp.querySelectorAll("[data-bt-tab]"));
     var btPanels = Array.prototype.slice.call(btApp.querySelectorAll(".bt-panel"));
-    btTabs.forEach(function (tab) {
+    function activateBtTab(tab, shouldFocus) {
+      var target = tab.getAttribute("data-bt-tab");
+      btTabs.forEach(function (t) {
+        var active = t === tab;
+        t.classList.toggle("is-active", active);
+        t.setAttribute("aria-selected", active ? "true" : "false");
+        t.setAttribute("tabindex", active ? "0" : "-1");
+      });
+      btPanels.forEach(function (panel) {
+        panel.hidden = panel.id !== "bt-panel-" + target;
+      });
+      if (shouldFocus && tab.focus) tab.focus();
+    }
+    btTabs.forEach(function (tab, idx) {
       tab.addEventListener("click", function () {
-        var target = tab.getAttribute("data-bt-tab");
-        btTabs.forEach(function (t) {
-          var active = t === tab;
-          t.classList.toggle("is-active", active);
-          t.setAttribute("aria-selected", active ? "true" : "false");
-        });
-        btPanels.forEach(function (panel) {
-          panel.hidden = panel.id !== "bt-panel-" + target;
-        });
+        activateBtTab(tab, false);
+      });
+      tab.addEventListener("keydown", function (event) {
+        var nextIdx = -1;
+        if (event.key === "ArrowRight") nextIdx = (idx + 1) % btTabs.length;
+        else if (event.key === "ArrowLeft") nextIdx = (idx - 1 + btTabs.length) % btTabs.length;
+        else if (event.key === "Home") nextIdx = 0;
+        else if (event.key === "End") nextIdx = btTabs.length - 1;
+        if (nextIdx !== -1) {
+          event.preventDefault();
+          activateBtTab(btTabs[nextIdx], true);
+        }
       });
     });
 
@@ -1949,12 +2009,14 @@ document.addEventListener("DOMContentLoaded", function () {
           "Note: Bond approval does not automatically raise Baltimore's $2.248 tax rate.",
           "Source: " + window.location.origin + window.location.pathname
         ];
-        copyText(lines.join("\n")).then(function () {
-          tiCopyBtn.textContent = "Copied";
-          window.setTimeout(function () {
-            tiCopyBtn.textContent = "Copy summary";
-          }, 1600);
-        });
+        copyText(lines.join("\n"))
+          .then(function () {
+            tiCopyBtn.textContent = "Copied";
+            window.setTimeout(function () {
+              tiCopyBtn.textContent = "Copy summary";
+            }, 1600);
+          })
+          .catch(function () {});
       });
     }
 

@@ -1437,14 +1437,17 @@ button.glossary.is-open .def {
 }
 
 .charter-preview-btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   margin-left: 0.45rem;
-  padding: 0.12rem 0.5rem;
+  padding: 0.25rem 0.75rem;
   border: 1px solid var(--line-strong);
   border-radius: 999px;
   background-color: var(--card);
   color: var(--teal);
   font-family: var(--font-ui);
-  font-size: 0.76rem;
+  font-size: 0.78rem;
   font-weight: 600;
   cursor: pointer;
 }
@@ -1558,10 +1561,10 @@ button.glossary.is-open .def {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  margin-left: 0.45rem;
-  padding: 0.08rem 0.42rem;
-  min-height: 28px;
-  min-width: 28px;
+  margin-left: 0.35rem;
+  padding: 0.2rem 0.5rem;
+  min-height: 44px;
+  min-width: 44px;
   border: 1px solid transparent;
   border-radius: 0.25rem;
   background: transparent;
@@ -1610,14 +1613,14 @@ h3:hover .copy-anchor,
 .cite-toggle {
   display: inline-flex;
   align-items: center;
-  min-height: 36px;
-  padding: 0.25rem 0.75rem;
+  min-height: 44px;
+  padding: 0.25rem 0.85rem;
   border: 1px solid var(--line-strong);
   border-radius: 999px;
   background-color: var(--card);
   color: var(--ink-soft);
   font-family: var(--font-ui);
-  font-size: 0.8rem;
+  font-size: 0.82rem;
   font-weight: 600;
   cursor: pointer;
   transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
@@ -1647,14 +1650,14 @@ h3:hover .copy-anchor,
 }
 
 .cite-tab {
-  min-height: 34px;
-  padding: 0.2rem 0.65rem;
+  min-height: 44px;
+  padding: 0.25rem 0.75rem;
   border: 1px solid var(--line-strong);
   border-radius: 0.25rem;
   background-color: var(--marble);
   color: var(--ink-soft);
   font-family: var(--font-ui);
-  font-size: 0.78rem;
+  font-size: 0.8rem;
   font-weight: 600;
   cursor: pointer;
 }
@@ -1685,7 +1688,7 @@ h3:hover .copy-anchor,
 }
 
 .cite-copy {
-  min-height: 36px;
+  min-height: 44px;
   padding: 0.25rem 0.8rem;
   border: 1px solid var(--teal);
   border-radius: 0.25rem;
@@ -1706,15 +1709,15 @@ h3:hover .copy-anchor,
 .handout-save {
   display: inline-flex;
   align-items: center;
-  min-height: 36px;
+  min-height: 44px;
   margin-left: 0.45rem;
-  padding: 0.25rem 0.75rem;
+  padding: 0.25rem 0.85rem;
   border: 1px solid var(--line-strong);
   border-radius: 999px;
   background-color: var(--card);
   color: var(--ink-soft);
   font-family: var(--font-ui);
-  font-size: 0.8rem;
+  font-size: 0.82rem;
   font-weight: 600;
   cursor: pointer;
   transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
@@ -1732,9 +1735,9 @@ h3:hover .copy-anchor,
   align-items: center;
   justify-content: center;
   margin-left: 0.25rem;
-  padding: 0.08rem 0.42rem;
-  min-height: 28px;
-  min-width: 28px;
+  padding: 0.2rem 0.5rem;
+  min-height: 44px;
+  min-width: 44px;
   border: 1px solid transparent;
   border-radius: 0.25rem;
   background: transparent;
@@ -1821,8 +1824,8 @@ h3:hover .handout-save-inline,
 }
 
 .handout-close {
-  min-width: 32px;
-  min-height: 32px;
+  min-width: 44px;
+  min-height: 44px;
   border: 1px solid transparent;
   border-radius: 0.25rem;
   background: transparent;
@@ -1873,12 +1876,13 @@ h3:hover .handout-save-inline,
 }
 
 .handout-remove {
+  min-height: 44px;
   border: 0;
   background: transparent;
-  padding: 0.1rem 0.25rem;
+  padding: 0.25rem 0.5rem;
   color: var(--ink-soft);
   font-family: var(--font-ui);
-  font-size: 0.76rem;
+  font-size: 0.78rem;
   font-weight: 600;
   cursor: pointer;
 }
@@ -1915,7 +1919,7 @@ h3:hover .handout-save-inline,
 }
 
 .handout-btn {
-  min-height: 36px;
+  min-height: 44px;
   padding: 0.25rem 0.75rem;
   border: 1px solid var(--line-strong);
   border-radius: 0.25rem;

@@ -45,6 +45,7 @@ Use this explorer to estimate a Baltimore home's annual property tax bill and ca
           <option value="0.132">Midtown Benefits District (+$0.132 / $100)</option>
           <option value="0.170">Waterfront Partnership / Inner Harbor (+$0.170 / $100)</option>
           <option value="0.190">Baltimore Peninsula / Port Covington (+$0.190 / $100)</option>
+          <option value="0.220">York Corridor Business Improvement District (+$0.220 / $100)</option>
           <option value="0.2239">Downtown Management Authority (+$0.2239 / $100)</option>
         </select>
       </div>
@@ -155,7 +156,8 @@ items <- vapply(seq_len(nrow(keep)), function(i) {
 }, "")
 items <- c(
   items,
-  "<li>Maryland State property tax rate ($0.112/$100) and Homestead Tax Credit 4% local cap: Maryland State Department of Assessments and Taxation (SDAT) and Md. Code, Tax-Property &sect; 9-105</li>"
+  "<li>Baltimore City real property tax rate ($2.248/$100) and Fiscal 2027 Special Benefits District surcharge rates (Charles Village, Midtown, Waterfront Partnership, Port Covington, York Corridor BID, and Downtown Management Authority): Baltimore City Bureau of the Budget and Management Research (BBMR), <em>Fiscal 2027 City Tax Rates</em></li>",
+  "<li>Maryland State property tax rate ($0.112/$100), Targeted Homeowners Tax Credit (THTC), and Homestead Tax Credit local cap (4% FY2027; 5% starting FY2028): Maryland State Department of Assessments and Taxation (SDAT), Baltimore City Property Tax Reduction Strategy, and Md. Code, Tax-Property &sect; 9-105</li>"
 )
 raw_html_block(paste0('<div class="sources-quiet"><ul>', paste(items, collapse = ""), "</ul></div>"))
 ```

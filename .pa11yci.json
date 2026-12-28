@@ -26,6 +26,8 @@
     "http://127.0.0.1:4173/tools/bond-tracker.html",
     "http://127.0.0.1:4173/tools/tax-impact.html",
     "http://127.0.0.1:4173/ballots/2026/question-a/index.html",
-    "http://127.0.0.1:4173/charter/article-01.html"
+    "http://127.0.0.1:4173/charter/article-01.html",
+    "http://127.0.0.1:4173/privacy.html",
+    "http://127.0.0.1:4173/chapters/01.html"
   ]
 }
