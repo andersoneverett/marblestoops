@@ -606,7 +606,7 @@ measure_page <- function(cycle_id, letter, measures = NULL, ballots = NULL, sour
   cl <- if (is.null(charter_links)) read_charter_links() else charter_links
 
   # Measure pages live at ballots/<year>/question-<letter>/index.qmd (two levels below ballots/index.qmd).
-  cat(sprintf('[<span aria-hidden="true">\u2190</span> %s](../../index.qmd#ballot-%s)\n\n', b$title, b$year))
+  cat(sprintf('[%s](../../index.qmd#ballot-%s){.measure-back-link}\n\n', b$title, b$year))
   measure_tags(m)
   cat(sprintf("\n## %s\n\n", measure_effect_heading(m$outcome)))
   if_approved_html <- sprintf("<p>%s</p>", html_escape(m$if_approved))

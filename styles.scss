@@ -773,6 +773,10 @@ h2.ballot-heading {
   margin-bottom: 0.7rem;
 }
 
+.measure-back-link::before {
+  content: "\2190\00a0";
+}
+
 .official-quote {
   background-color: var(--card);
   border-left: 4px solid var(--gold);
