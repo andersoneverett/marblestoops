@@ -4,9 +4,9 @@ project:
   execute-dir: project
   resources:
     - robots.txt
-    - images/hero-stoops.png
-    - images/hero-stoops-640.webp
-    - images/hero-stoops-1152.webp
+    - images/hero-pink-house.jpg
+    - images/hero-pink-house-640.webp
+    - images/hero-pink-house-1152.webp
     - images/og-stoops.jpg
     - images/favicon.svg
     - data/measures.csv
