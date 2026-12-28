@@ -36,20 +36,12 @@ Every tool here runs entirely in your browser. Nothing you enter is saved to a s
     <p class="tool-desc">Compare voter-approved general obligation bond ceilings against annual GO budgets, unissued debt backlog, capital spending, and major Charter amendment milestones.</p>
     <span class="tool-cta" aria-hidden="true">Open tracker →</span>
   </a>
-</div>
-```
-
-## In development
-
-These tools are next in line as we expand Marble Stoops from a static reference into an everyday civic toolkit:
-
-```{=html}
-<div class="tool-grid">
-  <div class="tool-card tool-card-upcoming">
-    <span class="tool-tag">Public Finance · Planned</span>
+  <a class="tool-card tool-card-teal" href="tax-impact.html">
+    <span class="tool-tag">Public Finance · Property Tax</span>
     <h3 class="tool-title">Bond &amp; Household Tax-Impact Explorer</h3>
-    <p class="tool-desc">Explore how Baltimore's general obligation borrowing relates to the city property tax rate and an individual home's assessed value.</p>
-  </div>
+    <p class="tool-desc">Estimate a Baltimore home's annual property tax bill and explore how general obligation bond borrowing relates to the city tax base.</p>
+    <span class="tool-cta" aria-hidden="true">Open explorer →</span>
+  </a>
 </div>
 ```
 

@@ -1768,6 +1768,193 @@ document.addEventListener("DOMContentLoaded", function () {
     });
   }
 
+  // Bond & Household Tax-Impact Explorer (tools/tax-impact.qmd)
+  var tiRoot = document.getElementById("tax-impact-calc");
+  if (tiRoot) {
+    var tiValInput = document.getElementById("ti-value");
+    var tiOccSel = document.getElementById("ti-occupancy");
+    var tiDistSel = document.getElementById("ti-district");
+    var tiPkgSel = document.getElementById("ti-bond-pkg");
+    var tiCustomWrap = document.getElementById("ti-custom-bond-wrap");
+    var tiCustomInput = document.getElementById("ti-custom-bond");
+    var tiRateInput = document.getElementById("ti-rate");
+    var tiAnnualEl = document.getElementById("ti-annual-tax");
+    var tiMonthlyEl = document.getElementById("ti-monthly-note");
+    var tiCityEl = document.getElementById("ti-out-city");
+    var tiStateEl = document.getElementById("ti-out-state");
+    var tiSbdEl = document.getElementById("ti-out-sbd");
+    var tiCyfEl = document.getElementById("ti-out-cyf");
+    var tiDsEl = document.getElementById("ti-out-ds");
+    var tiCentsEl = document.getElementById("ti-out-cents");
+    var tiHomeBondEl = document.getElementById("ti-out-home-bond");
+    var tiContextEl = document.getElementById("ti-context-note");
+    var tiCopyBtn = document.getElementById("ti-copy-btn");
+    var tiPrintBtn = document.getElementById("ti-print-btn");
+    var tiPresets = Array.prototype.slice.call(tiRoot.querySelectorAll("[data-ti-val]"));
+
+    var TI_STATE_RATE = 0.112;
+    var TI_CYF_RATE = 0.03;
+    var TI_CITY_NOMINAL = 2.248;
+    var TI_CITY_THTC = 2.03;
+    var TI_TAXABLE_BASE = 50500000000;
+    var TI_TERM_YEARS = 20;
+
+    function fmtMoney(n) {
+      if (!isFinite(n)) return "$0.00";
+      return "$" + n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function fmtMillions(dollars) {
+      if (!isFinite(dollars) || dollars <= 0) return "$0.0M";
+      var m = dollars / 1e6;
+      return "$" + m.toLocaleString("en-US", { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + "M";
+    }
+
+    function getTiState() {
+      var valRaw = parseFloat(tiValInput ? tiValInput.value : "200000");
+      var assessed = isFinite(valRaw) && valRaw >= 0 ? Math.min(valRaw, 50000000) : 0;
+      var occ = tiOccSel ? tiOccSel.value : "owner";
+      var cityRate = occ === "owner" ? TI_CITY_THTC : TI_CITY_NOMINAL;
+      var sbdRaw = parseFloat(tiDistSel ? tiDistSel.value : "0");
+      var sbdRate = isFinite(sbdRaw) && sbdRaw >= 0 ? sbdRaw : 0;
+      var combinedRate = cityRate + TI_STATE_RATE + sbdRate;
+
+      var cityTax = assessed * (cityRate / 100);
+      var stateTax = assessed * (TI_STATE_RATE / 100);
+      var sbdTax = assessed * (sbdRate / 100);
+      var cyfSlice = assessed * (TI_CYF_RATE / 100);
+      var totalTax = cityTax + stateTax + sbdTax;
+      var monthlyTax = totalTax / 12;
+
+      var pkgVal = tiPkgSel ? tiPkgSel.value : "280";
+      var isCustom = pkgVal === "custom";
+      var bondM = isCustom
+        ? parseFloat(tiCustomInput ? tiCustomInput.value : "100")
+        : parseFloat(pkgVal);
+      if (!isFinite(bondM) || bondM < 0) bondM = 0;
+      bondM = Math.min(bondM, 10000);
+      var bondPrincipal = bondM * 1e6;
+
+      var ratePctRaw = parseFloat(tiRateInput ? tiRateInput.value : "4.5");
+      var ratePct = isFinite(ratePctRaw) ? Math.min(Math.max(ratePctRaw, 0.1), 15) : 4.5;
+      var r = ratePct / 100;
+      var pow = Math.pow(1 + r, TI_TERM_YEARS);
+      var annualDebtService = bondPrincipal > 0 ? bondPrincipal * ((r * pow) / (pow - 1)) : 0;
+      var ratePer100 = (annualDebtService / TI_TAXABLE_BASE) * 100;
+      var homeAnnualBond = annualDebtService * (assessed / TI_TAXABLE_BASE);
+      var homeMonthlyBond = homeAnnualBond / 12;
+
+      return {
+        assessed: assessed,
+        occ: occ,
+        cityRate: cityRate,
+        sbdRate: sbdRate,
+        combinedRate: combinedRate,
+        cityTax: cityTax,
+        stateTax: stateTax,
+        sbdTax: sbdTax,
+        cyfSlice: cyfSlice,
+        totalTax: totalTax,
+        monthlyTax: monthlyTax,
+        isCustom: isCustom,
+        bondM: bondM,
+        ratePct: ratePct,
+        annualDebtService: annualDebtService,
+        ratePer100: ratePer100,
+        homeAnnualBond: homeAnnualBond,
+        homeMonthlyBond: homeMonthlyBond
+      };
+    }
+
+    function updateTaxImpact() {
+      var st = getTiState();
+      if (tiCustomWrap) tiCustomWrap.hidden = !st.isCustom;
+
+      tiPresets.forEach(function (btn) {
+        var val = Number(btn.getAttribute("data-ti-val"));
+        var active = Math.abs(st.assessed - val) < 1;
+        btn.classList.toggle("is-active", active);
+        btn.setAttribute("aria-pressed", active ? "true" : "false");
+      });
+
+      if (tiAnnualEl) tiAnnualEl.textContent = fmtMoney(st.totalTax);
+      if (tiMonthlyEl) {
+        tiMonthlyEl.textContent =
+          fmtMoney(st.monthlyTax) +
+          " / month \u00b7 Combined rate: $" +
+          st.combinedRate.toFixed(3) +
+          " per $100";
+      }
+      if (tiCityEl) tiCityEl.textContent = fmtMoney(st.cityTax);
+      if (tiStateEl) tiStateEl.textContent = fmtMoney(st.stateTax);
+      if (tiSbdEl) tiSbdEl.textContent = fmtMoney(st.sbdTax);
+      if (tiCyfEl) tiCyfEl.textContent = fmtMoney(st.cyfSlice);
+      if (tiDsEl) tiDsEl.textContent = fmtMillions(st.annualDebtService) + " / yr";
+      if (tiCentsEl) tiCentsEl.textContent = "$" + st.ratePer100.toFixed(3) + " / $100";
+      if (tiHomeBondEl) {
+        tiHomeBondEl.textContent =
+          fmtMoney(st.homeAnnualBond) + " / yr (" + fmtMoney(st.homeMonthlyBond) + " / mo)";
+      }
+      if (tiContextEl) {
+        tiContextEl.textContent =
+          "Approving a $" +
+          st.bondM.toLocaleString("en-US") +
+          "M bond package does not automatically add " +
+          fmtMoney(st.homeAnnualBond) +
+          " to your bill\u2014Baltimore normally issues new GO bonds as older bonds retire inside the existing $2.248 City tax rate.";
+      }
+    }
+
+    tiPresets.forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        if (tiValInput) {
+          tiValInput.value = btn.getAttribute("data-ti-val") || "200000";
+          updateTaxImpact();
+        }
+      });
+    });
+
+    [tiValInput, tiCustomInput, tiRateInput].forEach(function (el) {
+      if (el) el.addEventListener("input", updateTaxImpact);
+    });
+    [tiOccSel, tiDistSel, tiPkgSel].forEach(function (el) {
+      if (el) el.addEventListener("change", updateTaxImpact);
+    });
+
+    if (tiCopyBtn) {
+      tiCopyBtn.addEventListener("click", function () {
+        var st = getTiState();
+        var lines = [
+          "Marble Stoops \u2014 Baltimore Property Tax & Bond-Impact Estimate",
+          "Taxable assessed value: " + fmtMoney(st.assessed),
+          "Combined effective rate: $" + st.combinedRate.toFixed(3) + " per $100",
+          "Estimated annual property tax: " + fmtMoney(st.totalTax) + " (" + fmtMoney(st.monthlyTax) + " / mo)",
+          "  Baltimore City: " + fmtMoney(st.cityTax) + " (includes " + fmtMoney(st.cyfSlice) + " Children & Youth Fund slice)",
+          "  Maryland State ($0.112/$100): " + fmtMoney(st.stateTax),
+          "  Special district surcharge: " + fmtMoney(st.sbdTax),
+          "Illustrative $" + st.bondM + "M bond package (" + st.ratePct + "%, 20-yr): " + fmtMillions(st.annualDebtService) + "/yr citywide",
+          "Proportional household share (on ~$50.5B base): " + fmtMoney(st.homeAnnualBond) + "/yr (" + fmtMoney(st.homeMonthlyBond) + "/mo)",
+          "Note: Bond approval does not automatically raise Baltimore's $2.248 tax rate.",
+          "Source: " + window.location.origin + window.location.pathname
+        ];
+        copyText(lines.join("\n")).then(function () {
+          tiCopyBtn.textContent = "Copied";
+          window.setTimeout(function () {
+            tiCopyBtn.textContent = "Copy summary";
+          }, 1600);
+        });
+      });
+    }
+
+    if (tiPrintBtn) {
+      tiPrintBtn.addEventListener("click", function () {
+        window.print();
+      });
+    }
+
+    updateTaxImpact();
+  }
+
   // Selective Offline PWA Service Worker registration
   if (
     "serviceWorker" in navigator &&

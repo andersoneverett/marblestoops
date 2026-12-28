@@ -1,0 +1,165 @@
+---
+title: "Bond & Household Tax-Impact Explorer"
+subtitle: "Estimate a Baltimore home's property tax bill and see how city general obligation borrowing relates to the tax base."
+description: "Interactive Baltimore City property tax and general obligation bond debt-service explorer using Baltimore's $2.248 real property rate, state rate, Homestead/THTC credits, and 20-year bond amortization."
+page-layout: article
+body-classes: top-level
+---
+
+[← Civic Tools](index.qmd)
+
+When Baltimore voters approve a [general obligation bond](../glossary.qmd#term-general-obligation-bond) on the ballot, the City does **not** automatically raise the property tax rate—Baltimore typically schedules new borrowing as older bonds are paid off so debt service fits within the existing **\$2.248 per \$100** City tax rate. Still, every dollar of bond debt service draws on the same local tax base.
+
+Use this explorer to estimate a Baltimore home's annual property tax bill and calculate an **illustrative proportional share** of annual debt service for recent Baltimore bond packages.
+
+```{=html}
+<div class="tool-shell" id="tax-impact-calc">
+  <div class="calc-grid">
+    <form class="calc-form" id="ti-form" novalidate>
+      <div class="calc-field">
+        <label class="calc-label" for="ti-value">Taxable assessed home value ($)</label>
+        <input type="number" id="ti-value" class="calc-input" value="200000" min="10000" max="5000000" step="5000" inputmode="numeric" aria-describedby="ti-val-help">
+        <div class="calc-presets" role="group" aria-label="Example Baltimore home assessments">
+          <button type="button" class="calc-preset-btn" data-ti-val="125000">$125k</button>
+          <button type="button" class="calc-preset-btn" data-ti-val="200000">$200k</button>
+          <button type="button" class="calc-preset-btn" data-ti-val="300000">$300k</button>
+          <button type="button" class="calc-preset-btn" data-ti-val="450000">$450k</button>
+        </div>
+        <p class="calc-help" id="ti-val-help">Use your SDAT taxable assessment (after any 4% Homestead Tax Credit cap if already enrolled).</p>
+      </div>
+
+      <div class="calc-field">
+        <label class="calc-label" for="ti-occupancy">Occupancy &amp; City credit status</label>
+        <select id="ti-occupancy" class="calc-select" aria-describedby="ti-occ-help">
+          <option value="owner" selected>Owner-occupied with Targeted Homeowners Tax Credit (~$2.03/$100 est.)</option>
+          <option value="standard">Non-owner-occupied / full nominal City rate ($2.248/$100)</option>
+        </select>
+        <p class="calc-help" id="ti-occ-help">Approved Baltimore Homestead Tax Credit recipients automatically receive the Targeted Homeowners Tax Credit (THTC), which lowers the effective City rate each year.</p>
+      </div>
+
+      <div class="calc-field">
+        <label class="calc-label" for="ti-district">Special Benefits District surcharge (optional)</label>
+        <select id="ti-district" class="calc-select">
+          <option value="0" selected>None ($0.00 / $100)</option>
+          <option value="0.125">Charles Village Community Benefits District (+$0.125 / $100)</option>
+          <option value="0.132">Midtown Benefits District (+$0.132 / $100)</option>
+          <option value="0.170">Waterfront Partnership / Inner Harbor (+$0.170 / $100)</option>
+          <option value="0.190">Baltimore Peninsula / Port Covington (+$0.190 / $100)</option>
+          <option value="0.2239">Downtown Management Authority (+$0.2239 / $100)</option>
+        </select>
+      </div>
+
+      <div class="calc-field">
+        <label class="calc-label" for="ti-bond-pkg">Bond package to illustrate</label>
+        <select id="ti-bond-pkg" class="calc-select" aria-describedby="ti-bond-help">
+          <option value="280" selected>2026 General Election bond ceiling ($280M across Q. A–D)</option>
+          <option value="250">2024 General Election bond ceiling ($250M across Q. A–D)</option>
+          <option value="160">2022 General Election bond ceiling ($160M across Q. A–D)</option>
+          <option value="125">FY2026 adopted annual GO capital budget ($125M)</option>
+          <option value="80">FY2022–FY2025 annual GO capital budget ($80M)</option>
+          <option value="custom">Custom borrowing amount ($M)</option>
+        </select>
+        <p class="calc-help" id="ti-bond-help">Compare a full two-year voter ceiling against an annual adopted GO capital budget.</p>
+      </div>
+
+      <div class="calc-field" id="ti-custom-bond-wrap" hidden>
+        <label class="calc-label" for="ti-custom-bond">Custom borrowing amount ($ millions)</label>
+        <input type="number" id="ti-custom-bond" class="calc-input" value="100" min="1" max="2000" step="5" inputmode="decimal">
+      </div>
+
+      <div class="calc-field">
+        <label class="calc-label" for="ti-rate">Illustrative municipal bond interest rate (% · 20-yr term)</label>
+        <input type="number" id="ti-rate" class="calc-input" value="4.5" min="1" max="10" step="0.25" inputmode="decimal">
+      </div>
+    </form>
+
+    <section class="calc-output" aria-live="polite" aria-label="Estimated Baltimore property tax and bond share">
+      <p class="calc-output-eyebrow">Estimated annual property tax</p>
+      <p class="calc-big-number" id="ti-annual-tax">$4,284.00</p>
+      <p class="calc-formula-note" id="ti-monthly-note">$357.00 / month · Combined rate: $2.142 per $100</p>
+
+      <dl class="calc-breakdown">
+        <div class="calc-row">
+          <dt>Baltimore City property tax</dt>
+          <dd id="ti-out-city">$4,060.00</dd>
+        </div>
+        <div class="calc-row">
+          <dt>Maryland State tax ($0.112/$100)</dt>
+          <dd id="ti-out-state">$224.00</dd>
+        </div>
+        <div class="calc-row">
+          <dt>Special district surcharge</dt>
+          <dd id="ti-out-sbd">$0.00</dd>
+        </div>
+        <div class="calc-row">
+          <dt>Charter Children &amp; Youth Fund slice ($0.03/$100 inside City tax)</dt>
+          <dd id="ti-out-cyf">$60.00</dd>
+        </div>
+      </dl>
+
+      <div class="pt-timeline">
+        <p class="calc-output-eyebrow">Illustrative share of selected bond package</p>
+        <dl class="calc-breakdown">
+          <div class="calc-row">
+            <dt>Est. annual citywide debt service (20-yr)</dt>
+            <dd id="ti-out-ds">$21.5M / yr</dd>
+          </div>
+          <div class="calc-row">
+            <dt>Equivalent tax-base share (on ~$50.5B base)</dt>
+            <dd id="ti-out-cents">$0.043 / $100</dd>
+          </div>
+          <div class="calc-row calc-row-total">
+            <dt>This home's proportional share</dt>
+            <dd id="ti-out-home-bond">$85.25 / yr ($7.10 / mo)</dd>
+          </div>
+        </dl>
+      </div>
+
+      <p class="calc-context-note" id="ti-context-note">Approving a bond question does not automatically add $85.25 to your bill—Baltimore normally issues new GO bonds as older bonds retire inside the existing $2.248 City tax rate.</p>
+
+      <div class="calc-actions">
+        <button type="button" class="handout-btn handout-btn-primary" id="ti-copy-btn">Copy summary</button>
+        <button type="button" class="handout-btn" id="ti-print-btn">Print estimate</button>
+      </div>
+      <p class="calc-footnote">Assumes level 20-year amortization and Baltimore's ~$50.5B net taxable assessable base (implied by the FY2025 $0.03/$100 Children &amp; Youth Fund appropriation of $15.15M). Actual tax bills depend on SDAT assessments, Homestead caps, and annual City Council tax-credit ordinances.</p>
+    </section>
+  </div>
+</div>
+
+<noscript>
+  <p class="source-note">JavaScript is turned off. To estimate your base property tax, multiply your taxable assessment by 0.02248 (City nominal rate) plus 0.00112 (Maryland State rate).</p>
+</noscript>
+```
+
+## How Baltimore property taxes and bonds actually connect
+
+- **Base City + State rates:** Baltimore City's nominal real property tax rate is **\$2.248 per \$100** of assessed value, plus Maryland's statewide **\$0.112 per \$100** rate (**\$2.360** combined before credits or special benefits districts).
+- **Owner-occupant protections:** Primary residents who file a one-time **Homestead Tax Credit** application with SDAT cap annual taxable assessment growth at **4%** per year (a home sale resets the cap for the new buyer, who must apply within 180 days in Baltimore City). Homestead approval also automatically activates Baltimore's **Targeted Homeowners Tax Credit (THTC)**, lowering the effective City rate (roughly **\$2.03 per \$100** in recent fiscal years). Income-eligible homeowners may also qualify for the separate Maryland Homeowners' Property Tax Credit on the first \$300,000 of assessed value.
+- **Why bond votes rarely change the rate:** General obligation bonds are backed by Baltimore's full faith and credit, but the City manages capital borrowing through a rolling Six-Year Capital Improvement Program. See the ["Passed vs. Funded" Bond Tracker](bond-tracker.qmd) to compare voter ceilings against annual GO appropriations and the authorized-but-unissued backlog.
+
+## Sources and methodology note
+
+```{r}
+#| results: asis
+source("R/publication.R")
+src <- read_utf8_csv("research/post-vote-implementation/sources.csv")
+keep <- src[src$source_id %in% c("impl-budget-fy25", "impl-budget-fy26", "impl-acfr-fy24", "impl-youth-charter"), , drop = FALSE]
+items <- vapply(seq_len(nrow(keep)), function(i) {
+  r <- keep[i, ]
+  sprintf(
+    '<li><a href="%s">%s</a>, %s</li>',
+    html_escape(r$url),
+    html_escape(r$title),
+    html_escape(r$publisher)
+  )
+}, "")
+items <- c(
+  items,
+  "<li>Maryland State property tax rate ($0.112/$100) and Homestead Tax Credit 4% local cap: Maryland State Department of Assessments and Taxation (SDAT) and Md. Code, Tax-Property &sect; 9-105</li>"
+)
+raw_html_block(paste0('<div class="sources-quiet"><ul>', paste(items, collapse = ""), "</ul></div>"))
+```
+
+::: {.source-note}
+**Illustrative estimate only.** This explorer provides educational estimates—not an official tax bill or financial advice. Effective THTC rates, special district surcharges, Homestead phase-ins, and municipal bond terms change annually; verify your property's exact tax record with SDAT and the Baltimore City Department of Finance.
+:::
