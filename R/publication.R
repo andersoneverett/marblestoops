@@ -114,37 +114,6 @@ measure_charter_links <- function(m, links = read_charter_links(), article_index
   raw_html_block(paste0('<div class="charter-related"><ul>', paste(items, collapse = ""), "</ul></div>"))
 }
 
-render_chapter_list <- function(chapters = read_chapters()) {
-  if (!nrow(chapters)) return(invisible(NULL))
-  rows <- vapply(seq_len(nrow(chapters)), function(i) {
-    r <- chapters[i, ]
-    href <- sub("\\.qmd$", ".html", r$path)
-    pill_class <- if (identical(r$status, "Published")) "pill published" else "pill draft"
-    sprintf(
-      paste0(
-        '<li class="chapter-row">',
-        '<a class="chapter-link" href="%s">',
-        '<span class="big-no" aria-hidden="true">%s</span>',
-        '<div class="chapter-body">',
-        '<div class="chapter-meta-row"><span class="chapter-era">%s</span><span class="%s">%s</span></div>',
-        '<h3 class="chapter-title">%s</h3>',
-        '<p class="chapter-summary">%s</p>',
-        '</div>',
-        '</a>',
-        '</li>'
-      ),
-      html_escape(href),
-      html_escape(r$slug),
-      html_escape(r$era),
-      pill_class,
-      html_escape(r$status),
-      html_escape(r$title),
-      html_escape(r$summary)
-    )
-  }, "")
-  raw_html_block(paste0('<ol class="chapter-list">\n', paste(rows, collapse = "\n"), "\n</ol>"))
-}
-
 # Supplemental dataset registry (data/datasets.csv) and loader for processed .csv / .rds datasets.
 read_datasets <- function(status = NULL, path = file.path("data", "datasets.csv")) {
   if (!file.exists(path)) stop("Dataset registry not found: ", path)
@@ -403,33 +372,15 @@ measure_tags <- function(m) {
   raw_html_block(html)
 }
 
-measure_keywords <- function(m) {
-  keywords <- trimws(strsplit(m$keywords, ";", fixed = TRUE)[[1]])
-  raw_html_block(sprintf('<p class="measure-origin">Also known as: %s</p>', html_escape(paste(keywords, collapse = " \u00b7 "))))
-}
-
 # The side with more votes is patina teal; the other side is brick with stripes, so color is never the only cue.
 measure_result <- function(m) {
-  if (!nzchar(m$outcome)) {
-    raw_html_block('<p class="result-pending">Results not yet recorded.</p>')
-    return(invisible(NULL))
-  }
-  has_counts <- nzchar(m$for_votes) && nzchar(m$against_votes)
-  f <- if (has_counts) as.numeric(m$for_votes) else NA_real_
-  a <- if (has_counts) as.numeric(m$against_votes) else NA_real_
-  zero_total <- has_counts && is.finite(f + a) && f + a == 0
-  outcome <- if (zero_total) "No votes reported" else m$outcome
+  f <- as.numeric(m$for_votes)
+  a <- as.numeric(m$against_votes)
   parts <- sprintf(
-    '<div class="result-card" data-outcome="%s"><p class="result-label"><strong class="result-outcome">%s</strong><span class="result-status">%s results</span></p>',
-    html_escape(outcome), html_escape(outcome), html_escape(m$status)
+    '<div class="result-card" data-outcome="%s"><p class="result-label"><strong class="result-outcome">%s</strong></p>',
+    html_escape(m$outcome), html_escape(m$outcome)
   )
-  if (nzchar(m$results_checked)) {
-    parts <- paste0(parts, sprintf(
-      '<p class="result-margin">Official return checked <time datetime="%s">%s</time></p>',
-      html_escape(m$results_checked), html_escape(m$results_checked)
-    ))
-  }
-  if (has_counts && is.finite(f + a) && f + a > 0) {
+  if (is.finite(f + a) && f + a > 0) {
     fp <- 100 * f / (f + a); ap <- 100 - fp
     side <- if (f >= a) c("side-win", "side-lose") else c("side-lose", "side-win")
     parts <- paste0(
@@ -489,9 +440,7 @@ measure_sources <- function(m, s = read_data("sources")) {
 }
 
 measure_effect_heading <- function(outcome) {
-  if (!nzchar(outcome)) return("What it would do")
-  if (identical(outcome, "Failed")) return("What it would have done")
-  "What it does"
+  if (identical(outcome, "Failed")) "What it would have done" else "What it does"
 }
 
 parse_bond_dollars <- function(text) {
@@ -554,7 +503,6 @@ summarize_measures <- function(measures = read_measures()) {
     n_measures = integer(),
     n_passed = integer(),
     n_failed = integer(),
-    n_pending = integer(),
     bond_dollars = numeric(),
     bond_millions = numeric(),
     stringsAsFactors = FALSE
@@ -572,7 +520,6 @@ summarize_measures <- function(measures = read_measures()) {
       n_measures = nrow(df),
       n_passed = sum(df$outcome == "Passed"),
       n_failed = sum(df$outcome == "Failed"),
-      n_pending = sum(!nzchar(df$outcome)),
       bond_dollars = dollars,
       bond_millions = if (is_bond) dollars / 1e6 else NA_real_,
       stringsAsFactors = FALSE
@@ -631,8 +578,7 @@ chapter_measures_table <- function(measures, from = "chapters", ballots = NULL) 
       measures = measures,
       ballots = b
     )
-    outcome <- if (nzchar(r$outcome)) r$outcome else "Pending"
-    sprintf("| %s | %s | %s | %s | %s |", esc_cell(bi$year[1]), esc_cell(q_link), esc_cell(r$type), esc_cell(r$proposer), esc_cell(outcome))
+    sprintf("| %s | %s | %s | %s | %s |", esc_cell(bi$year[1]), esc_cell(q_link), esc_cell(r$type), esc_cell(r$proposer), esc_cell(r$outcome))
   }, "")
   cat(
     "| Election | Question | Type | Proposer | Outcome |\n",
@@ -674,16 +620,7 @@ measure_page <- function(cycle_id, letter, measures = NULL, ballots = NULL, sour
   measure_sources(m, s = s)
 }
 
-ballot_status <- function(ms) {
-  s <- ms$status[nzchar(ms$status)]
-  if (!length(s)) return("Results not yet recorded.")
-  if (length(s) < nrow(ms)) return("Some results not yet recorded.")
-  if (all(s == "Certified")) return("Certified results.")
-  if (all(s == "Unofficial")) return("Unofficial results; not yet certified.")
-  "Results partly certified."
-}
-
-# The Ballot Archive page: filter controls plus each ballot with its status line, narrative, and one card per question.
+# The Ballot Archive page: filter controls plus each ballot with its narrative and one card per question.
 ballot_archive <- function() {
   b <- published_ballots(); m <- read_measures()
   pub_m <- m[m$cycle_id %in% b$cycle_id, , drop = FALSE]
@@ -711,7 +648,7 @@ ballot_archive <- function() {
     '<label class="ballot-filter-field"><span>Type</span><select id="ballot-type" class="ballot-select">', make_options(measure_types, "All types"), '</select></label>',
     '<label class="ballot-filter-field"><span>Proposer</span><select id="ballot-proposer" class="ballot-select">', make_options(measure_proposers, "All proposers"), '</select></label>',
     '<label class="ballot-filter-field"><span>Topic</span><select id="ballot-topic" class="ballot-select">', make_options(all_topics, "All topics"), '</select></label>',
-    '<label class="ballot-filter-field"><span>Outcome</span><select id="ballot-outcome" class="ballot-select">', make_options(c("Passed", "Failed", "Pending"), "All outcomes"), '</select></label>',
+    '<label class="ballot-filter-field"><span>Outcome</span><select id="ballot-outcome" class="ballot-select">', make_options(c("Passed", "Failed"), "All outcomes"), '</select></label>',
     '<label class="ballot-filter-field"><span>Sort</span><select id="ballot-sort" class="ballot-select">', sort_opts, '</select></label>',
     '<button type="button" id="ballot-reset" class="ballot-reset" hidden>Reset filters</button>',
     '</div>',
@@ -724,7 +661,6 @@ ballot_archive <- function() {
   for (i in seq_len(nrow(b))) {
     x <- b[i, ]; ms <- pub_m[pub_m$cycle_id == x$cycle_id, , drop = FALSE]
     cat(sprintf("\n## %s {#ballot-%s .ballot-heading}\n\n", x$title, x$year))
-    raw_html_block(sprintf('<p class="result-pending">%s</p>', html_escape(ballot_status(ms))))
     cat(escape_markdown_dollars(x$intro), "\n\n", sep = "")
     cards <- vapply(seq_len(nrow(ms)), function(j) {
       r <- ms[j, ]
@@ -740,7 +676,7 @@ ballot_archive <- function() {
       } else {
         ""
       }
-      outcome_val <- if (nzchar(r$outcome)) r$outcome else "Pending"
+      outcome_val <- r$outcome
       chip_class <- if (identical(r$outcome, "Passed")) "outcome-chip outcome-passed" else if (identical(r$outcome, "Failed")) "outcome-chip outcome-failed" else "outcome-chip"
       chip_html <- if (nzchar(r$outcome)) {
         sprintf('<div class="card-outcome-row"><span class="%s">%s</span>%s</div>', chip_class, html_escape(r$outcome), share_html)

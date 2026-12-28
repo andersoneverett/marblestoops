@@ -669,10 +669,6 @@ h2.ballot-heading {
   border-bottom: 2px solid var(--brick);
 }
 
-.ballot-heading + .result-pending {
-  margin: 0.65rem 0 1rem;
-}
-
 .card-outcome-row {
   display: flex;
   align-items: center;
@@ -841,13 +837,6 @@ h2.ballot-heading {
   background-color: var(--brick-bg);
   color: var(--brick);
   border: 1px solid var(--brick);
-}
-
-.result-status {
-  font-family: var(--font-ui);
-  font-size: 0.82rem;
-  font-weight: 600;
-  color: var(--ink-soft);
 }
 
 .vote-bar {

@@ -50,7 +50,7 @@ for (i in seq_len(nrow(m))) {
   if (any(!blank(unlist(r[c("outcome", "status", "for_votes", "against_votes", "results_checked", "result_source")])))) {
     for (f in c("outcome", "status", "results_checked", "result_source")) if (blank(r[[f]])) err("%s: result is partly filled in; missing %s", id, f)
     if (!blank(r$outcome) && !r$outcome %in% c("Passed", "Failed")) err("%s: outcome must be Passed or Failed", id)
-    if (!blank(r$status) && !r$status %in% c("Unofficial", "Certified")) err("%s: status must be Unofficial or Certified", id)
+    if (!blank(r$status) && !identical(r$status, "Certified")) err("%s: status must be Certified", id)
     if (!blank(r$result_source) && !r$result_source %in% s$source_id) err("%s: result_source '%s' is not in sources.csv", id, r$result_source)
     if (!blank(r$results_checked) && bad_date(r$results_checked)) err("%s: results_checked must be YYYY-MM-DD", id)
     if (blank(r$for_votes) != blank(r$against_votes)) {

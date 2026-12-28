@@ -15,7 +15,7 @@
 - `data/measures.csv` is the only place ballot measure facts are entered: one row per ballot question, using a fixed 18-column schema (`cycle_id`, `letter`, `type`, `title`, `if_approved`, `proposer`, `arguments_for`, `arguments_against`, `topics`, `keywords`, `text_source`, `origin_source`, `outcome`, `status`, `for_votes`, `against_votes`, `results_checked`, `result_source`). Valid `type` values are `"Bond"` and `"Charter Change"`; valid `proposer` values are `"City Council"` and `"Citizen Petition"`. Never hardcode measure facts into a `.qmd` page.
 - `data/charter_links.csv` (`cycle_id`, `letter`, `article`, `section`, `note`) is the join table mapping Charter Change ballot measures to their corresponding City Charter articles and sections (leave `section` blank for article-wide additions). Keeping this in a separate table avoids adding columns to `data/measures.csv`.
 - `data/ballots.csv` has one row per ballot cycle (title like `"2026 Ballot"`, date, narrative paragraph, and `published` flag). The narrative is shown on the Ballot Archive page (`ballots/index.qmd`); write it from the data in `measures.csv` and update it if the data changes.
-- `R/publication.R` holds the page builders (`measure_page()`, `ballot_archive()` with client-side filter controls and `data-*` attributes, `glossary_directory()`), Charter cross-link helpers (`read_charter_links()`, `charter_article_index()`, `charter_href()`, `measure_charter_links()`), homepage builders (`read_chapters()`, `render_chapter_list()`, `render_pillar_doors()`), narrative query/cross-link helpers (`filter_measures()`, `summarize_measures()`, `measure_link()`, `chapter_measures_table()`), security escaping helpers (`html_escape()`, `yaml_escape()`), and supplemental dataset loaders (`read_datasets()`, `read_dataset()` with `data_dir` path confinement).
+- `R/publication.R` holds the page builders (`measure_page()`, `ballot_archive()` with client-side filter controls and `data-*` attributes, `glossary_directory()`), Charter cross-link helpers (`read_charter_links()`, `charter_article_index()`, `charter_href()`, `measure_charter_links()`), homepage builders (`read_chapters()`, `render_pillar_doors()`), narrative query/cross-link helpers (`filter_measures()`, `summarize_measures()`, `measure_link()`, `chapter_measures_table()`), security escaping helpers (`html_escape()`, `yaml_escape()`), and supplemental dataset loaders (`read_datasets()`, `read_dataset()` with `data_dir` path confinement).
 - Supplemental datasets follow a reproducible staging pipeline:
   1. Download raw source files locally into `data/raw/` (gitignored except `data/raw/.gitkeep`; raw files remain local and immutable).
   2. Write a reproducible prep script `scripts/prep_<slug>.R` that cleans raw inputs into `data/<slug>.csv` or `data/<slug>.rds`.
@@ -57,9 +57,7 @@
 
 ## Results
 
-- Vote counts come from the State Board of Elections results page named in `sources.csv`. When refreshing, update every affected row and the source's refresh time in `sources.csv`.
-- `status` must be `"Unofficial"` for preliminary/election-night returns and `"Certified"` only once final official returns are published by the State Board of Elections. The Ballot Archive page shows each ballot's status line from these values.
-- Each result card includes the review date via `<time datetime="...">`. A zero-total snapshot displays no outcome or vote percentages.
+- Vote counts come from the State Board of Elections final official results page named in `sources.csv`, with `status` recorded as `"Certified"`.
 - Passed outcomes use patina teal (`--teal-bg` / `--teal`); Failed outcomes use brick (`--brick-bg` / `--brick`); the winning side in vote bars and chart fills is teal (`--teal` / `--bb-gold`) and the other side is brick (`--brick` / `--bb-purple`).
 
 ## Keywords

@@ -13,8 +13,8 @@ for (i in seq_len(nrow(m))) {
   for (paragraph in extracted) stopifnot(grepl(paragraph, question, fixed = TRUE))
   if (nzchar(r$outcome)) {
     result <- paste(capture.output(measure_result(r)), collapse = "\n")
-    stopifnot(grepl(paste0('datetime="', r$results_checked, '"'), result, fixed = TRUE))
-    stopifnot(!grepl("NaN|Inf%", result))
+    stopifnot(grepl(paste0('data-outcome="', r$outcome, '"'), result, fixed = TRUE))
+    stopifnot(!grepl("NaN|Inf%|result-status", result))
   }
 }
 
@@ -44,16 +44,10 @@ for (i in seq_len(nrow(m))) {
   stopifnot(!grepl("\\.\\.\\.$", desc), !startsWith(desc, "Question "))
 }
 
-zero <- f
-zero$for_votes <- "0"; zero$against_votes <- "0"; zero$outcome <- "Failed"
-zero_result <- paste(capture.output(measure_result(zero)), collapse = "\n")
-stopifnot(grepl("No votes reported", zero_result, fixed = TRUE), !grepl("NaN|vote-bar|Failed", zero_result))
-
 # Archival measure_page() headings & back-link checks
 stopifnot(
   identical(measure_effect_heading("Passed"), "What it does"),
-  identical(measure_effect_heading("Failed"), "What it would have done"),
-  identical(measure_effect_heading(""), "What it would do")
+  identical(measure_effect_heading("Failed"), "What it would have done")
 )
 page_2026_f <- paste(capture.output(measure_page("2026-general", "F")), collapse = "\n")
 stopifnot(
@@ -86,7 +80,7 @@ stopifnot(
 # Summary helper checks: summarize_measures()
 sm <- summarize_measures(m)
 stopifnot(
-  all(c("cycle_id", "type", "proposer", "n_measures", "n_passed", "n_failed", "n_pending", "bond_dollars", "bond_millions") %in% names(sm)),
+  all(c("cycle_id", "type", "proposer", "n_measures", "n_passed", "n_failed", "bond_dollars", "bond_millions") %in% names(sm)),
   sum(sm$n_measures) == nrow(m)
 )
 b2026 <- sm[sm$cycle_id == "2026-general" & sm$type == "Bond", , drop = FALSE]

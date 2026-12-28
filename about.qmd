@@ -40,6 +40,6 @@ Original summaries, glossary definitions, and structured tables are licensed und
 
 ## Understanding results
 
-*Unofficial* and *Certified* describe the status of the official election source; neither label establishes implementation. Both the 2024 and 2026 City records use final official returns from the Maryland State Board of Elections and are recorded as Certified. Displayed vote shares use For plus Against votes rather than total ballots cast, and voter approval authorizes subsequent municipal action without proving bonds were issued or projects completed.
+All archived Baltimore City ballot results use final official returns from the Maryland State Board of Elections. Displayed vote shares use For plus Against votes rather than total ballots cast, and voter approval authorizes subsequent municipal action without proving bonds were issued or projects completed.
 
 Marble Stoops is published for informational purposes only and does not constitute legal or financial advice. For authoritative legal text, consult the City of Baltimore Law Library and the Maryland State Board of Elections.
