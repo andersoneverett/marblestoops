@@ -764,9 +764,9 @@ document.addEventListener("DOMContentLoaded", function () {
       var info = getCitationParts();
       if (style === "chicago") {
         return (
-          "Anderson, Everett. \"" +
+          "Marble Stoops. \"" +
           info.title +
-          ".\" Marble Stoops. Accessed " +
+          ".\" Accessed " +
           accessDate +
           ". " +
           info.url +
@@ -775,11 +775,11 @@ document.addEventListener("DOMContentLoaded", function () {
       }
       if (style === "apa") {
         return (
-          "Anderson, E. (" +
+          "Marble Stoops. (" +
           yearStr +
           "). " +
           info.title +
-          ". Marble Stoops. Retrieved " +
+          ". Retrieved " +
           accessDate +
           ", from " +
           info.url
