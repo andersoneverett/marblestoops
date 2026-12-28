@@ -31,11 +31,9 @@ jobs:
             privacy/index.qmd
             glossary/index.qmd
             ballots/index.qmd
-            charter/index.qmd
             'chapters/*/index.qmd'
-            'charter/article-*/index.qmd'
-            'ballots/*/question-*/index.qmd'
             '_ballot_text/**/*.qmd'
             tools/index.qmd
             'tools/*/index.qmd'
+            scripts/build_charter.R
             research/post-vote-implementation/sources.csv
