@@ -1,5 +1,5 @@
 ---
-pagetitle: "Marble Stoops — Baltimore ballot archive, City Charter, and civic glossary"
+pagetitle: "Marble Stoops — Baltimore Ballot Archive, City Charter, and Civic Glossary"
 description: "How Baltimore decisions get made—from the City Charter rules at City Hall to the questions on your ballot, explained in plain language."
 page-layout: full
 title-block-style: none
@@ -22,7 +22,7 @@ body-classes: ms-home
     <figure class="ms-figure">
       <picture>
         <source type="image/webp" srcset="images/hero-stoops-640.webp 640w, images/hero-stoops-1152.webp 1152w" sizes="(max-width: 900px) 100vw, 48vw">
-        <img src="images/hero-stoops.png" width="1152" height="864" loading="eager" decoding="async" alt="Baltimore red-brick rowhouses with white marble stoops and wrought-iron railings">
+        <img src="images/hero-stoops.png" width="1152" height="864" loading="eager" fetchpriority="high" decoding="async" alt="Baltimore red-brick rowhouses with white marble stoops and wrought-iron railings">
       </picture>
       <figcaption class="ms-caption">Baltimore rowhouses and white marble stoops.</figcaption>
     </figure>

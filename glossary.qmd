@@ -1,5 +1,5 @@
 ---
-title: "Civic glossary"
+title: "Civic Glossary"
 subtitle: "Plain-language definitions for Baltimore governance, budget, housing, and ballot terms."
 description: "Searchable A–Z civic glossary defining Baltimore City Charter, budget, bond, housing, contracting, and election terms in plain language."
 page-layout: article

@@ -161,15 +161,38 @@ clean_charter_html <- function(html) {
   html
 }
 
+json_str <- function(s) {
+  s <- gsub("\\", "\\\\", s, fixed = TRUE)
+  s <- gsub('"', '\\"', s, fixed = TRUE)
+  s <- gsub("\r", " ", s, fixed = TRUE)
+  s <- gsub("\n", " ", s, fixed = TRUE)
+  s <- gsub("\t", " ", s, fixed = TRUE)
+  s <- gsub("[[:cntrl:]]+", " ", s)
+  paste0('"', s, '"')
+}
+strip_html_plain <- function(html) {
+  s <- gsub("<[^>]+>", " ", html, perl = TRUE)
+  s <- gsub("&amp;", "&", s, fixed = TRUE)
+  s <- gsub("&lt;", "<", s, fixed = TRUE)
+  s <- gsub("&gt;", ">", s, fixed = TRUE)
+  s <- gsub("&quot;", '"', s, fixed = TRUE)
+  s <- gsub("&#39;", "'", s, fixed = TRUE)
+  s <- gsub("&#36;", "$", s, fixed = TRUE)
+  trimws(gsub("\\s+", " ", s, perl = TRUE))
+}
+
 dir.create(out_dir, showWarnings = FALSE, recursive = TRUE)
 unlink(list.files(out_dir, "[.]qmd$", full.names = TRUE))
 meta <- 'toc: true\ntoc-title: "In this article"\ntoc-depth: 3\npage-navigation: true\n'
 counts <- integer(length(articles))
+index_entries <- character(sum(lengths(article_sections)))
+ix <- 0L
 
 for (i in seq_along(articles)) {
   a <- articles[[i]]
   secs <- article_sections[[i]]
   counts[i] <- length(secs)
+  art_title <- title_of(a)
   note <- info$note[match(nums[i], info$num)] %||% ""
   cites <- unique(xml_attr(xml_find_all(a, ".//cite"), "path"))
   cites <- cites[!is.na(cites) & nzchar(trimws(cites))]
@@ -184,7 +207,7 @@ for (i in seq_along(articles)) {
   has_filter <- length(secs) >= 12L
   page_parts <- vector("list", 5L + 5L * length(secs))
   pk <- 2L
-  page_parts[[1L]] <- front(title_of(a), meta)
+  page_parts[[1L]] <- front(art_title, meta)
   page_parts[[2L]] <- source_note(paste0(CITY, "/", nums[i]), note)
   if (nzchar(art_related)) {
     pk <- pk + 1L
@@ -213,13 +236,15 @@ for (i in seq_along(articles)) {
     }
     last <- s$trail
     num <- txt(s$node, "./num")
+    sec_heading <- txt(s$node, "./heading")
+    sec_slug <- slug(num)
     if (identical(nums[i], "I") && identical(num, "19") && !"18" %in% section_targets[[i]]) {
       pk <- pk + 1L
       page_parts[[pk]] <- "\n::: {.charter-note}\nNote: Section 18 is omitted in the City of Baltimore Law Library release.\n:::\n"
     }
     level <- if (length(s$trail)) "###" else "##"
     pk <- pk + 1L
-    page_parts[[pk]] <- sprintf("\n%s \u00a7 %s. %s {#s-%s}\n", level, num, txt(s$node, "./heading"), slug(num))
+    page_parts[[pk]] <- sprintf("\n%s \u00a7 %s. %s {#s-%s}\n", level, num, sec_heading, sec_slug)
     sec_links <- charter_links[charter_links$article == nums[i] & charter_links$section == num, , drop = FALSE]
     sec_related <- render_related_measures(sec_links, heading = "Related ballot measures")
     if (nzchar(sec_related)) {
@@ -227,6 +252,16 @@ for (i in seq_along(articles)) {
       page_parts[[pk]] <- sec_related
     }
     sec_html <- clean_charter_html(blocks(s$node, cite_map = cite_map))
+    ix <- ix + 1L
+    index_entries[ix] <- sprintf(
+      '{"a":%s,"an":%s,"s":%s,"h":%s,"u":%s,"t":%s}',
+      json_str(nums[i]),
+      json_str(art_title),
+      json_str(num),
+      json_str(sec_heading),
+      json_str(sprintf("article-%02d.html#s-%s", i, sec_slug)),
+      json_str(strip_html_plain(sec_html))
+    )
     linked <- link_glossary_terms(sec_html, glossary = glossary, seen = article_seen, is_html = TRUE)
     article_seen <- linked$seen
     pk <- pk + 1L
@@ -239,17 +274,33 @@ for (i in seq_along(articles)) {
   writeLines(unlist(page_parts[seq_len(pk)], use.names = FALSE), sprintf("%s/article-%02d.qmd", out_dir, i), useBytes = TRUE)
 }
 
+writeLines(
+  c("[", paste(index_entries[seq_len(ix)], collapse = ",\n"), "]"),
+  file.path(out_dir, "charter-index.json"),
+  useBytes = TRUE
+)
+
 cards <- vapply(seq_along(articles), function(i) {
   d <- info$description[match(nums[i], info$num)] %||% ""
   sprintf('<a class="charter-card" href="article-%02d.html"><small>Article %s</small><b>%s</b><small>%s</small><small>%d section%s</small></a>',
           i, esc(nums[i]), esc(txt(articles[[i]], "./heading")), esc(d), counts[i], if (counts[i] == 1) "" else "s")
 }, "")
+search_box <- paste0(
+  "```{=html}\n",
+  '<div class="charter-search-box" role="region" aria-label="Search all City Charter sections">',
+  '<label class="visually-hidden" for="charter-global-search">Search all City Charter sections</label>',
+  '<input type="search" id="charter-global-search" class="glossary-search" data-index-url="charter-index.json" placeholder="Search all 11 articles by keyword or section (e.g., lowest bidder, minor privileges, Board of Estimates)..." autocomplete="off">',
+  sprintf('<p id="charter-global-status" class="glossary-count" aria-live="polite">Search across all %d Charter sections. Type at least 2 characters.</p>', sum(counts)),
+  '<div id="charter-global-results" class="charter-search-results" hidden></div>',
+  "</div>\n```\n"
+)
 landing <- c(
   front("Charter of Baltimore City", 'description: "All eleven articles of the Baltimore City Charter in a readable, searchable edition."\npage-navigation: true\n'),
   source_note(CITY),
-  "The Charter is Baltimore's governing document, often described as the City's constitution. Browse by article below, or use search in the top menu to find a word or phrase, such as lowest bidder or Board of Estimates.\n",
+  "The Charter is Baltimore's governing document, often described as the City's constitution. Search every section below or browse by article.\n",
+  search_box,
   "## Browse by article\n",
   paste0('```{=html}\n<div class="charter-grid">\n', paste(cards, collapse = "\n"), "\n</div>\n```\n")
 )
 writeLines(landing, file.path(out_dir, "index.qmd"), useBytes = TRUE)
-cat(sprintf("Wrote %d articles, %d sections\n", length(articles), sum(counts)))
+cat(sprintf("Wrote %d articles, %d sections, and charter-index.json\n", length(articles), sum(counts)))

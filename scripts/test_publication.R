@@ -214,8 +214,12 @@ stopifnot(
   grepl('id="ballot-filter"', archive_html, fixed = TRUE),
   grepl('id="ballot-type"', archive_html, fixed = TRUE),
   grepl('id="ballot-topic"', archive_html, fixed = TRUE),
+  grepl('id="ballot-sort"', archive_html, fixed = TRUE),
   grepl('data-proposer="Citizen Petition"', archive_html, fixed = TRUE),
-  grepl('data-outcome="Passed"', archive_html, fixed = TRUE)
+  grepl('data-outcome="Passed"', archive_html, fixed = TRUE),
+  grepl('data-bond="', archive_html, fixed = TRUE),
+  grepl('data-votes="', archive_html, fixed = TRUE),
+  grepl('data-margin="', archive_html, fixed = TRUE)
 )
 
 # Charter <-> Ballot cross-link checks
@@ -223,7 +227,8 @@ cl <- read_charter_links()
 stopifnot(nrow(cl) >= 1L, all(charter_link_columns %in% names(cl)))
 stopifnot(
   grepl("../../../charter/article-03.html#s-2", page_2024_h, fixed = TRUE),
-  grepl("../../../charter/article-03.html#s-7", page_2024_h, fixed = TRUE)
+  grepl("../../../charter/article-03.html#s-7", page_2024_h, fixed = TRUE),
+  grepl('class="charter-preview-btn"', page_2024_h, fixed = TRUE)
 )
 page_2026_a <- paste(capture.output(measure_page("2026-general", "A")), collapse = "\n")
 stopifnot(!grepl("## Charter sections", page_2026_a, fixed = TRUE))

@@ -24,9 +24,15 @@ check_site <- function(root, prefix = "/marblestoops/") {
     if (!exists(page, envir = id_cache, inherits = FALSE)) {
       assign(page, extract_ids(doc), envir = id_cache)
     }
+    srcsets <- xml_attr(xml_find_all(doc, "//img[@srcset] | //source[@srcset]"), "srcset")
+    srcset_urls <- unlist(lapply(srcsets[!is.na(srcsets)], function(s) {
+      parts <- trimws(strsplit(s, ",", fixed = TRUE)[[1]])
+      vapply(parts[nzchar(parts)], function(p) sub("\\s+.*$", "", p), "")
+    }), use.names = FALSE)
     urls <- c(
       xml_attr(xml_find_all(doc, "//a[@href] | //area[@href] | //link[@href]"), "href"),
       xml_attr(xml_find_all(doc, "//script[@src] | //img[@src] | //iframe[@src] | //source[@src] | //video[@src] | //audio[@src] | //embed[@src]"), "src"),
+      srcset_urls,
       xml_attr(xml_find_all(doc, "//video[@poster]"), "poster"),
       xml_attr(xml_find_all(doc, "//object[@data]"), "data")
     )

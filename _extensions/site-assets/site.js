@@ -68,11 +68,81 @@ document.addEventListener("DOMContentLoaded", function () {
     closeGlossaries(null);
   });
 
+  function getPrimarySearchTarget() {
+    return (
+      document.getElementById("charter-global-search") ||
+      document.getElementById("charter-section-filter") ||
+      document.getElementById("ballot-filter") ||
+      document.getElementById("glossary-filter") ||
+      document.querySelector("#quarto-search button, .aa-DetachedSearchButton")
+    );
+  }
+
+  var localSearchInput =
+    document.getElementById("charter-global-search") ||
+    document.getElementById("charter-section-filter") ||
+    document.getElementById("ballot-filter") ||
+    document.getElementById("glossary-filter");
+  if (localSearchInput && !localSearchInput.title) {
+    localSearchInput.title = "Press / to jump to search";
+  }
+
   document.addEventListener("keydown", function (event) {
+    if (event.key === "/" && !event.ctrlKey && !event.metaKey && !event.altKey) {
+      var activeEl = document.activeElement;
+      var tag = activeEl && activeEl.tagName ? activeEl.tagName.toLowerCase() : "";
+      var editable =
+        tag === "input" ||
+        tag === "textarea" ||
+        tag === "select" ||
+        (activeEl && activeEl.isContentEditable);
+      if (!editable) {
+        var target = getPrimarySearchTarget();
+        if (target) {
+          event.preventDefault();
+          if (target.tagName && target.tagName.toLowerCase() === "button") {
+            target.click();
+          } else {
+            target.focus();
+            if (target.scrollIntoView) {
+              target.scrollIntoView({ block: "nearest", behavior: "smooth" });
+            }
+          }
+        }
+      }
+      return;
+    }
+
     if (event.key === "Escape") {
       var openBtn = document.querySelector("button.glossary.is-open");
       closeGlossaries(null);
-      if (openBtn) openBtn.focus();
+      if (openBtn) {
+        openBtn.focus();
+        return;
+      }
+      var openCite = document.querySelector(".cite-toggle[aria-expanded='true']");
+      if (openCite) {
+        var citeDrawer = openCite.parentNode && openCite.parentNode.querySelector(".cite-drawer");
+        if (citeDrawer) citeDrawer.hidden = true;
+        openCite.setAttribute("aria-expanded", "false");
+        openCite.focus();
+        return;
+      }
+      var focused = document.activeElement;
+      if (
+        focused &&
+        (focused.id === "charter-global-search" ||
+          focused.id === "charter-section-filter" ||
+          focused.id === "ballot-filter" ||
+          focused.id === "glossary-filter")
+      ) {
+        if (focused.value) {
+          focused.value = "";
+          focused.dispatchEvent(new Event("input", { bubbles: true }));
+        } else {
+          focused.blur();
+        }
+      }
     }
   });
 
@@ -139,6 +209,176 @@ document.addEventListener("DOMContentLoaded", function () {
     }
   });
 
+  // Shared lazy loader for charter-index.json (used by Charter global search and inline previews)
+  var charterIndexCache = {};
+  function loadCharterIndex(indexUrl) {
+    if (!charterIndexCache[indexUrl]) {
+      charterIndexCache[indexUrl] = fetch(indexUrl)
+        .then(function (resp) {
+          if (!resp.ok) throw new Error("HTTP " + resp.status);
+          return resp.json();
+        })
+        .then(function (rows) {
+          return rows.map(function (r) {
+            r._head = ("article " + r.a + " " + r.s + " " + r.h + " " + r.an).toLowerCase();
+            r._body = (r.t || "").toLowerCase();
+            return r;
+          });
+        });
+    }
+    return charterIndexCache[indexUrl];
+  }
+
+  function appendHighlighted(parent, text, tokens) {
+    if (!tokens.length || !text) {
+      parent.appendChild(document.createTextNode(text || ""));
+      return;
+    }
+    var escaped = tokens.map(function (t) {
+      return t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    });
+    var re = new RegExp("(" + escaped.join("|") + ")", "gi");
+    var parts = text.split(re);
+    for (var i = 0; i < parts.length; i += 1) {
+      if (!parts[i]) continue;
+      if (i % 2 === 1) {
+        var mk = document.createElement("mark");
+        mk.textContent = parts[i];
+        parent.appendChild(mk);
+      } else {
+        parent.appendChild(document.createTextNode(parts[i]));
+      }
+    }
+  }
+
+  function buildSnippet(text, tokens) {
+    if (!text) return "";
+    var lc = text.toLowerCase();
+    var pos = -1;
+    for (var i = 0; i < tokens.length; i += 1) {
+      var idx = lc.indexOf(tokens[i]);
+      if (idx !== -1 && (pos === -1 || idx < pos)) pos = idx;
+    }
+    var start = pos > 60 ? pos - 60 : 0;
+    var end = Math.min(text.length, start + 210);
+    var chunk = text.slice(start, end).trim();
+    if (start > 0) chunk = "…" + chunk;
+    if (end < text.length) chunk = chunk + "…";
+    return chunk;
+  }
+
+  // Section-level City Charter search across all 11 articles (charter/index.qmd)
+  var charterGlobalInput = document.getElementById("charter-global-search");
+  var charterGlobalStatus = document.getElementById("charter-global-status");
+  var charterGlobalResults = document.getElementById("charter-global-results");
+  if (charterGlobalInput && charterGlobalResults) {
+    var indexUrl = charterGlobalInput.getAttribute("data-index-url") || "charter-index.json";
+    var defaultStatus = charterGlobalStatus ? charterGlobalStatus.textContent : "";
+
+    function renderGlobalResults(rows, qRaw) {
+      var tokens = qRaw
+        .toLowerCase()
+        .replace(/§/g, " ")
+        .split(/\s+/)
+        .filter(Boolean);
+      if (qRaw.length < 2 || !tokens.length) {
+        charterGlobalResults.hidden = true;
+        charterGlobalResults.textContent = "";
+        if (charterGlobalStatus) charterGlobalStatus.textContent = defaultStatus;
+        return;
+      }
+      var matches = [];
+      for (var i = 0; i < rows.length; i += 1) {
+        var r = rows[i];
+        var ok = true;
+        var score = 0;
+        for (var j = 0; j < tokens.length; j += 1) {
+          var tok = tokens[j];
+          var inHead = r._head.indexOf(tok) !== -1;
+          var inBody = r._body.indexOf(tok) !== -1;
+          if (!inHead && !inBody) {
+            ok = false;
+            break;
+          }
+          if (inHead) score += 3;
+          if (r.s.toLowerCase() === tok) score += 5;
+          if (inBody) score += 1;
+        }
+        if (ok) matches.push({ row: r, score: score });
+      }
+      matches.sort(function (a, b) {
+        return b.score - a.score;
+      });
+
+      charterGlobalResults.textContent = "";
+      if (!matches.length) {
+        charterGlobalResults.hidden = true;
+        if (charterGlobalStatus) {
+          charterGlobalStatus.textContent = 'No Charter sections match "' + qRaw + '".';
+        }
+        return;
+      }
+
+      var limit = Math.min(matches.length, 30);
+      var frag = document.createDocumentFragment();
+      for (var k = 0; k < limit; k += 1) {
+        var item = matches[k].row;
+        var aEl = document.createElement("a");
+        aEl.className = "charter-hit";
+        aEl.href = item.u;
+
+        var metaEl = document.createElement("span");
+        metaEl.className = "charter-hit-meta";
+        metaEl.textContent = item.an;
+        aEl.appendChild(metaEl);
+
+        var titleEl = document.createElement("strong");
+        titleEl.className = "charter-hit-title";
+        appendHighlighted(titleEl, "§ " + item.s + ". " + (item.h || ""), tokens);
+        aEl.appendChild(titleEl);
+
+        var snip = buildSnippet(item.t, tokens);
+        if (snip) {
+          var snipEl = document.createElement("span");
+          snipEl.className = "charter-hit-snippet";
+          appendHighlighted(snipEl, snip, tokens);
+          aEl.appendChild(snipEl);
+        }
+        frag.appendChild(aEl);
+      }
+      charterGlobalResults.appendChild(frag);
+      charterGlobalResults.hidden = false;
+      if (charterGlobalStatus) {
+        charterGlobalStatus.textContent =
+          matches.length > limit
+            ? "Showing top " + limit + " of " + matches.length + " matching sections"
+            : "Showing " + matches.length + " matching section" + (matches.length === 1 ? "" : "s");
+      }
+    }
+
+    charterGlobalInput.addEventListener("focus", function () {
+      loadCharterIndex(indexUrl).catch(function () {});
+    });
+
+    charterGlobalInput.addEventListener("input", function () {
+      var qRaw = charterGlobalInput.value.trim();
+      if (qRaw.length < 2) {
+        renderGlobalResults([], qRaw);
+        return;
+      }
+      if (charterGlobalStatus) charterGlobalStatus.textContent = "Searching Charter sections…";
+      loadCharterIndex(indexUrl)
+        .then(function (rows) {
+          renderGlobalResults(rows, charterGlobalInput.value.trim());
+        })
+        .catch(function () {
+          if (charterGlobalStatus) {
+            charterGlobalStatus.textContent = "Charter search index could not be loaded.";
+          }
+        });
+    });
+  }
+
   // In-article Charter section filter (charter/article-*.qmd)
   var charterInput = document.getElementById("charter-section-filter");
   var charterCount = document.getElementById("charter-section-count");
@@ -198,13 +438,109 @@ document.addEventListener("DOMContentLoaded", function () {
     });
   }
 
-  // Ballot Archive filter with shareable URL query params (ballots/index.qmd)
+  // Inline City Charter section previews on Ballot Measure pages
+  document.querySelectorAll(".charter-preview-btn").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var li = btn.closest("li");
+      if (!li) return;
+      var panel = li.querySelector(".charter-preview-panel");
+      var isOpen = btn.getAttribute("aria-expanded") === "true";
+      if (panel && isOpen) {
+        panel.hidden = true;
+        btn.setAttribute("aria-expanded", "false");
+        btn.textContent = "Preview text";
+        return;
+      }
+      if (panel) {
+        panel.hidden = false;
+        btn.setAttribute("aria-expanded", "true");
+        btn.textContent = "Hide preview";
+        return;
+      }
+
+      panel = document.createElement("div");
+      panel.className = "charter-preview-panel";
+      panel.setAttribute("role", "region");
+      panel.setAttribute("aria-label", "Charter section preview");
+      var loading = document.createElement("p");
+      loading.className = "charter-preview-body";
+      loading.textContent = "Loading Charter text…";
+      panel.appendChild(loading);
+      li.appendChild(panel);
+      btn.setAttribute("aria-expanded", "true");
+      btn.textContent = "Hide preview";
+
+      var art = btn.getAttribute("data-charter-article") || "";
+      var sec = btn.getAttribute("data-charter-section") || "";
+      var idxUrl = btn.getAttribute("data-index-url") || "../../../charter/charter-index.json";
+      var linkEl = li.querySelector("a[href]");
+      var fallbackHref = linkEl ? linkEl.getAttribute("href") : "";
+
+      loadCharterIndex(idxUrl)
+        .then(function (rows) {
+          var match = null;
+          for (var i = 0; i < rows.length; i += 1) {
+            if (rows[i].a === art && rows[i].s === sec) {
+              match = rows[i];
+              break;
+            }
+          }
+          panel.textContent = "";
+          if (!match) {
+            var miss = document.createElement("p");
+            miss.className = "charter-preview-body";
+            miss.textContent = "Preview text for Article " + art + ", § " + sec + " is not available.";
+            panel.appendChild(miss);
+            return;
+          }
+
+          var head = document.createElement("p");
+          head.className = "charter-preview-head";
+          head.textContent = match.an + " · § " + match.s + (match.h ? ". " + match.h : "");
+          panel.appendChild(head);
+
+          var bodyText = (match.t || "").trim();
+          var truncated = false;
+          if (bodyText.length > 750) {
+            var cut = bodyText.slice(0, 750);
+            var lastSpace = cut.lastIndexOf(" ");
+            bodyText = (lastSpace > 500 ? cut.slice(0, lastSpace) : cut).trim() + "…";
+            truncated = true;
+          }
+          var body = document.createElement("p");
+          body.className = "charter-preview-body";
+          body.textContent = bodyText || "No body text recorded for this section.";
+          panel.appendChild(body);
+
+          var moreHref = fallbackHref || ("../../../charter/" + match.u);
+          if (moreHref) {
+            var more = document.createElement("a");
+            more.className = "charter-preview-more";
+            more.href = moreHref;
+            more.textContent = truncated
+              ? "Read full section in City Charter →"
+              : "Open in City Charter →";
+            panel.appendChild(more);
+          }
+        })
+        .catch(function () {
+          panel.textContent = "";
+          var err = document.createElement("p");
+          err.className = "charter-preview-body";
+          err.textContent = "Charter section preview could not be loaded.";
+          panel.appendChild(err);
+        });
+    });
+  });
+
+  // Ballot Archive filter & sort with shareable URL query params (ballots/index.qmd)
   var ballotInput = document.getElementById("ballot-filter");
   if (ballotInput) {
     var typeSel = document.getElementById("ballot-type");
     var proposerSel = document.getElementById("ballot-proposer");
     var topicSel = document.getElementById("ballot-topic");
     var outcomeSel = document.getElementById("ballot-outcome");
+    var sortSel = document.getElementById("ballot-sort");
     var resetBtn = document.getElementById("ballot-reset");
     var ballotCount = document.getElementById("ballot-count");
     var ballotEmpty = document.getElementById("ballot-empty");
@@ -222,7 +558,64 @@ document.addEventListener("DOMContentLoaded", function () {
       }
     }
 
-    function syncBallotUrl(qRaw, typeVal, propVal, topicVal, outVal) {
+    function parseNumAttr(el, attr) {
+      var raw = el.getAttribute(attr);
+      if (raw === null || raw === "") return NaN;
+      var num = Number(raw);
+      return isFinite(num) ? num : NaN;
+    }
+
+    function formatBondTotal(dollars) {
+      if (!isFinite(dollars) || dollars <= 0) return "";
+      var millions = Math.round((dollars / 1e6) * 10) / 10;
+      return " · $" + millions + "M in bonds";
+    }
+
+    function sortGridCards(grid, sortVal) {
+      var items = Array.prototype.slice.call(grid.querySelectorAll(":scope > .ballot-card"));
+      if (items.length < 2) return;
+      items.sort(function (a, b) {
+        var oa = parseNumAttr(a, "data-order") || 0;
+        var ob = parseNumAttr(b, "data-order") || 0;
+        if (!sortVal) return oa - ob;
+        if (sortVal === "margin-asc" || sortVal === "margin-desc") {
+          var ma = parseNumAttr(a, "data-margin");
+          var mb = parseNumAttr(b, "data-margin");
+          var aOk = !isNaN(ma);
+          var bOk = !isNaN(mb);
+          if (aOk && !bOk) return -1;
+          if (!aOk && bOk) return 1;
+          if (aOk && bOk && ma !== mb) {
+            return sortVal === "margin-asc" ? ma - mb : mb - ma;
+          }
+          return oa - ob;
+        }
+        if (sortVal === "votes-desc") {
+          var va = parseNumAttr(a, "data-votes");
+          var vb = parseNumAttr(b, "data-votes");
+          var vaOk = !isNaN(va);
+          var vbOk = !isNaN(vb);
+          if (vaOk && !vbOk) return -1;
+          if (!vaOk && vbOk) return 1;
+          if (vaOk && vbOk && va !== vb) return vb - va;
+          return oa - ob;
+        }
+        if (sortVal === "bond-desc") {
+          var ba = parseNumAttr(a, "data-bond") || 0;
+          var bb = parseNumAttr(b, "data-bond") || 0;
+          if (ba !== bb) return bb - ba;
+          return oa - ob;
+        }
+        return oa - ob;
+      });
+      var frag = document.createDocumentFragment();
+      items.forEach(function (el) {
+        frag.appendChild(el);
+      });
+      grid.appendChild(frag);
+    }
+
+    function syncBallotUrl(qRaw, typeVal, propVal, topicVal, outVal, sortVal) {
       if (!window.history || !window.history.replaceState || typeof URLSearchParams === "undefined") return;
       var params = new URLSearchParams();
       if (qRaw) params.set("q", qRaw);
@@ -230,6 +623,7 @@ document.addEventListener("DOMContentLoaded", function () {
       if (propVal) params.set("proposer", propVal);
       if (topicVal) params.set("topic", topicVal);
       if (outVal) params.set("outcome", outVal);
+      if (sortVal) params.set("sort", sortVal);
       var qs = params.toString();
       var nextUrl = window.location.pathname + (qs ? "?" + qs : "") + window.location.hash;
       window.history.replaceState(null, "", nextUrl);
@@ -242,8 +636,10 @@ document.addEventListener("DOMContentLoaded", function () {
       var propVal = proposerSel ? proposerSel.value : "";
       var topicVal = topicSel ? topicSel.value : "";
       var outVal = outcomeSel ? outcomeSel.value : "";
-      var active = Boolean(q || typeVal || propVal || topicVal || outVal);
+      var sortVal = sortSel ? sortSel.value : "";
+      var active = Boolean(q || typeVal || propVal || topicVal || outVal || sortVal);
       var visible = 0;
+      var bondDollars = 0;
 
       cards.forEach(function (card) {
         var hay = card.getAttribute("data-search") || "";
@@ -255,10 +651,15 @@ document.addEventListener("DOMContentLoaded", function () {
           (!topicVal || topics.indexOf(topicVal) !== -1) &&
           (!outVal || card.getAttribute("data-outcome") === outVal);
         card.hidden = !show;
-        if (show) visible += 1;
+        if (show) {
+          visible += 1;
+          var bAmt = parseNumAttr(card, "data-bond");
+          if (!isNaN(bAmt) && bAmt > 0) bondDollars += bAmt;
+        }
       });
 
       grids.forEach(function (grid) {
+        sortGridCards(grid, sortVal);
         var any = grid.querySelector(".ballot-card:not([hidden])");
         var section = grid.closest("section.level2");
         if (section) {
@@ -269,7 +670,8 @@ document.addEventListener("DOMContentLoaded", function () {
       });
 
       if (ballotCount) {
-        ballotCount.textContent = "Showing " + visible + " of " + totalCards + " questions";
+        ballotCount.textContent =
+          "Showing " + visible + " of " + totalCards + " questions" + formatBondTotal(bondDollars);
       }
       if (ballotEmpty) {
         ballotEmpty.hidden = visible > 0;
@@ -278,7 +680,7 @@ document.addEventListener("DOMContentLoaded", function () {
         resetBtn.hidden = !active;
       }
       if (syncUrl !== false) {
-        syncBallotUrl(qRaw, typeVal, propVal, topicVal, outVal);
+        syncBallotUrl(qRaw, typeVal, propVal, topicVal, outVal, sortVal);
       }
     }
 
@@ -289,13 +691,14 @@ document.addEventListener("DOMContentLoaded", function () {
       setSelectIfValid(proposerSel, initParams.get("proposer"));
       setSelectIfValid(topicSel, initParams.get("topic"));
       setSelectIfValid(outcomeSel, initParams.get("outcome"));
+      setSelectIfValid(sortSel, initParams.get("sort"));
       applyBallotFilters(false);
     }
 
     ballotInput.addEventListener("input", function () {
       applyBallotFilters(true);
     });
-    [typeSel, proposerSel, topicSel, outcomeSel].forEach(function (sel) {
+    [typeSel, proposerSel, topicSel, outcomeSel, sortSel].forEach(function (sel) {
       if (sel) {
         sel.addEventListener("change", function () {
           applyBallotFilters(true);
@@ -309,8 +712,586 @@ document.addEventListener("DOMContentLoaded", function () {
         if (proposerSel) proposerSel.value = "";
         if (topicSel) topicSel.value = "";
         if (outcomeSel) outcomeSel.value = "";
+        if (sortSel) sortSel.value = "";
         applyBallotFilters(true);
         ballotInput.focus();
+      });
+    }
+  }
+
+  // Quiet "Cite this page" drawer on reference & chapter pages
+  var path = window.location.pathname || "";
+  var citeEligible =
+    /\/(ballots|charter|chapters)(\/|$)/i.test(path) ||
+    /\/glossary(\.html)?$/i.test(path);
+  var titleHeader = document.getElementById("title-block-header");
+  if (citeEligible && titleHeader && !titleHeader.querySelector(".cite-wrap")) {
+    var months = [
+      "January", "February", "March", "April", "May", "June",
+      "July", "August", "September", "October", "November", "December"
+    ];
+    var now = new Date();
+    var accessDate = months[now.getMonth()] + " " + now.getDate() + ", " + now.getFullYear();
+    var yearStr = String(now.getFullYear());
+    var currentStyle = "plain";
+
+    function getCitationParts() {
+      var h1 = titleHeader.querySelector("h1");
+      var pageTitle = h1
+        ? h1.textContent.trim()
+        : (document.title || "Marble Stoops").replace(/\s+[\u2013\u2014-]\s+Marble Stoops$/, "").trim();
+      var hash = window.location.hash || "";
+      var anchorUrl = window.location.origin + window.location.pathname;
+      var fullTitle = pageTitle;
+      if (/^#(s|term)-/.test(hash)) {
+        var anchorTarget = document.getElementById(hash.slice(1));
+        if (anchorTarget) {
+          anchorUrl += hash;
+          var subEl = anchorTarget.querySelector(":scope > h2, :scope > h3, :scope > dt");
+          if (subEl) {
+            var clone = subEl.cloneNode(true);
+            var btnInClone = clone.querySelector(".copy-anchor");
+            if (btnInClone) btnInClone.remove();
+            var subText = clone.textContent.trim();
+            if (subText) fullTitle = pageTitle + " (" + subText + ")";
+          }
+        }
+      }
+      return { title: fullTitle, url: anchorUrl };
+    }
+
+    function formatCitation(style) {
+      var info = getCitationParts();
+      if (style === "chicago") {
+        return (
+          "Anderson, Everett. \"" +
+          info.title +
+          ".\" Marble Stoops. Accessed " +
+          accessDate +
+          ". " +
+          info.url +
+          "."
+        );
+      }
+      if (style === "apa") {
+        return (
+          "Anderson, E. (" +
+          yearStr +
+          "). " +
+          info.title +
+          ". Marble Stoops. Retrieved " +
+          accessDate +
+          ", from " +
+          info.url
+        );
+      }
+      return (
+        "\"" +
+        info.title +
+        ",\" Marble Stoops, accessed " +
+        accessDate +
+        ", " +
+        info.url +
+        "."
+      );
+    }
+
+    var wrap = document.createElement("div");
+    wrap.className = "cite-wrap";
+
+    var toggle = document.createElement("button");
+    toggle.type = "button";
+    toggle.className = "cite-toggle";
+    toggle.setAttribute("aria-expanded", "false");
+    toggle.textContent = "Cite this page";
+
+    var drawer = document.createElement("div");
+    drawer.className = "cite-drawer";
+    drawer.setAttribute("role", "region");
+    drawer.setAttribute("aria-label", "Citation formats");
+    drawer.hidden = true;
+
+    var tabs = document.createElement("div");
+    tabs.className = "cite-tabs";
+    tabs.setAttribute("role", "group");
+    tabs.setAttribute("aria-label", "Citation style");
+
+    var output = document.createElement("p");
+    output.className = "cite-output";
+
+    var actions = document.createElement("div");
+    actions.className = "cite-actions";
+    var copyBtn = document.createElement("button");
+    copyBtn.type = "button";
+    copyBtn.className = "cite-copy";
+    copyBtn.textContent = "Copy citation";
+    actions.appendChild(copyBtn);
+
+    var styleDefs = [
+      { id: "plain", label: "Plain" },
+      { id: "chicago", label: "Chicago" },
+      { id: "apa", label: "APA" }
+    ];
+    var tabBtns = [];
+
+    function refreshCitation() {
+      output.textContent = formatCitation(currentStyle);
+      tabBtns.forEach(function (b) {
+        var active = b.getAttribute("data-cite-style") === currentStyle;
+        b.classList.toggle("is-active", active);
+        b.setAttribute("aria-pressed", active ? "true" : "false");
+      });
+    }
+
+    styleDefs.forEach(function (def) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "cite-tab";
+      b.setAttribute("data-cite-style", def.id);
+      b.textContent = def.label;
+      b.addEventListener("click", function () {
+        currentStyle = def.id;
+        refreshCitation();
+      });
+      tabBtns.push(b);
+      tabs.appendChild(b);
+    });
+
+    toggle.addEventListener("click", function () {
+      var opening = drawer.hidden;
+      drawer.hidden = !opening;
+      toggle.setAttribute("aria-expanded", opening ? "true" : "false");
+      if (opening) refreshCitation();
+    });
+
+    copyBtn.addEventListener("click", function () {
+      copyText(output.textContent || "").then(function () {
+        copyBtn.textContent = "Copied";
+        copyBtn.classList.add("is-copied");
+        window.setTimeout(function () {
+          copyBtn.textContent = "Copy citation";
+          copyBtn.classList.remove("is-copied");
+        }, 1600);
+      });
+    });
+
+    window.addEventListener("hashchange", function () {
+      if (!drawer.hidden) refreshCitation();
+    });
+
+    drawer.appendChild(tabs);
+    drawer.appendChild(output);
+    drawer.appendChild(actions);
+    wrap.appendChild(toggle);
+    wrap.appendChild(drawer);
+    titleHeader.appendChild(wrap);
+  }
+
+  // Browser-only Reading List / Meeting Handout Builder (localStorage, zero backend)
+  var HANDOUT_KEY = "marblestoops_handout_v1";
+
+  function readHandout() {
+    try {
+      var raw = window.localStorage.getItem(HANDOUT_KEY);
+      var parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function writeHandout(items) {
+    try {
+      window.localStorage.setItem(HANDOUT_KEY, JSON.stringify(items));
+    } catch (e) {
+      // Ignore storage quota or private-browsing errors
+    }
+  }
+
+  function hasHandoutItem(items, id) {
+    for (var i = 0; i < items.length; i += 1) {
+      if (items[i].id === id) return true;
+    }
+    return false;
+  }
+
+  function cleanHeadingText(el) {
+    if (!el) return "";
+    var clone = el.cloneNode(true);
+    clone.querySelectorAll(".copy-anchor, .handout-save-inline").forEach(function (n) {
+      n.remove();
+    });
+    return (clone.textContent || "").replace(/\s+/g, " ").trim();
+  }
+
+  function truncateSummary(text, maxLen) {
+    var clean = (text || "").replace(/\s+/g, " ").trim();
+    if (clean.length <= maxLen) return clean;
+    var cut = clean.slice(0, maxLen);
+    var sp = cut.lastIndexOf(" ");
+    return (sp > maxLen - 80 ? cut.slice(0, sp) : cut).trim() + "…";
+  }
+
+  var handoutButtons = [];
+  var handoutTray = null;
+  var handoutPill = null;
+  var handoutDrawer = null;
+  var handoutList = null;
+
+  function syncHandoutButtons(items) {
+    handoutButtons.forEach(function (entry) {
+      var saved = hasHandoutItem(items, entry.item.id);
+      entry.btn.classList.toggle("is-saved", saved);
+      entry.btn.setAttribute("aria-pressed", saved ? "true" : "false");
+      if (entry.inline) {
+        entry.btn.textContent = saved ? "Saved" : "+";
+        entry.btn.title = saved ? "Remove from handout" : "Save to meeting handout";
+      } else {
+        entry.btn.textContent = saved ? "Saved to handout ✓" : "Save to handout";
+      }
+    });
+  }
+
+  function ensureHandoutTray() {
+    if (handoutTray) return;
+    handoutTray = document.createElement("div");
+    handoutTray.className = "handout-tray";
+    handoutTray.hidden = true;
+
+    handoutDrawer = document.createElement("div");
+    handoutDrawer.className = "handout-drawer";
+    handoutDrawer.setAttribute("role", "region");
+    handoutDrawer.setAttribute("aria-label", "Meeting handout reading list");
+    handoutDrawer.hidden = true;
+
+    var head = document.createElement("div");
+    head.className = "handout-head";
+    var title = document.createElement("strong");
+    title.textContent = "Meeting handout";
+    var closeBtn = document.createElement("button");
+    closeBtn.type = "button";
+    closeBtn.className = "handout-close";
+    closeBtn.setAttribute("aria-label", "Close meeting handout");
+    closeBtn.textContent = "×";
+    closeBtn.addEventListener("click", function () {
+      handoutDrawer.hidden = true;
+      handoutPill.setAttribute("aria-expanded", "false");
+      handoutPill.focus();
+    });
+    head.appendChild(title);
+    head.appendChild(closeBtn);
+
+    handoutList = document.createElement("ul");
+    handoutList.className = "handout-list";
+
+    var actions = document.createElement("div");
+    actions.className = "handout-actions";
+
+    var printBtn = document.createElement("button");
+    printBtn.type = "button";
+    printBtn.className = "handout-btn handout-btn-primary";
+    printBtn.textContent = "Print handout";
+    printBtn.addEventListener("click", function () {
+      var items = readHandout();
+      if (!items.length) return;
+      var sheet = document.getElementById("handout-print-sheet");
+      if (!sheet) {
+        sheet = document.createElement("section");
+        sheet.id = "handout-print-sheet";
+        sheet.className = "handout-print-sheet";
+        document.body.appendChild(sheet);
+      }
+      sheet.textContent = "";
+      var h1 = document.createElement("h1");
+      h1.textContent = "Marble Stoops — Meeting Handout";
+      sheet.appendChild(h1);
+      var meta = document.createElement("p");
+      meta.className = "handout-print-meta";
+      meta.textContent =
+        items.length +
+        " saved item" +
+        (items.length === 1 ? "" : "s") +
+        " · Prepared " +
+        new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
+      sheet.appendChild(meta);
+
+      items.forEach(function (it) {
+        var art = document.createElement("article");
+        art.className = "handout-print-item";
+        var kind = document.createElement("p");
+        kind.className = "handout-item-type";
+        kind.textContent = it.type;
+        art.appendChild(kind);
+        var h2 = document.createElement("h2");
+        h2.textContent = it.title;
+        art.appendChild(h2);
+        if (it.summary) {
+          var p = document.createElement("p");
+          p.textContent = it.summary;
+          art.appendChild(p);
+        }
+        var u = document.createElement("p");
+        u.className = "handout-print-url";
+        u.textContent = it.url;
+        art.appendChild(u);
+        sheet.appendChild(art);
+      });
+
+      document.body.classList.add("is-printing-handout");
+      var cleanup = function () {
+        document.body.classList.remove("is-printing-handout");
+        window.removeEventListener("afterprint", cleanup);
+      };
+      window.addEventListener("afterprint", cleanup);
+      window.print();
+      window.setTimeout(cleanup, 1500);
+    });
+
+    var copyListBtn = document.createElement("button");
+    copyListBtn.type = "button";
+    copyListBtn.className = "handout-btn";
+    copyListBtn.textContent = "Copy list";
+    copyListBtn.addEventListener("click", function () {
+      var items = readHandout();
+      if (!items.length) return;
+      var lines = ["Marble Stoops — Saved Reading List", ""];
+      items.forEach(function (it, idx) {
+        lines.push((idx + 1) + ". [" + it.type + "] " + it.title);
+        if (it.summary) lines.push("   " + it.summary);
+        lines.push("   " + it.url);
+        lines.push("");
+      });
+      copyText(lines.join("\n").trim()).then(function () {
+        copyListBtn.textContent = "Copied";
+        window.setTimeout(function () {
+          copyListBtn.textContent = "Copy list";
+        }, 1600);
+      });
+    });
+
+    var clearBtn = document.createElement("button");
+    clearBtn.type = "button";
+    clearBtn.className = "handout-btn handout-btn-quiet";
+    clearBtn.textContent = "Clear";
+    clearBtn.addEventListener("click", function () {
+      writeHandout([]);
+      renderHandout();
+    });
+
+    actions.appendChild(printBtn);
+    actions.appendChild(copyListBtn);
+    actions.appendChild(clearBtn);
+
+    handoutDrawer.appendChild(head);
+    handoutDrawer.appendChild(handoutList);
+    handoutDrawer.appendChild(actions);
+
+    handoutPill = document.createElement("button");
+    handoutPill.type = "button";
+    handoutPill.className = "handout-pill";
+    handoutPill.setAttribute("aria-expanded", "false");
+    handoutPill.addEventListener("click", function () {
+      var opening = handoutDrawer.hidden;
+      handoutDrawer.hidden = !opening;
+      handoutPill.setAttribute("aria-expanded", opening ? "true" : "false");
+    });
+
+    handoutTray.appendChild(handoutDrawer);
+    handoutTray.appendChild(handoutPill);
+    document.body.appendChild(handoutTray);
+  }
+
+  function renderHandout() {
+    var items = readHandout();
+    syncHandoutButtons(items);
+    if (!items.length) {
+      if (handoutTray) {
+        handoutTray.hidden = true;
+        handoutDrawer.hidden = true;
+        handoutPill.setAttribute("aria-expanded", "false");
+      }
+      return;
+    }
+    ensureHandoutTray();
+    handoutTray.hidden = false;
+    handoutPill.textContent = "Handout (" + items.length + ")";
+    handoutList.textContent = "";
+
+    items.forEach(function (it) {
+      var li = document.createElement("li");
+      li.className = "handout-item";
+
+      var top = document.createElement("div");
+      top.className = "handout-item-top";
+      var badge = document.createElement("span");
+      badge.className = "handout-item-type";
+      badge.textContent = it.type;
+      var rm = document.createElement("button");
+      rm.type = "button";
+      rm.className = "handout-remove";
+      rm.setAttribute("aria-label", "Remove " + it.title + " from handout");
+      rm.textContent = "Remove";
+      rm.addEventListener("click", function () {
+        var next = readHandout().filter(function (x) {
+          return x.id !== it.id;
+        });
+        writeHandout(next);
+        renderHandout();
+      });
+      top.appendChild(badge);
+      top.appendChild(rm);
+
+      var link = document.createElement("a");
+      link.className = "handout-item-title";
+      link.href = it.url;
+      link.textContent = it.title;
+
+      li.appendChild(top);
+      li.appendChild(link);
+      if (it.summary) {
+        var sum = document.createElement("p");
+        sum.className = "handout-item-summary";
+        sum.textContent = it.summary;
+        li.appendChild(sum);
+      }
+      handoutList.appendChild(li);
+    });
+  }
+
+  function toggleHandoutItem(item) {
+    var items = readHandout();
+    if (hasHandoutItem(items, item.id)) {
+      items = items.filter(function (x) {
+        return x.id !== item.id;
+      });
+    } else {
+      items.push(item);
+    }
+    writeHandout(items);
+    renderHandout();
+  }
+
+  // 1) Measure pages: "Save to handout" beside "Cite this page"
+  if (/\/ballots\/\d+\/question-/i.test(path) && titleHeader) {
+    var citeWrap = titleHeader.querySelector(".cite-wrap");
+    var mH1 = titleHeader.querySelector("h1");
+    var mTitle = mH1 ? mH1.textContent.trim() : document.title;
+    var firstEffectP = document.querySelector("main.content h2 + p, main.content section.level2 > p");
+    var measureItem = {
+      id: "measure:" + window.location.pathname,
+      type: "Ballot Measure",
+      title: mTitle,
+      summary: truncateSummary(firstEffectP ? firstEffectP.textContent : "", 300),
+      url: window.location.origin + window.location.pathname
+    };
+    var saveMeasureBtn = document.createElement("button");
+    saveMeasureBtn.type = "button";
+    saveMeasureBtn.className = "handout-save";
+    saveMeasureBtn.setAttribute("aria-pressed", "false");
+    saveMeasureBtn.addEventListener("click", function () {
+      toggleHandoutItem(measureItem);
+    });
+    handoutButtons.push({ btn: saveMeasureBtn, item: measureItem, inline: false });
+    if (citeWrap) {
+      var citeToggle = citeWrap.querySelector(".cite-toggle");
+      if (citeToggle && citeToggle.nextSibling) {
+        citeWrap.insertBefore(saveMeasureBtn, citeToggle.nextSibling);
+      } else {
+        citeWrap.appendChild(saveMeasureBtn);
+      }
+    } else {
+      titleHeader.appendChild(saveMeasureBtn);
+    }
+  }
+
+  // 2) City Charter sections: inline "+" save button next to "#" copy-link
+  var pageArtTitle = (function () {
+    var h = document.querySelector("#title-block-header h1");
+    return h ? h.textContent.trim() : "City Charter";
+  })();
+  document.querySelectorAll('section[id^="s-"]').forEach(function (sec) {
+    var heading = sec.querySelector(":scope > h2, :scope > h3");
+    if (!heading || heading.querySelector(".handout-save-inline")) return;
+    var secTitle = cleanHeadingText(heading);
+    var firstP = sec.querySelector("p");
+    var secItem = {
+      id: "charter:" + window.location.pathname + "#" + sec.id,
+      type: "City Charter",
+      title: pageArtTitle + " · " + secTitle,
+      summary: truncateSummary(firstP ? firstP.textContent : "", 280),
+      url: window.location.origin + window.location.pathname + "#" + sec.id
+    };
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "handout-save-inline";
+    btn.setAttribute("aria-label", "Save " + secTitle + " to meeting handout");
+    btn.setAttribute("aria-pressed", "false");
+    btn.addEventListener("click", function (event) {
+      event.preventDefault();
+      toggleHandoutItem(secItem);
+    });
+    heading.appendChild(btn);
+    handoutButtons.push({ btn: btn, item: secItem, inline: true });
+  });
+
+  // 3) Civic Glossary entries: inline "+" save button next to "#" copy-link
+  document.querySelectorAll(".glossary-entry[id]").forEach(function (entry) {
+    var dt = entry.querySelector("dt");
+    var dd = entry.querySelector("dd");
+    if (!dt || dt.querySelector(".handout-save-inline")) return;
+    var termTitle = cleanHeadingText(dt);
+    var defText = "";
+    if (dd) {
+      var ddClone = dd.cloneNode(true);
+      ddClone.querySelectorAll(".glossary-refs").forEach(function (n) {
+        n.remove();
+      });
+      defText = ddClone.textContent || "";
+    }
+    var termItem = {
+      id: "glossary:" + entry.id,
+      type: "Civic Glossary",
+      title: termTitle,
+      summary: truncateSummary(defText, 280),
+      url: window.location.origin + window.location.pathname + "#" + entry.id
+    };
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "handout-save-inline";
+    btn.setAttribute("aria-label", "Save " + termTitle + " to meeting handout");
+    btn.setAttribute("aria-pressed", "false");
+    btn.addEventListener("click", function (event) {
+      event.preventDefault();
+      toggleHandoutItem(termItem);
+    });
+    dt.appendChild(btn);
+    handoutButtons.push({ btn: btn, item: termItem, inline: true });
+  });
+
+  document.addEventListener("keydown", function (event) {
+    if (event.key === "Escape" && handoutDrawer && !handoutDrawer.hidden) {
+      handoutDrawer.hidden = true;
+      handoutPill.setAttribute("aria-expanded", "false");
+      handoutPill.focus();
+    }
+  });
+
+  renderHandout();
+
+  // Selective Offline PWA Service Worker registration
+  if (
+    "serviceWorker" in navigator &&
+    (window.location.protocol === "https:" ||
+      window.location.hostname === "localhost" ||
+      window.location.hostname === "127.0.0.1")
+  ) {
+    var manifestLink = document.querySelector('link[rel="manifest"]');
+    if (manifestLink && manifestLink.href) {
+      var swUrl = new URL("sw.js", manifestLink.href);
+      window.addEventListener("load", function () {
+        navigator.serviceWorker.register(swUrl.href).catch(function () {
+          // Progressive enhancement: ignore registration failures
+        });
       });
     }
   }

@@ -55,6 +55,16 @@ local function page_rel_html()
   return rel
 end
 
+local function site_base_url(doc)
+  if doc.meta and doc.meta.website and doc.meta.website["site-url"] then
+    local configured = meta_str(doc.meta.website["site-url"]):gsub("/+$", "")
+    if configured ~= "" then
+      return configured
+    end
+  end
+  return DEFAULT_SITE_URL
+end
+
 local function build_json_ld(doc)
   local title = meta_str(doc.meta.title)
   if title == "" then
@@ -64,18 +74,19 @@ local function build_json_ld(doc)
   if desc == "" then
     desc = DEFAULT_SITE_DESC
   end
+  local base_url = site_base_url(doc)
   local rel = page_rel_html()
-  local url = DEFAULT_SITE_URL .. "/"
+  local url = base_url .. "/"
   if rel and rel ~= "index.html" then
     local clean_rel = rel:gsub("/index%.html$", "/")
-    url = DEFAULT_SITE_URL .. "/" .. clean_rel
+    url = base_url .. "/" .. clean_rel
   end
 
   local fields = { '"@context":"https://schema.org"' }
   if rel == nil or rel == "index.html" then
     table.insert(fields, '"@type":"WebSite"')
     table.insert(fields, '"name":"Marble Stoops"')
-    table.insert(fields, '"url":"' .. json_escape(DEFAULT_SITE_URL .. "/") .. '"')
+    table.insert(fields, '"url":"' .. json_escape(base_url .. "/") .. '"')
     table.insert(fields, '"description":"' .. json_escape(desc) .. '"')
   elseif rel == "glossary.html" then
     table.insert(fields, '"@type":"DefinedTermSet"')
@@ -87,7 +98,7 @@ local function build_json_ld(doc)
     table.insert(fields, '"headline":"' .. json_escape(title) .. '"')
     table.insert(fields, '"url":"' .. json_escape(url) .. '"')
     table.insert(fields, '"description":"' .. json_escape(desc) .. '"')
-    table.insert(fields, '"publisher":{"@type":"Organization","name":"Marble Stoops","url":"' .. json_escape(DEFAULT_SITE_URL .. "/") .. '"}')
+    table.insert(fields, '"publisher":{"@type":"Organization","name":"Marble Stoops","url":"' .. json_escape(base_url .. "/") .. '"}')
   else
     table.insert(fields, '"@type":"WebPage"')
     table.insert(fields, '"name":"' .. json_escape(title) .. '"')
@@ -96,6 +107,18 @@ local function build_json_ld(doc)
   end
 
   return '<script type="application/ld+json">{' .. table.concat(fields, ",") .. '}</script>'
+end
+
+local function page_root_prefix()
+  local rel = page_rel_html()
+  if not rel or rel == "" then
+    return ""
+  end
+  local depth = 0
+  for _ in rel:gmatch("/") do
+    depth = depth + 1
+  end
+  return string.rep("../", depth)
 end
 
 function Pandoc(doc)
@@ -113,7 +136,13 @@ function Pandoc(doc)
       stylesheets = { "fonts.css" },
       resources = resources,
     })
-    quarto.doc.include_text("in-header", build_json_ld(doc))
+    local root_prefix = page_root_prefix()
+    quarto.doc.include_text(
+      "in-header",
+      '<link rel="manifest" href="' .. root_prefix .. 'manifest.webmanifest">\n' ..
+      '<meta name="theme-color" content="#14746F">\n' ..
+      build_json_ld(doc)
+    )
   end
   return doc
 end

@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+title: "Marble Stoops: Baltimore Ballot Archive, City Charter, and Civic Glossary"
+message: "If you use the Marble Stoops datasets or civic reference in reporting, teaching, or research, please cite it as below."
+type: dataset
+authors:
+  - family-names: Anderson
+    given-names: Everett
+repository-code: "https://github.com/andersoneverett/marblestoops"
+url: "https://andersoneverett.github.io/marblestoops/"
+abstract: "An independent civic reference for Baltimore City combining certified 2024 and 2026 ballot measure archives, a searchable edition of the Baltimore City Charter, Charter-to-ballot cross-links, and a plain-language civic glossary."
+keywords:
+  - Baltimore
+  - ballot measures
+  - City Charter
+  - civic data
+  - local government
+license:
+  - MIT
+  - CC-BY-4.0

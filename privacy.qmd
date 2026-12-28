@@ -6,13 +6,17 @@ page-layout: article
 body-classes: top-level
 ---
 
-Last updated December 11, 2026.
+Last updated December 27, 2026.
 
 Marble Stoops is an independent, non-commercial civic project maintained by Everett Anderson. It has no user accounts, forms, or comments, and it never asks for your name, email address, or other personal information.
 
-## No analytics or tracking cookies
+## No analytics, tracking cookies, or third-party CDNs
 
-Marble Stoops does not use analytics trackers, advertising scripts, or tracking cookies. Your visit is not recorded, profiled, or shared with third-party analytics or ad networks.
+Marble Stoops does not use analytics trackers, advertising scripts, or tracking cookies. Fonts and site scripts are self-hosted directly alongside the site with no requests to third-party font or script CDNs. Your visit is not recorded, profiled, or shared with third-party analytics or ad networks.
+
+## Browser storage and offline cache
+
+When you save ballot measures, Charter sections, or glossary terms to a **Meeting handout**, that list is stored only in your own browser (`localStorage`) and is never sent to any server. To let residents read the City Charter, Ballot Archive, and Civic Glossary offline, your browser may also cache reference pages and fonts locally via a standard service worker. You can clear both at any time in your browser settings or by clicking **Clear** inside the handout tray.
 
 ## Hosting logs
 

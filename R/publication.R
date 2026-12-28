@@ -100,7 +100,15 @@ measure_charter_links <- function(m, links = read_charter_links(), article_index
     href <- charter_href(r$article, r$section, from = "measure", article_index = article_index)
     label <- if (nzchar(r$section)) sprintf("Article %s, \u00a7 %s", r$article, r$section) else sprintf("Article %s", r$article)
     note_html <- if (nzchar(r$note)) paste0(" — ", html_escape(r$note)) else ""
-    sprintf('<li><a href="%s">%s</a>%s</li>', html_escape(href), html_escape(label), note_html)
+    preview_html <- if (nzchar(r$section)) {
+      sprintf(
+        ' <button type="button" class="charter-preview-btn" data-charter-article="%s" data-charter-section="%s" data-index-url="../../../charter/charter-index.json" aria-expanded="false">Preview text</button>',
+        html_escape(r$article), html_escape(r$section)
+      )
+    } else {
+      ""
+    }
+    sprintf('<li><a href="%s">%s</a>%s%s</li>', html_escape(href), html_escape(label), note_html, preview_html)
   }, "")
   cat("\n## Related City Charter sections\n\n")
   raw_html_block(paste0('<div class="charter-related"><ul>', paste(items, collapse = ""), "</ul></div>"))
@@ -400,7 +408,7 @@ measure_keywords <- function(m) {
   raw_html_block(sprintf('<p class="measure-origin">Also known as: %s</p>', html_escape(paste(keywords, collapse = " \u00b7 "))))
 }
 
-# The side with more votes is gold; the other side is purple with stripes, so color is never the only cue.
+# The side with more votes is patina teal; the other side is brick with stripes, so color is never the only cue.
 measure_result <- function(m) {
   if (!nzchar(m$outcome)) {
     raw_html_block('<p class="result-pending">Results not yet recorded.</p>')
@@ -686,8 +694,17 @@ ballot_archive <- function() {
               vapply(vals, function(v) sprintf('<option value="%s">%s</option>', html_escape(v), html_escape(v)), ""))
     paste(opts, collapse = "")
   }
+  sort_opts <- paste0(
+    '<option value="">Election (default)</option>',
+    '<option value="margin-asc">Closest margin</option>',
+    '<option value="margin-desc">Widest margin</option>',
+    '<option value="votes-desc">Most votes cast</option>',
+    '<option value="bond-desc">Largest bond amount</option>'
+  )
+  init_bond_m <- sum(parse_bond_dollars(pub_m$if_approved[pub_m$type == "Bond"]), na.rm = TRUE) / 1e6
+  bond_suffix <- if (is.finite(init_bond_m) && init_bond_m > 0) sprintf(" \u00b7 $%sM in bonds", format(round(init_bond_m, 1), trim = TRUE)) else ""
   controls <- paste0(
-    '<div class="ballot-controls" role="region" aria-label="Filter ballot questions">',
+    '<div class="ballot-controls" role="region" aria-label="Filter and sort ballot questions">',
     '<label class="visually-hidden" for="ballot-filter">Search ballot questions</label>',
     '<input type="search" id="ballot-filter" class="glossary-search" placeholder="Search questions, topics, or keywords (e.g., housing, bond, Board of Estimates)..." autocomplete="off">',
     '<div class="ballot-filter-row">',
@@ -695,9 +712,10 @@ ballot_archive <- function() {
     '<label class="ballot-filter-field"><span>Proposer</span><select id="ballot-proposer" class="ballot-select">', make_options(measure_proposers, "All proposers"), '</select></label>',
     '<label class="ballot-filter-field"><span>Topic</span><select id="ballot-topic" class="ballot-select">', make_options(all_topics, "All topics"), '</select></label>',
     '<label class="ballot-filter-field"><span>Outcome</span><select id="ballot-outcome" class="ballot-select">', make_options(c("Passed", "Failed", "Pending"), "All outcomes"), '</select></label>',
+    '<label class="ballot-filter-field"><span>Sort</span><select id="ballot-sort" class="ballot-select">', sort_opts, '</select></label>',
     '<button type="button" id="ballot-reset" class="ballot-reset" hidden>Reset filters</button>',
     '</div>',
-    sprintf('<p id="ballot-count" class="glossary-count" aria-live="polite">Showing %d of %d questions</p>', nrow(pub_m), nrow(pub_m)),
+    sprintf('<p id="ballot-count" class="glossary-count" aria-live="polite">Showing %d of %d questions%s</p>', nrow(pub_m), nrow(pub_m), html_escape(bond_suffix)),
     '<p id="ballot-empty" class="result-pending" hidden>No ballot questions match those filters.</p>',
     '</div>'
   )
@@ -713,8 +731,12 @@ ballot_archive <- function() {
       has_counts <- nzchar(r$for_votes) && nzchar(r$against_votes)
       f <- if (has_counts) as.numeric(r$for_votes) else NA_real_
       a <- if (has_counts) as.numeric(r$against_votes) else NA_real_
-      share_html <- if (has_counts && is.finite(f + a) && f + a > 0) {
-        sprintf('<span class="card-share">%.1f%% For</span>', 100 * f / (f + a))
+      total_votes <- if (has_counts && is.finite(f + a) && f + a > 0) f + a else NA_real_
+      margin_pts <- if (!is.na(total_votes)) abs(100 * f / total_votes - 100 * a / total_votes) else NA_real_
+      bond_val <- if (identical(r$type, "Bond")) parse_bond_dollars(r$if_approved) else 0
+      if (is.na(bond_val)) bond_val <- 0
+      share_html <- if (!is.na(total_votes)) {
+        sprintf('<span class="card-share">%.1f%% For</span>', 100 * f / total_votes)
       } else {
         ""
       }
@@ -728,8 +750,12 @@ ballot_archive <- function() {
       topics_norm <- paste(trimws(strsplit(r$topics, ";", fixed = TRUE)[[1]]), collapse = "|")
       search_hay <- tolower(paste(x$year, paste("question", r$letter), r$type, r$proposer, r$title, r$if_approved, r$topics, r$keywords, outcome_val))
       sprintf(
-        '<a class="charter-card ballot-card" href="%s/question-%s/" data-type="%s" data-proposer="%s" data-outcome="%s" data-topics="%s" data-search="%s"><small>Question %s \u00b7 %s</small><b>%s</b><small>%s</small>%s</a>',
+        '<a class="charter-card ballot-card" href="%s/question-%s/" data-order="%d" data-margin="%s" data-votes="%s" data-bond="%.0f" data-type="%s" data-proposer="%s" data-outcome="%s" data-topics="%s" data-search="%s"><small>Question %s \u00b7 %s</small><b>%s</b><small>%s</small>%s</a>',
         x$year, tolower(r$letter),
+        j,
+        if (is.na(margin_pts)) "" else sprintf("%.4f", margin_pts),
+        if (is.na(total_votes)) "" else sprintf("%.0f", total_votes),
+        bond_val,
         html_escape(r$type), html_escape(r$proposer), html_escape(outcome_val), html_escape(topics_norm), html_escape(search_hay),
         r$letter, html_escape(r$type), html_escape(r$title), html_escape(first_sentence(r$if_approved)), chip_html
       )
@@ -754,7 +780,7 @@ render_pillar_doors <- function() {
       desc = "Search Baltimore's governing rules by topic or article—from the Board of Estimates to contracts, parks, and city departments."
     ),
     list(
-      title = "Civic glossary",
+      title = "Civic Glossary",
       href = "glossary.html",
       cls = "pillar-card pillar-gold",
       desc = "Look up plain-language definitions for ground rent, general obligation bonds, franchises, minor privileges, and other city terms."

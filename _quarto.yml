@@ -8,11 +8,15 @@ project:
     - images/hero-stoops-640.webp
     - images/hero-stoops-1152.webp
     - images/og-stoops.jpg
+    - images/favicon.svg
     - data/measures.csv
     - data/ballots.csv
     - data/charter_links.csv
     - data/sources.csv
     - glossary.yml
+    - charter/charter-index.json
+    - manifest.webmanifest
+    - sw.js
   pre-render:
     - Rscript scripts/check.R
     - Rscript scripts/test_publication.R
@@ -21,6 +25,7 @@ project:
     - about.qmd
     - privacy.qmd
     - glossary.qmd
+    - 404.qmd
     - chapters/*.qmd
     - ballots/index.qmd
     - ballots/*/question-*/index.qmd
@@ -34,6 +39,7 @@ website:
   title: "Marble Stoops"
   site-url: "https://andersoneverett.github.io/marblestoops"
   description: "Baltimore's ballot questions in plain language, a searchable City Charter, and a plain-language civic glossary."
+  favicon: images/favicon.svg
   image: images/og-stoops.jpg
   open-graph: true
   navbar:

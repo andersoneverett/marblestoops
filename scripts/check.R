@@ -131,6 +131,32 @@ if (file.exists("data/charter_links.csv")) {
   }
 }
 
+gl <- read_glossary()
+if (!nrow(gl)) {
+  err("glossary.yml: no glossary terms found")
+} else {
+  if (any(blank(gl$term))) err("glossary.yml: contains an empty term")
+  if (any(blank(gl$def))) err("glossary.yml: empty definition for %s", paste(gl$term[blank(gl$def)], collapse = ", "))
+  if (anyDuplicated(gl$key)) err("glossary.yml: duplicate term (case-insensitive): %s", paste(unique(gl$term[duplicated(gl$key)]), collapse = ", "))
+  if (anyDuplicated(gl$slug)) err("glossary.yml: duplicate term slug: %s", paste(unique(gl$slug[duplicated(gl$slug)]), collapse = ", "))
+}
+
+if (file.exists("_quarto.yml") && file.exists("data/charter.csv") && requireNamespace("yaml", quietly = TRUE)) {
+  qcfg <- yaml::read_yaml("_quarto.yml")
+  sidebars <- qcfg$website$sidebar
+  charter_sb <- Filter(function(x) is.list(x) && identical(x$id, "charter"), sidebars)
+  if (length(charter_sb) == 1L) {
+    sb_entries <- unlist(lapply(charter_sb[[1L]]$contents, function(item) {
+      if (is.character(item)) item else if (is.list(item) && !is.null(item$href)) item$href else character()
+    }), use.names = FALSE)
+    expected_articles <- sprintf("charter/article-%02d.qmd", seq_len(nrow(read_data("charter"))))
+    missing_sb <- setdiff(expected_articles, sb_entries)
+    if (length(missing_sb)) {
+      err("_quarto.yml: Charter sidebar is missing %s", paste(missing_sb, collapse = ", "))
+    }
+  }
+}
+
 
 for (f in measure_recommended) if (any(blank(m[[f]]))) note("%s is empty for %d of %d measures", f, sum(blank(m[[f]])), nrow(m))
 cited <- unlist(lapply(c(m$arguments_for, m$arguments_against), markdown_urls))

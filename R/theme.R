@@ -31,10 +31,12 @@ theme_ballot <- function(base_size = 12, colors = bb_colors()) {
     )
 }
 
-# The majority side (or a passed measure) is gold; the other side (or a failed measure) is purple.
+# The majority side (or a passed measure) is patina teal (--bb-gold); the other side (or a failed measure) is brick (--bb-purple).
 scale_fill_ballot <- function(colors = bb_colors()) {
+  win <- if ("teal" %in% names(colors)) colors[["teal"]] else colors[["gold"]]
+  lose <- if ("brick" %in% names(colors)) colors[["brick"]] else colors[["purple"]]
   ggplot2::scale_fill_manual(values = c(
-    Majority = colors[["gold"]], Minority = colors[["purple"]],
-    Passed = colors[["gold"]], Failed = colors[["purple"]]
+    Majority = win, Minority = lose,
+    Passed = win, Failed = lose
   ))
 }

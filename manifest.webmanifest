@@ -1,0 +1,18 @@
+{
+  "name": "Marble Stoops",
+  "short_name": "Marble Stoops",
+  "description": "Baltimore's ballot questions in plain language, a searchable City Charter, and a plain-language Civic Glossary.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#FAF6EF",
+  "theme_color": "#14746F",
+  "icons": [
+    {
+      "src": "images/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
