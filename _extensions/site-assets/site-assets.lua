@@ -13,6 +13,10 @@ local font_files = {
   "newsreader-latin-400-normal.woff2",
   "public-sans-latin-ext-500-normal.woff2",
   "public-sans-latin-500-normal.woff2",
+  "caveat-latin-ext-600-normal.woff2",
+  "caveat-latin-600-normal.woff2",
+  "caveat-latin-ext-700-normal.woff2",
+  "caveat-latin-700-normal.woff2",
 }
 
 local DEFAULT_SITE_URL = "https://andersoneverett.github.io/marblestoops"
