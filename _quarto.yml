@@ -49,14 +49,29 @@ website:
     title: "Marble Stoops"
     search: true
     left:
-      - href: ballots/index.qmd
-        text: Ballot Archive
-      - href: charter/index.qmd
-        text: City Charter
-      - href: tools/index.qmd
-        text: Tools
-      - href: glossary.qmd
-        text: Glossary
+      - text: Reference
+        menu:
+          - text: Ballot Archive
+            href: ballots/index.qmd
+          - text: City Charter
+            href: charter/index.qmd
+          - text: Civic Glossary
+            href: glossary.qmd
+      - text: Tools
+        menu:
+          - text: All Civic Tools
+            href: tools/index.qmd
+          - text: "---"
+          - text: Ground Rent Redemption Calculator
+            href: tools/ground-rent.qmd
+          - text: '"Who Decides This?" Charter Navigator'
+            href: tools/who-decides.qmd
+          - text: Citizen Petition Threshold Calculator
+            href: tools/petition-threshold.qmd
+          - text: '"Passed vs. Funded" Bond Tracker'
+            href: tools/bond-tracker.qmd
+          - text: Bond & Household Tax-Impact Explorer
+            href: tools/tax-impact.qmd
       - href: about.qmd
         text: About
   search:

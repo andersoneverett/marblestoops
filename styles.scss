@@ -189,6 +189,52 @@ a:hover {
   min-height: 44px;
 }
 
+.navbar .dropdown-toggle.show {
+  color: var(--brick) !important;
+}
+
+.navbar .dropdown-menu {
+  background-color: var(--card);
+  border: 1px solid var(--line-strong);
+  border-top: 3px solid var(--teal);
+  border-radius: 0.4rem;
+  padding: 0.35rem;
+  min-width: 17rem;
+  box-shadow: 0 10px 26px rgba(30, 25, 20, 0.12);
+}
+
+.navbar .dropdown-item {
+  font-family: var(--font-ui);
+  font-size: 0.88rem;
+  font-weight: 500;
+  color: var(--ink) !important;
+  border-radius: 0.25rem;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  padding: 0.45rem 0.75rem;
+  white-space: normal;
+  line-height: 1.35;
+}
+
+.navbar .dropdown-item:hover,
+.navbar .dropdown-item:focus-visible {
+  background-color: var(--teal-bg);
+  color: var(--teal-hover) !important;
+}
+
+.navbar .dropdown-item.active,
+.navbar .dropdown-item:active {
+  background-color: var(--paper);
+  color: var(--brick) !important;
+  font-weight: 700;
+}
+
+.navbar .dropdown-divider {
+  border-top-color: var(--line);
+  margin: 0.3rem 0.5rem;
+}
+
 /* Quarto search overlay & highlight styling */
 .aa-Panel,
 .aa-DetachedContainer {
