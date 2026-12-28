@@ -177,9 +177,16 @@ function bootWithElements(byId) {
   assert.strictEqual(els["pt-raw-target"].textContent, "15,385");
   assert.strictEqual(els["pt-out-buffer"].textContent, "+5,385");
   assert.strictEqual(els["pt-date-file"].textContent, "July 31, 2028");
-  assert.strictEqual(els["pt-date-verify"].textContent, "August 20, 2028");
+  // August 20, 2028 is Sunday -> shifts to Monday under EL § 1-301(b)
+  assert.strictEqual(els["pt-date-verify"].textContent, "August 21, 2028 (next business day)");
   assert.strictEqual(els["pt-date-court"].textContent, "August 30, 2028");
   assert.strictEqual(els["pt-date-effective"].textContent, "December 7, 2028");
+
+  // Custom Sunday election (2028-11-05): -99 days is Sat July 29 -> Mon July 31 under EL § 1-301(b)
+  els["pt-election"].value = "custom";
+  els["pt-custom-date"].value = "2028-11-05";
+  els["pt-election"].dispatch("change");
+  assert.strictEqual(els["pt-date-file"].textContent, "July 31, 2028 (next business day)");
 })();
 
 // 3. Bond & Household Tax-Impact Explorer
@@ -206,8 +213,9 @@ function bootWithElements(byId) {
   };
   bootWithElements(els);
 
-  assert.strictEqual(els["ti-annual-tax"].textContent, "$4,284.00");
-  assert.strictEqual(els["ti-out-city"].textContent, "$4,060.00");
+  // FY2027 THTC average effective rate $2.038/$100 ($4,076.00 City + $224.00 State = $4,300.00)
+  assert.strictEqual(els["ti-annual-tax"].textContent, "$4,300.00");
+  assert.strictEqual(els["ti-out-city"].textContent, "$4,076.00");
   assert.strictEqual(els["ti-out-state"].textContent, "$224.00");
   assert.strictEqual(els["ti-out-cyf"].textContent, "$60.00");
   assert.strictEqual(els["ti-out-ds"].textContent, "$21.5M / yr");

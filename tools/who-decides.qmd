@@ -35,8 +35,8 @@ Baltimore's governing power is split across the Mayor, the City Council, the fiv
     <article class="wd-card" data-wd-cat="budget" data-wd-search="city budget annual spending ordinance of estimates board of estimates mayor city council appropriations fiscal year cuts">
       <span class="wd-cat-tag">Budget &amp; Taxes</span>
       <h2 class="wd-title">City budget &amp; annual spending</h2>
-      <p class="wd-who"><strong>Primary deciders:</strong> Mayor, Board of Estimates, and City Council</p>
-      <p class="wd-summary">The Finance Director and Board of Estimates prepare and adopt the proposed Ordinance of Estimates each spring. City Council holds hearings, may reduce or reallocate items within Charter limits, and enacts the final budget before the July 1 fiscal year begins.</p>
+      <p class="wd-who"><strong>Primary deciders:</strong> Board of Estimates, City Council, and Mayor</p>
+      <p class="wd-summary">Under Article VI, §§ 5–6, the Board of Estimates prepares and adopts the proposed Ordinance of Estimates each spring (with budget preparation and fiscal analysis supported by the Department of Finance). City Council holds hearings, may reduce or reallocate items within Charter limits, and enacts the final budget before the July 1 fiscal year begins.</p>
       <ul class="wd-links">
         <li><a href="../charter/article-06.html#s-3">Article VI, § 3</a> — Fiscal year; Budget schedule <button type="button" class="charter-preview-btn" data-charter-article="VI" data-charter-section="3" data-index-url="../charter/charter-index.json" aria-expanded="false">Preview text</button></li>
         <li><a href="../charter/article-06.html#s-5">Article VI, § 5</a> — Preparation of proposed Ordinance of Estimates <button type="button" class="charter-preview-btn" data-charter-article="VI" data-charter-section="5" data-index-url="../charter/charter-index.json" aria-expanded="false">Preview text</button></li>
@@ -163,7 +163,7 @@ Baltimore's governing power is split across the Mayor, the City Council, the fiv
       <span class="wd-cat-tag">Neighborhoods &amp; Services</span>
       <h2 class="wd-title">Police Department &amp; local governance</h2>
       <p class="wd-who"><strong>Primary deciders:</strong> Mayor, City Council, and Police Commissioner</p>
-      <p class="wd-summary">After Baltimore voters approved local control in 2022, the Baltimore City Police Department was established inside the City Charter as a municipal department led by the Police Commissioner.</p>
+      <p class="wd-summary">Baltimore voters established the Police Department inside the City Charter in 2022 (effective January 1, 2023) and removed remaining state legislative restrictions on local Charter authority in 2024 (effective January 1, 2025).</p>
       <ul class="wd-links">
         <li><a href="../charter/article-07.html#s-141">Article VII, § 141</a> — Baltimore City Police Department: Department established <button type="button" class="charter-preview-btn" data-charter-article="VII" data-charter-section="141" data-index-url="../charter/charter-index.json" aria-expanded="false">Preview text</button></li>
         <li><a href="../charter/article-02.html#s-27">Article II, § (27)</a> — Police power <button type="button" class="charter-preview-btn" data-charter-article="II" data-charter-section="(27)" data-index-url="../charter/charter-index.json" aria-expanded="false">Preview text</button></li>

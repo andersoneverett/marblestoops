@@ -241,7 +241,7 @@ Passing a Charter amendment changes Baltimore's legal framework, but implementat
     <article class="wd-card" data-bt-ccat="funds">
       <span class="wd-cat-tag">2016 Question E · Dedicated fund</span>
       <h3 class="wd-title">Children and Youth Fund</h3>
-      <p class="wd-summary">Charter Article I, § 13 mandates an annual appropriation of at least $0.03 per $100 of taxable assessed value ($14.2M budgeted in FY2024; $15.2M in FY2025). BCYF Inc. serves as fiscal agent; City Code (including Ord. 26-114) requires quarterly grantee reporting and triennial Comptroller performance audits beginning FY2027. The Office of the Inspector General listed a November 2025 preliminary review and November 2026 follow-up.</p>
+      <p class="wd-summary">Charter Article I, § 13 mandates an annual appropriation of at least $0.03 per $100 of the assessed or assessable value of all property in Baltimore City ($14.2M budgeted in FY2024; $15.2M in FY2025). BCYF Inc. serves as fiscal agent; City Code (including Ord. 26-114) requires quarterly grantee reporting and triennial Comptroller performance audits beginning FY2027. The Office of the Inspector General listed a November 2025 preliminary review and November 2026 follow-up.</p>
       <p class="wd-more"><a href="../charter/article-01.html#s-13">Read Charter Article I, § 13 →</a></p>
     </article>
 

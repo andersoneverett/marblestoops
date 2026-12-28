@@ -92,7 +92,7 @@ Because some collected signatures are routinely disqualified during verification
           </div>
           <div class="calc-row">
             <dt>Board verification (20 days)</dt>
-            <dd id="pt-date-verify">August 20, 2028</dd>
+            <dd id="pt-date-verify">August 21, 2028 (next business day)</dd>
           </div>
           <div class="calc-row">
             <dt>Judicial review cutoff (69 days prior)</dt>
@@ -109,7 +109,7 @@ Because some collected signatures are routinely disqualified during verification
         <button type="button" class="handout-btn handout-btn-primary" id="pt-copy-btn">Copy plan</button>
         <button type="button" class="handout-btn" id="pt-print-btn">Print plan</button>
       </div>
-      <p class="calc-footnote">Calculated dates reflect statutory day counts under Maryland Election Law Title 6 and Constitution Art. XI-A, § 5; always confirm exact holiday/weekend adjustments with the Baltimore City Board of Elections.</p>
+      <p class="calc-footnote">Filing, verification, and judicial-review deadlines automatically shift forward from Saturday/Sunday to Monday under Md. Code, Election Law § 1-301(b) (always confirm Maryland state holiday shifts with the Baltimore City Board of Elections). The constitutional 30-day effective date is not shifted.</p>
     </section>
   </div>
 </div>
@@ -123,8 +123,8 @@ Because some collected signatures are routinely disqualified during verification
 
 1. **Request an advance determination of format (`Elec. Law § 6-202`).** Before circulating pages, sponsors can submit a sample petition to the Baltimore City Board of Elections for a binding format check. The board must respond within **5 business days**, preventing technical disqualifications later.
 2. **Stick to valid "Charter material."** Maryland courts strike down citizen petitions that act as ordinary legislation (such as specific appropriations or zoning rules) rather than structural changes to the City Charter.
-3. **File with the Mayor's office by the 99th day before the general election.** Under `Md. Const. art. XI-A, § 5`, Baltimore Charter amendment petitions are filed with the Mayor of Baltimore, who forwards them to the Baltimore City Board of Elections for signature verification (`Elec. Law § 6-210`).
-4. **Plan for verification and potential court challenges.** The local board has **20 days** to verify signatures. Challenges to a board determination must be filed within **10 days** of the determination or by the **69th day** before the election, whichever is earlier.
+3. **File with the Mayor's office by the 99th day before the general election.** Under `Md. Const. art. XI-A, § 5`, Baltimore Charter amendment petitions are filed with the Mayor of Baltimore; the **99-day filing deadline** is set by `Md. Code, Election Law § 7-104(b)`. Once the Mayor determines the petition conforms to requirements, `Elec. Law § 6-205(a)(3)` requires forwarding it to the Baltimore City Board of Elections within 24 hours.
+4. **Plan for verification, business-day shifts, and court challenges.** Under `Elec. Law § 6-210`, the local board has **20 days** to verify signatures, and judicial review must be filed within **10 days** of the board's determination or by the **69th day** before the election, whichever is earlier. Under `Elec. Law § 1-301(b)`, any act deadline falling on a Saturday, Sunday, or legal holiday moves to the next regular business day.
 5. **Publication and effective date.** Qualified amendments must be published by the Mayor once a week for **5 successive weeks** before Election Day. If a majority of voters approve the question, it takes effect **30 days after the election** unless the text sets a later date.
 
 ## Recent Baltimore citizen petitions
@@ -160,7 +160,8 @@ if (nrow(boe) == 1L) {
 items <- c(
   items,
   "<li>10,000-signature cap, filing with the Mayor, 5-week publication, and 30-day effective date: Maryland Constitution, Article XI-A, &sect;&sect; 5, 7</li>",
-  "<li>Advance format determination, 99-day filing deadline, 20-day verification window, and judicial review: Maryland Code, Election Law, Title 6 (&sect;&sect; 6-202, 6-205, 6-210)</li>"
+  "<li>99-day Charter amendment petition filing deadline: Maryland Code, Election Law &sect; 7-104(b)</li>",
+  "<li>Advance format determination (&sect; 6-202), Mayor's 24-hour forwarding duty (&sect; 6-205(a)(3)), 20-day verification and judicial review (&sect; 6-210), and weekend/holiday business-day rule (&sect; 1-301(b)): Maryland Code, Election Law</li>"
 )
 raw_html_block(paste0('<div class="sources-quiet"><ul>', paste(items, collapse = ""), "</ul></div>"))
 ```

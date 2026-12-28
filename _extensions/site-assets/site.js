@@ -1359,7 +1359,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
       if (st.isIrredeemable) {
         if (grPriceEl) grPriceEl.textContent = "Negotiable";
-        if (grFormulaEl) grFormulaEl.textContent = "Preserved irredeemable lease (pre-April 9, 1884 with timely SDAT renewal)";
+        if (grFormulaEl) grFormulaEl.textContent = "Preserved irredeemable lease (pre-April 9, 1884 with timely land-record and SDAT renewal)";
         if (grBuyoutEl) grBuyoutEl.textContent = "Negotiable with owner";
         if (grTotalEl) grTotalEl.textContent = "Depends on negotiated price";
       } else {
@@ -1578,6 +1578,14 @@ document.addEventListener("DOMContentLoaded", function () {
       return next;
     }
 
+    function adjustBusinessDay(dt) {
+      if (!dt) return { date: null, shifted: false };
+      var dow = dt.getUTCDay();
+      if (dow === 6) return { date: addUtcDays(dt, 2), shifted: true };
+      if (dow === 0) return { date: addUtcDays(dt, 1), shifted: true };
+      return { date: dt, shifted: false };
+    }
+
     function formatUtcDate(dt) {
       if (!dt) return "\u2014";
       return dt.toLocaleDateString("en-US", {
@@ -1586,6 +1594,11 @@ document.addEventListener("DOMContentLoaded", function () {
         day: "numeric",
         timeZone: "UTC"
       });
+    }
+
+    function formatDeadline(res) {
+      if (!res || !res.date) return "\u2014";
+      return formatUtcDate(res.date) + (res.shifted ? " (next business day)" : "");
     }
 
     function getPtState() {
@@ -1606,10 +1619,10 @@ document.addEventListener("DOMContentLoaded", function () {
       var perWeek = Math.ceil(rawTarget / weeks);
       var perVol = Math.ceil(perWeek / volunteers);
 
-      var fileDate = addUtcDays(electionDate, -99);
-      var startDate = addUtcDays(fileDate, -(weeks * 7));
-      var verifyDate = addUtcDays(fileDate, 20);
-      var courtDate = addUtcDays(electionDate, -69);
+      var fileDate = adjustBusinessDay(addUtcDays(electionDate, -99));
+      var startDate = addUtcDays(fileDate.date, -(weeks * 7));
+      var verifyDate = adjustBusinessDay(addUtcDays(fileDate.date, 20));
+      var courtDate = adjustBusinessDay(addUtcDays(electionDate, -69));
       var effectiveDate = addUtcDays(electionDate, 30);
 
       return {
@@ -1656,9 +1669,9 @@ document.addEventListener("DOMContentLoaded", function () {
           st.perVol.toLocaleString("en-US") + " / week (" + st.volunteers + " canvasser" + (st.volunteers === 1 ? "" : "s") + ")";
       }
       if (ptDateStart) ptDateStart.textContent = formatUtcDate(st.startDate);
-      if (ptDateFile) ptDateFile.textContent = formatUtcDate(st.fileDate);
-      if (ptDateVerify) ptDateVerify.textContent = formatUtcDate(st.verifyDate);
-      if (ptDateCourt) ptDateCourt.textContent = formatUtcDate(st.courtDate);
+      if (ptDateFile) ptDateFile.textContent = formatDeadline(st.fileDate);
+      if (ptDateVerify) ptDateVerify.textContent = formatDeadline(st.verifyDate);
+      if (ptDateCourt) ptDateCourt.textContent = formatDeadline(st.courtDate);
       if (ptDateEffective) ptDateEffective.textContent = formatUtcDate(st.effectiveDate);
     }
 
@@ -1688,10 +1701,10 @@ document.addEventListener("DOMContentLoaded", function () {
           "Recommended raw target (" + Math.round(st.validityPct) + "% validity): " + st.rawTarget.toLocaleString("en-US") + " (+" + st.buffer.toLocaleString("en-US") + " buffer)",
           "Pace: " + st.perWeek.toLocaleString("en-US") + "/week across " + st.weeks + " weeks (" + st.perVol.toLocaleString("en-US") + "/week per canvasser for " + st.volunteers + " canvassers)",
           "Target start: " + formatUtcDate(st.startDate),
-          "Filing deadline (99 days prior): " + formatUtcDate(st.fileDate),
-          "Board verification (20 days): " + formatUtcDate(st.verifyDate),
-          "Judicial review cutoff (69 days prior): " + formatUtcDate(st.courtDate),
-          "Effective if approved (30 days after): " + formatUtcDate(st.effectiveDate),
+          "Filing deadline (99 days prior, EL \u00a7 7-104(b)): " + formatDeadline(st.fileDate),
+          "Board verification (20 days, EL \u00a7 6-210): " + formatDeadline(st.verifyDate),
+          "Judicial review cutoff (69 days prior, EL \u00a7 6-210): " + formatDeadline(st.courtDate),
+          "Effective if approved (30 days after, art. XI-A \u00a7 5): " + formatUtcDate(st.effectiveDate),
           "Source: " + window.location.origin + window.location.pathname
         ];
         copyText(lines.join("\n")).then(function () {
@@ -1794,7 +1807,7 @@ document.addEventListener("DOMContentLoaded", function () {
     var TI_STATE_RATE = 0.112;
     var TI_CYF_RATE = 0.03;
     var TI_CITY_NOMINAL = 2.248;
-    var TI_CITY_THTC = 2.03;
+    var TI_CITY_THTC = 2.038;
     var TI_TAXABLE_BASE = 50500000000;
     var TI_TERM_YEARS = 20;
 
@@ -1932,7 +1945,7 @@ document.addEventListener("DOMContentLoaded", function () {
           "  Maryland State ($0.112/$100): " + fmtMoney(st.stateTax),
           "  Special district surcharge: " + fmtMoney(st.sbdTax),
           "Illustrative $" + st.bondM + "M bond package (" + st.ratePct + "%, 20-yr): " + fmtMillions(st.annualDebtService) + "/yr citywide",
-          "Proportional household share (on ~$50.5B base): " + fmtMoney(st.homeAnnualBond) + "/yr (" + fmtMoney(st.homeMonthlyBond) + "/mo)",
+          "Proportional household share (on implied ~$50.5B assessable-value base): " + fmtMoney(st.homeAnnualBond) + "/yr (" + fmtMoney(st.homeMonthlyBond) + "/mo)",
           "Note: Bond approval does not automatically raise Baltimore's $2.248 tax rate.",
           "Source: " + window.location.origin + window.location.pathname
         ];

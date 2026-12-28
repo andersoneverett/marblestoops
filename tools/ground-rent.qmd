@@ -40,9 +40,9 @@ Many Baltimore rowhouses are still subject to [ground rent](../glossary.qmd#term
       <div class="calc-field calc-checkbox-field" id="gr-pre1884-wrap" hidden>
         <label class="calc-check-label" for="gr-irredeemable">
           <input type="checkbox" id="gr-irredeemable" class="calc-checkbox">
-          <span>Owner filed a renewal notice with SDAT on or before April 1, 2023 to preserve irredeemability</span>
+          <span>Ground lease holder recorded a renewal notice in land records during the 6-month window before December 31, 2020 AND filed it with SDAT on or before April 1, 2023</span>
         </label>
-        <p class="calc-help">If no timely renewal notice was filed, a pre-1884 lease converted to redeemable at 16.66× annual rent (§ 8-805).</p>
+        <p class="calc-help">Both steps are required under Md. Code, Real Property § 8-805(e)(4). If either step was missed, a pre-1884 lease converted to redeemable at 16.66× annual rent (§ 8-805(f)).</p>
       </div>
 
       <div class="calc-field">
@@ -64,8 +64,8 @@ Many Baltimore rowhouses are still subject to [ground rent](../glossary.qmd#term
       <div class="calc-field">
         <label class="calc-label" for="gr-method">How are you redeeming?</label>
         <select id="gr-method" class="calc-select">
-          <option value="sdat-regular" selected>Through SDAT — Regular processing ($20 fee, ~9 weeks)</option>
-          <option value="sdat-expedited">Through SDAT — Expedited processing ($70 fee, ~5 weeks)</option>
+          <option value="sdat-regular" selected>Through SDAT — Regular ($20 fee; ~9 wks normal, current delays)</option>
+          <option value="sdat-expedited">Through SDAT — Expedited ($70 fee; ~5 wks normal, current delays)</option>
           <option value="direct">Directly with the ground rent holder ($0 SDAT fee)</option>
         </select>
       </div>
@@ -130,10 +130,11 @@ Maryland prohibited creating new residential ground leases on or after **January
 
 1. **Look up your property in SDAT's Ground Rent Registry.** Confirm whether the ground rent is registered, who holds it, and the lease creation date shown in land records.
 2. **Check whether any bill is legally collectible.** A ground rent holder cannot collect rent unless the lease is registered with SDAT (`§ 8-707`) and written notice on the statutory form was mailed at least **60 days** before payment was due (`§ 8-809`). Even when registered, collectible back rent is capped at **3 years** (`§ 8-806`).
-3. **Choose direct redemption or SDAT's redemption program.** You can contact the ground rent holder directly—some owners accept less than the statutory formula—or apply through the State Department of Assessments and Taxation (`§ 8-804(f)`), which is especially useful if the owner cannot be located or has not communicated in 3 years.
-4. **File the SDAT application and fee.** Mail the Redemption Application with a check or money order for **\$20** (regular processing, roughly 9 weeks) or **\$70** (expedited processing, roughly 5 weeks) to SDAT, 700 East Pratt Street, 2nd Floor, Suite 2700, Baltimore, MD 21202.
-5. **Complete payment after the waiting period.** No sooner than **100 days** after SDAT approves your application (and at least 90 days after SDAT posts the application online under `§ 8-804(f)`), mail the Affidavit of Certificate of Redemption and a certified check for the lump-sum redemption amount to SDAT.
-6. **Record your Certificate of Redemption.** Once SDAT issues the Certificate of Redemption, record it in Baltimore City Circuit Court land records so your deed reflects fee-simple ownership.
+3. **Send the mandatory 30-day redemption notice (`§ 8-804(b)(1)`).** Before redeeming—whether directly with the holder or through SDAT's program (`§ 8-804(f)`)—you must give the ground lease holder at least **30 days' written notice** sent by **both certified mail (return receipt requested) and first-class mail** to the holder's last known address.
+4. **Choose direct redemption or SDAT's redemption program.** You can redeem directly with the ground lease holder—some holders accept less than the statutory formula—or apply through the State Department of Assessments and Taxation (`§ 8-804(f)`), which is especially useful if the holder cannot be located or has not communicated in 3 years.
+5. **File the SDAT application and fee.** Mail the Redemption Application with proof of your 30-day notice and a check or money order for **\$20** (regular processing; published normal estimate ~9 weeks) or **\$70** (expedited processing; published normal estimate ~5 weeks) to SDAT, 700 East Pratt Street, 2nd Floor, Suite 2700, Baltimore, MD 21202. *Current service note:* SDAT currently reports processing delays across ground rent applications and registrations, so actual turnaround times are longer than the published 5- and 9-week normal estimates.
+6. **Complete payment after the waiting period.** No sooner than **100 days** after SDAT approves your application (and at least 90 days after SDAT posts the application online under `§ 8-804(f)`), mail the Affidavit of Certificate of Redemption and a certified check for the lump-sum redemption amount to SDAT.
+7. **Record your Certificate of Redemption.** Once SDAT issues the Certificate of Redemption, record it in Baltimore City Circuit Court land records so your deed reflects fee-simple ownership.
 
 Income-eligible homeowners may qualify for 0%-interest financing through the Maryland Department of Housing and Community Development (DHCD) Ground Rent Redemption Loan Program or free legal guidance from Maryland Volunteer Lawyers Service (MVLS).
 
