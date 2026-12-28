@@ -12,7 +12,7 @@ include-in-header:
 The link you followed may be outdated, or the address may have been typed incorrectly. You can jump straight into any section of Marble Stoops below:
 
 - [Marble Stoops Home](index.qmd)
-- [Ballot Archive](ballots/index.qmd) — Certified 2024 and 2026 Baltimore City ballot questions in plain language
+- [Ballot Archive](ballots/index.qmd) — Certified Baltimore City ballot questions in plain language
 - [Baltimore City Charter](charter/index.qmd) — Searchable edition of all eleven Charter articles
 - [Civic Glossary](glossary.qmd) — Plain-language definitions for Baltimore civic, budget, and housing terms
 - [About & Data Downloads](about.qmd)

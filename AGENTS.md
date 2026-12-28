@@ -1,6 +1,6 @@
 # Marble Stoops: notes for people and AI assistants
 
-**Marble Stoops** is a utility-first independent civic reference for Baltimore City grounded in asset-based community development (ABCD), built with Quarto and R and published with GitHub Pages. Its public tools are the Ballot Archive (2024 and 2026), the Baltimore City Charter, and the Civic Glossary, alongside unlisted chapter previews (`chapters/01.qmd`–`05.qmd`). Its guiding North Star is a book written in public on the history of the politics of community development in Baltimore—starting by turning the research phase into a durable, citable public resource—while keeping everyday civic utility for residents, organizers, journalists, and researchers front and center. Empirical rigor, plain language, and neutrality matter more than cleverness.
+**Marble Stoops** is a utility-first independent civic reference for Baltimore City grounded in asset-based community development (ABCD), built with Quarto and R and published with GitHub Pages. Its public tools are the Ballot Archive, the Baltimore City Charter, and the Civic Glossary, alongside unlisted chapter previews (`chapters/01.qmd`–`05.qmd`). Its guiding North Star is a book written in public on the history of the politics of community development in Baltimore—starting by turning the research phase into a durable, citable public resource—while keeping everyday civic utility for residents, organizers, journalists, and researchers front and center. Empirical rigor, plain language, and neutrality matter more than cleverness.
 
 ## Workflow
 

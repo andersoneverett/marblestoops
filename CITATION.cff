@@ -6,7 +6,7 @@ authors:
   - name: "Marble Stoops"
 repository-code: "https://github.com/andersoneverett/marblestoops"
 url: "https://andersoneverett.github.io/marblestoops/"
-abstract: "An independent civic reference for Baltimore City combining certified 2024 and 2026 ballot measure archives, a searchable edition of the Baltimore City Charter, Charter-to-ballot cross-links, and a plain-language civic glossary."
+abstract: "An independent civic reference for Baltimore City combining certified ballot measure archives, a searchable edition of the Baltimore City Charter, Charter-to-ballot cross-links, and a plain-language civic glossary."
 keywords:
   - Baltimore
   - ballot measures

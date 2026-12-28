@@ -1,7 +1,7 @@
 ---
 title: "Chapter 5: From the Stoop Up"
 subtitle: "Results & Stewardship"
-description: "Certified 2024 and 2026 ballot outcomes, what happens after voters decide, and neighborhood-led asset stewardship."
+description: "Certified Baltimore ballot outcomes, what happens after voters decide, and neighborhood-led asset stewardship."
 ---
 
 <!-- Unlisted chapter stub reserved for author drafting. -->

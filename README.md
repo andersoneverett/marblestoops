@@ -1,6 +1,6 @@
 # Marble Stoops
 
-A utility-first public civic reference for Baltimore City—bringing together certified 2024 and 2026 ballot archives, a searchable edition of the Baltimore City Charter, and a plain-language Civic Glossary—while serving as the open research foundation for a book written in public on the history of the politics of community development in Baltimore. Built with Quarto and R.
+A utility-first public civic reference for Baltimore City—bringing together certified ballot archives, a searchable edition of the Baltimore City Charter, and a plain-language Civic Glossary—while serving as the open research foundation for a book written in public on the history of the politics of community development in Baltimore. Built with Quarto and R.
 
 Published URL: https://andersoneverett.github.io/marblestoops/
 

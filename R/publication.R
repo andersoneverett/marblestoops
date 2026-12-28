@@ -707,7 +707,7 @@ render_pillar_doors <- function() {
       title = "Ballot Archive",
       href = "ballots/index.html",
       cls = "pillar-card pillar-brick",
-      desc = "Read what Baltimore's 2024 and 2026 ballot questions actually did, see the arguments on both sides, and check the certified vote."
+      desc = "Read what Baltimore's ballot questions actually did, see the arguments on both sides, and check the certified vote."
     ),
     list(
       title = "City Charter",
