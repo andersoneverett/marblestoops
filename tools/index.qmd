@@ -24,6 +24,12 @@ Every tool here runs entirely in your browser. Nothing you enter is saved to a s
     <p class="tool-desc">Find which Baltimore official, board, or process governs budgets, contracts, zoning, water, parks, police, and oversight—with inline City Charter previews.</p>
     <span class="tool-cta" aria-hidden="true">Open navigator →</span>
   </a>
+  <a class="tool-card tool-card-teal" href="petition-threshold.html">
+    <span class="tool-tag">Ballot Access · Maryland Law</span>
+    <h3 class="tool-title">Citizen Petition Threshold Calculator</h3>
+    <p class="tool-desc">Plan signature targets, verification cushions, canvassing pace, and Maryland Election Law Title 6 deadlines for a Baltimore City Charter amendment petition.</p>
+    <span class="tool-cta" aria-hidden="true">Open planner →</span>
+  </a>
 </div>
 ```
 
@@ -33,11 +39,6 @@ These tools are next in line as we expand Marble Stoops from a static reference 
 
 ```{=html}
 <div class="tool-grid">
-  <div class="tool-card tool-card-upcoming">
-    <span class="tool-tag">Ballot Access · Planned</span>
-    <h3 class="tool-title">Citizen Petition Threshold Calculator</h3>
-    <p class="tool-desc">Check signature requirements, verification cushions, and Charter deadlines for placing a citizen-initiated amendment on the Baltimore ballot.</p>
-  </div>
   <div class="tool-card tool-card-upcoming">
     <span class="tool-tag">Public Finance · Planned</span>
     <h3 class="tool-title">"Passed vs. Funded" Bond Tracker</h3>

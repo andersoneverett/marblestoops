@@ -1,0 +1,170 @@
+---
+title: "Citizen Petition Threshold Calculator"
+subtitle: "Plan signature targets, verification buffers, and statutory deadlines for a Baltimore City Charter amendment petition."
+description: "Calculate signature targets, canvassing pace, and Maryland Election Law Title 6 filing deadlines for citizen-initiated Baltimore City Charter amendments."
+page-layout: article
+body-classes: top-level
+---
+
+[← Civic Tools](index.qmd)
+
+Under **Article XI-A, § 5 of the Maryland Constitution**, Baltimore residents can place a proposed amendment to the [City Charter](../charter/index.qmd) directly on the general election ballot by petition. While the Constitution sets a baseline of 20% of registered voters, it caps the requirement at **10,000 valid signatures**—so in Baltimore City, the legal floor is always **10,000 registered city voters**.
+
+Because some collected signatures are routinely disqualified during verification (duplicates, non-city addresses, unregistered signers, or incomplete entries), campaigns collect a buffer above 10,000. Use the planner below to estimate your raw collection goal, weekly canvassing pace, and key Maryland statutory deadlines.
+
+```{=html}
+<div class="tool-shell" id="petition-calc">
+  <div class="calc-grid">
+    <form class="calc-form" id="pt-form" novalidate>
+      <div class="calc-field">
+        <label class="calc-label" for="pt-election">Target general election</label>
+        <select id="pt-election" class="calc-select" aria-describedby="pt-election-help">
+          <option value="2028-11-07" selected>November 7, 2028 (Presidential General)</option>
+          <option value="2030-11-05">November 5, 2030 (Gubernatorial General)</option>
+          <option value="2032-11-02">November 2, 2032 (Presidential General)</option>
+          <option value="custom">Custom general election date</option>
+        </select>
+        <p class="calc-help" id="pt-election-help">Charter amendment petitions appear on the next general or congressional election ballot.</p>
+      </div>
+
+      <div class="calc-field" id="pt-custom-wrap" hidden>
+        <label class="calc-label" for="pt-custom-date">Custom election date</label>
+        <input type="date" id="pt-custom-date" class="calc-input" value="2028-11-07">
+      </div>
+
+      <div class="calc-field">
+        <label class="calc-label" for="pt-validity">Expected signature validity rate (%)</label>
+        <input type="number" id="pt-validity" class="calc-input" value="65" min="30" max="100" step="5" inputmode="numeric" aria-describedby="pt-validity-help">
+        <div class="calc-presets" role="group" aria-label="Typical validity rate presets">
+          <button type="button" class="calc-preset-btn" data-pt-preset="50">50% (cautious)</button>
+          <button type="button" class="calc-preset-btn" data-pt-preset="65">65% (typical)</button>
+          <button type="button" class="calc-preset-btn" data-pt-preset="75">75% (strong)</button>
+        </div>
+        <p class="calc-help" id="pt-validity-help">Lower validity rates require a larger cushion of raw signatures to clear 10,000 verified voters.</p>
+      </div>
+
+      <div class="calc-field">
+        <label class="calc-label" for="pt-weeks">Planned signature-gathering window (weeks)</label>
+        <input type="number" id="pt-weeks" class="calc-input" value="12" min="1" max="52" step="1" inputmode="numeric">
+      </div>
+
+      <div class="calc-field">
+        <label class="calc-label" for="pt-volunteers">Active canvassers or circulators</label>
+        <input type="number" id="pt-volunteers" class="calc-input" value="20" min="1" max="500" step="1" inputmode="numeric" aria-describedby="pt-vol-help">
+        <p class="calc-help" id="pt-vol-help">Circulators must be at least 18 years old and sign the circulator affidavit on each signature page.</p>
+      </div>
+    </form>
+
+    <section class="calc-output" aria-live="polite" aria-label="Petition signature targets and statutory timeline">
+      <p class="calc-output-eyebrow">Recommended raw signatures to collect</p>
+      <p class="calc-big-number" id="pt-raw-target">15,385</p>
+      <p class="calc-formula-note" id="pt-formula-note">10,000 valid required ÷ 65% expected validity rate</p>
+
+      <dl class="calc-breakdown">
+        <div class="calc-row">
+          <dt>Constitutional minimum (valid)</dt>
+          <dd>10,000</dd>
+        </div>
+        <div class="calc-row">
+          <dt>Verification buffer</dt>
+          <dd id="pt-out-buffer">+5,385</dd>
+        </div>
+        <div class="calc-row">
+          <dt>Team pace needed</dt>
+          <dd id="pt-out-weekly">1,283 / week</dd>
+        </div>
+        <div class="calc-row calc-row-total">
+          <dt>Pace per canvasser</dt>
+          <dd id="pt-out-per-vol">65 / week</dd>
+        </div>
+      </dl>
+
+      <div class="pt-timeline">
+        <p class="calc-output-eyebrow">Key statutory dates</p>
+        <dl class="calc-breakdown">
+          <div class="calc-row">
+            <dt>Target start of gathering</dt>
+            <dd id="pt-date-start">May 8, 2028</dd>
+          </div>
+          <div class="calc-row">
+            <dt>Filing deadline (99 days prior)</dt>
+            <dd id="pt-date-file">July 31, 2028</dd>
+          </div>
+          <div class="calc-row">
+            <dt>Board verification (20 days)</dt>
+            <dd id="pt-date-verify">August 20, 2028</dd>
+          </div>
+          <div class="calc-row">
+            <dt>Judicial review cutoff (69 days prior)</dt>
+            <dd id="pt-date-court">August 30, 2028</dd>
+          </div>
+          <div class="calc-row calc-row-total">
+            <dt>Effective if approved (30 days after)</dt>
+            <dd id="pt-date-effective">December 7, 2028</dd>
+          </div>
+        </dl>
+      </div>
+
+      <div class="calc-actions">
+        <button type="button" class="handout-btn handout-btn-primary" id="pt-copy-btn">Copy plan</button>
+        <button type="button" class="handout-btn" id="pt-print-btn">Print plan</button>
+      </div>
+      <p class="calc-footnote">Calculated dates reflect statutory day counts under Maryland Election Law Title 6 and Constitution Art. XI-A, § 5; always confirm exact holiday/weekend adjustments with the Baltimore City Board of Elections.</p>
+    </section>
+  </div>
+</div>
+
+<noscript>
+  <p class="source-note">JavaScript is turned off. To estimate raw signatures needed, divide 10,000 by your expected validity rate (for example, 10,000 ÷ 0.65 = 15,385). Petitions must be filed at least 99 days before the general election.</p>
+</noscript>
+```
+
+## Key rules to know before gathering signatures
+
+1. **Request an advance determination of format (`Elec. Law § 6-202`).** Before circulating pages, sponsors can submit a sample petition to the Baltimore City Board of Elections for a binding format check. The board must respond within **5 business days**, preventing technical disqualifications later.
+2. **Stick to valid "Charter material."** Maryland courts strike down citizen petitions that act as ordinary legislation (such as specific appropriations or zoning rules) rather than structural changes to the City Charter.
+3. **File with the Mayor's office by the 99th day before the general election.** Under `Md. Const. art. XI-A, § 5`, Baltimore Charter amendment petitions are filed with the Mayor of Baltimore, who forwards them to the Baltimore City Board of Elections for signature verification (`Elec. Law § 6-210`).
+4. **Plan for verification and potential court challenges.** The local board has **20 days** to verify signatures. Challenges to a board determination must be filed within **10 days** of the determination or by the **69th day** before the election, whichever is earlier.
+5. **Publication and effective date.** Qualified amendments must be published by the Mayor once a week for **5 successive weeks** before Election Day. If a majority of voters approve the question, it takes effect **30 days after the election** unless the text sets a later date.
+
+## Recent Baltimore citizen petitions
+
+Here is every citizen-initiated Charter amendment currently in the Marble Stoops [Ballot Archive](../ballots/index.qmd):
+
+```{r}
+#| results: asis
+source("R/publication.R")
+petitions <- filter_measures(proposer = "Citizen Petition")
+chapter_measures_table(petitions, from = "chapters")
+```
+
+## Sources and legal note
+
+```{r}
+#| results: asis
+source("R/publication.R")
+sources <- read_data("sources")
+boe <- sources[sources$source_id == "boe-2026-ballot-origins", , drop = FALSE]
+items <- character()
+if (nrow(boe) == 1L) {
+  items <- c(
+    items,
+    sprintf(
+      '<li>Local ballot question records: <a href="%s">%s</a>, %s</li>',
+      html_escape(boe$url[1]),
+      html_escape(boe$title[1]),
+      html_escape(boe$publisher[1])
+    )
+  )
+}
+items <- c(
+  items,
+  "<li>10,000-signature cap, filing with the Mayor, 5-week publication, and 30-day effective date: Maryland Constitution, Article XI-A, &sect;&sect; 5, 7</li>",
+  "<li>Advance format determination, 99-day filing deadline, 20-day verification window, and judicial review: Maryland Code, Election Law, Title 6 (&sect;&sect; 6-202, 6-205, 6-210)</li>"
+)
+raw_html_block(paste0('<div class="sources-quiet"><ul>', paste(items, collapse = ""), "</ul></div>"))
+```
+
+::: {.source-note}
+**Informational planning tool only.** This calculator summarizes constitutional and statutory petition timelines for educational planning and is not legal advice. Petition format rules, circulator affidavits, weekend/holiday deadline shifts, and "charter material" legal standards are strictly enforced; verify current filing calendars with the Baltimore City Board of Elections and Maryland election counsel before launching a drive.
+:::

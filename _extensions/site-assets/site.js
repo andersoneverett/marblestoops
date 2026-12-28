@@ -1538,6 +1538,181 @@ document.addEventListener("DOMContentLoaded", function () {
     }
   }
 
+  // Citizen Petition Threshold Calculator (tools/petition-threshold.qmd)
+  var ptRoot = document.getElementById("petition-calc");
+  if (ptRoot) {
+    var ptElectionSel = document.getElementById("pt-election");
+    var ptCustomWrap = document.getElementById("pt-custom-wrap");
+    var ptCustomDate = document.getElementById("pt-custom-date");
+    var ptValidityInput = document.getElementById("pt-validity");
+    var ptWeeksInput = document.getElementById("pt-weeks");
+    var ptVolInput = document.getElementById("pt-volunteers");
+    var ptRawEl = document.getElementById("pt-raw-target");
+    var ptFormulaEl = document.getElementById("pt-formula-note");
+    var ptBufferEl = document.getElementById("pt-out-buffer");
+    var ptWeeklyEl = document.getElementById("pt-out-weekly");
+    var ptPerVolEl = document.getElementById("pt-out-per-vol");
+    var ptDateStart = document.getElementById("pt-date-start");
+    var ptDateFile = document.getElementById("pt-date-file");
+    var ptDateVerify = document.getElementById("pt-date-verify");
+    var ptDateCourt = document.getElementById("pt-date-court");
+    var ptDateEffective = document.getElementById("pt-date-effective");
+    var ptCopyBtn = document.getElementById("pt-copy-btn");
+    var ptPrintBtn = document.getElementById("pt-print-btn");
+    var ptPresets = Array.prototype.slice.call(ptRoot.querySelectorAll("[data-pt-preset]"));
+
+    var REQUIRED_VALID = 10000;
+
+    function parseIsoDate(iso) {
+      var parts = (iso || "").split("-");
+      if (parts.length !== 3) return null;
+      var y = parseInt(parts[0], 10);
+      var m = parseInt(parts[1], 10) - 1;
+      var d = parseInt(parts[2], 10);
+      var dt = new Date(Date.UTC(y, m, d));
+      return isNaN(dt.getTime()) ? null : dt;
+    }
+
+    function addUtcDays(dt, days) {
+      var next = new Date(dt.getTime());
+      next.setUTCDate(next.getUTCDate() + days);
+      return next;
+    }
+
+    function formatUtcDate(dt) {
+      if (!dt) return "\u2014";
+      return dt.toLocaleDateString("en-US", {
+        year: "numeric",
+        month: "long",
+        day: "numeric",
+        timeZone: "UTC"
+      });
+    }
+
+    function getPtState() {
+      var selVal = ptElectionSel ? ptElectionSel.value : "2028-11-07";
+      var isCustom = selVal === "custom";
+      var dateStr = isCustom && ptCustomDate ? ptCustomDate.value : selVal;
+      var electionDate = parseIsoDate(dateStr) || parseIsoDate("2028-11-07");
+
+      var valRaw = parseFloat(ptValidityInput ? ptValidityInput.value : "65");
+      var validityPct = isFinite(valRaw) ? Math.min(Math.max(valRaw, 30), 100) : 65;
+      var weeksRaw = parseFloat(ptWeeksInput ? ptWeeksInput.value : "12");
+      var weeks = isFinite(weeksRaw) && weeksRaw >= 1 ? Math.min(Math.round(weeksRaw), 52) : 12;
+      var volRaw = parseFloat(ptVolInput ? ptVolInput.value : "20");
+      var volunteers = isFinite(volRaw) && volRaw >= 1 ? Math.min(Math.round(volRaw), 500) : 20;
+
+      var rawTarget = Math.ceil(REQUIRED_VALID / (validityPct / 100));
+      var buffer = Math.max(0, rawTarget - REQUIRED_VALID);
+      var perWeek = Math.ceil(rawTarget / weeks);
+      var perVol = Math.ceil(perWeek / volunteers);
+
+      var fileDate = addUtcDays(electionDate, -99);
+      var startDate = addUtcDays(fileDate, -(weeks * 7));
+      var verifyDate = addUtcDays(fileDate, 20);
+      var courtDate = addUtcDays(electionDate, -69);
+      var effectiveDate = addUtcDays(electionDate, 30);
+
+      return {
+        isCustom: isCustom,
+        electionDate: electionDate,
+        validityPct: validityPct,
+        weeks: weeks,
+        volunteers: volunteers,
+        rawTarget: rawTarget,
+        buffer: buffer,
+        perWeek: perWeek,
+        perVol: perVol,
+        startDate: startDate,
+        fileDate: fileDate,
+        verifyDate: verifyDate,
+        courtDate: courtDate,
+        effectiveDate: effectiveDate
+      };
+    }
+
+    function updatePetitionCalc() {
+      var st = getPtState();
+      if (ptCustomWrap) ptCustomWrap.hidden = !st.isCustom;
+
+      ptPresets.forEach(function (btn) {
+        var val = Number(btn.getAttribute("data-pt-preset"));
+        var active = Math.abs(st.validityPct - val) < 0.5;
+        btn.classList.toggle("is-active", active);
+        btn.setAttribute("aria-pressed", active ? "true" : "false");
+      });
+
+      if (ptRawEl) ptRawEl.textContent = st.rawTarget.toLocaleString("en-US");
+      if (ptFormulaEl) {
+        ptFormulaEl.textContent =
+          "10,000 valid required \u00f7 " + Math.round(st.validityPct) + "% expected validity rate";
+      }
+      if (ptBufferEl) ptBufferEl.textContent = "+" + st.buffer.toLocaleString("en-US");
+      if (ptWeeklyEl) {
+        ptWeeklyEl.textContent =
+          st.perWeek.toLocaleString("en-US") + " / week (" + st.weeks + " wk" + (st.weeks === 1 ? "" : "s") + ")";
+      }
+      if (ptPerVolEl) {
+        ptPerVolEl.textContent =
+          st.perVol.toLocaleString("en-US") + " / week (" + st.volunteers + " canvasser" + (st.volunteers === 1 ? "" : "s") + ")";
+      }
+      if (ptDateStart) ptDateStart.textContent = formatUtcDate(st.startDate);
+      if (ptDateFile) ptDateFile.textContent = formatUtcDate(st.fileDate);
+      if (ptDateVerify) ptDateVerify.textContent = formatUtcDate(st.verifyDate);
+      if (ptDateCourt) ptDateCourt.textContent = formatUtcDate(st.courtDate);
+      if (ptDateEffective) ptDateEffective.textContent = formatUtcDate(st.effectiveDate);
+    }
+
+    ptPresets.forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        if (ptValidityInput) {
+          ptValidityInput.value = btn.getAttribute("data-pt-preset") || "65";
+          updatePetitionCalc();
+        }
+      });
+    });
+
+    [ptValidityInput, ptWeeksInput, ptVolInput].forEach(function (el) {
+      if (el) el.addEventListener("input", updatePetitionCalc);
+    });
+    [ptElectionSel, ptCustomDate].forEach(function (el) {
+      if (el) el.addEventListener("change", updatePetitionCalc);
+    });
+
+    if (ptCopyBtn) {
+      ptCopyBtn.addEventListener("click", function () {
+        var st = getPtState();
+        var lines = [
+          "Marble Stoops \u2014 Baltimore Citizen Petition Plan",
+          "Target election: " + formatUtcDate(st.electionDate),
+          "Constitutional floor: 10,000 valid Baltimore City voter signatures (Md. Const. art. XI-A, \u00a7 5)",
+          "Recommended raw target (" + Math.round(st.validityPct) + "% validity): " + st.rawTarget.toLocaleString("en-US") + " (+" + st.buffer.toLocaleString("en-US") + " buffer)",
+          "Pace: " + st.perWeek.toLocaleString("en-US") + "/week across " + st.weeks + " weeks (" + st.perVol.toLocaleString("en-US") + "/week per canvasser for " + st.volunteers + " canvassers)",
+          "Target start: " + formatUtcDate(st.startDate),
+          "Filing deadline (99 days prior): " + formatUtcDate(st.fileDate),
+          "Board verification (20 days): " + formatUtcDate(st.verifyDate),
+          "Judicial review cutoff (69 days prior): " + formatUtcDate(st.courtDate),
+          "Effective if approved (30 days after): " + formatUtcDate(st.effectiveDate),
+          "Source: " + window.location.origin + window.location.pathname
+        ];
+        copyText(lines.join("\n")).then(function () {
+          ptCopyBtn.textContent = "Copied";
+          window.setTimeout(function () {
+            ptCopyBtn.textContent = "Copy plan";
+          }, 1600);
+        });
+      });
+    }
+
+    if (ptPrintBtn) {
+      ptPrintBtn.addEventListener("click", function () {
+        window.print();
+      });
+    }
+
+    updatePetitionCalc();
+  }
+
   // Selective Offline PWA Service Worker registration
   if (
     "serviceWorker" in navigator &&

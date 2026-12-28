@@ -2302,6 +2302,12 @@ h3:hover .handout-save-inline,
   margin: 0.7rem 0 0;
 }
 
+.pt-timeline {
+  margin: 1rem 0 1rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--line-strong);
+}
+
 /* Print stylesheet for community meetings, classrooms, and handouts */
 @media print {
   .navbar,
