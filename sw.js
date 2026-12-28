@@ -1,19 +1,15 @@
 /* Marble Stoops selective offline service worker.
- * - Stale-While-Revalidate: stable civic reference (City Charter, Ballot Archive, Civic Glossary,
- *   charter-index.json, public datasets, self-hosted fonts, and documentary images).
- * - Network-First (with offline fallback): evolving book chapters, homepage, about/privacy,
- *   and site CSS/JS so updates appear immediately whenever online.
+ * - Network-First (with offline fallback): all HTML pages and CSS/JS bundles so Quarto's
+ *   content-hashed stylesheets never drift out of sync with cached HTML after a deploy.
+ * - Stale-While-Revalidate: static non-HTML assets (charter-index.json, public datasets,
+ *   self-hosted fonts, and documentary images).
  */
 
-const REF_CACHE = "ms-ref-v1";
-const PAGE_CACHE = "ms-pages-v1";
+const REF_CACHE = "ms-ref-v2";
+const PAGE_CACHE = "ms-pages-v2";
 const VALID_CACHES = [REF_CACHE, PAGE_CACHE];
 
-const PRECACHE_URLS = [
-  "./",
-  "ballots/index.html",
-  "charter/index.html",
-  "glossary.html",
+const PRECACHE_ASSETS = [
   "charter/charter-index.json",
   "images/favicon.svg"
 ];
@@ -23,7 +19,7 @@ self.addEventListener("install", function (event) {
   event.waitUntil(
     caches.open(REF_CACHE).then(function (cache) {
       return Promise.allSettled(
-        PRECACHE_URLS.map(function (rel) {
+        PRECACHE_ASSETS.map(function (rel) {
           return cache.add(new Request(rel, { cache: "reload" }));
         })
       );
@@ -52,14 +48,12 @@ self.addEventListener("activate", function (event) {
   );
 });
 
-function isStableReferenceRequest(url) {
+function isStaticAssetRequest(req, url) {
+  if (req.mode === "navigate") return false;
   var path = url.pathname || "";
-  if (/\/(chapters)(\/|$)/i.test(path)) return false;
-  if (/\/(styles\.css|site\.js|manifest\.webmanifest|sw\.js)$/i.test(path)) return false;
-  if (/\/(charter|ballots)(\/|$)/i.test(path)) return true;
-  if (/\/glossary(\.html|\.yml)?$/i.test(path)) return true;
+  if (/(\/|\.html?|\.css|\.js|manifest\.webmanifest)$/i.test(path)) return false;
   if (/\/(images|data)\//i.test(path)) return true;
-  if (/\.(woff2|webp|svg|jpg|jpeg|png|json|csv)$/i.test(path)) return true;
+  if (/\.(woff2|webp|svg|jpg|jpeg|png|json|csv|yml)$/i.test(path)) return true;
   return false;
 }
 
@@ -103,7 +97,7 @@ self.addEventListener("fetch", function (event) {
   if (url.origin !== self.location.origin) return;
   if (/\/sw\.js$/i.test(url.pathname)) return;
 
-  if (isStableReferenceRequest(url)) {
+  if (isStaticAssetRequest(req, url)) {
     event.respondWith(staleWhileRevalidate(req, REF_CACHE));
   } else {
     event.respondWith(networkFirst(req, PAGE_CACHE));
