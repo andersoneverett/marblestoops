@@ -2539,9 +2539,9 @@ a.ms-hl:focus-visible {
   text-underline-offset: 0.18em;
 }
 
-.ms-hl-yellow { background: linear-gradient(transparent 12%, var(--hl-yellow) 12%, var(--hl-yellow) 88%, transparent 88%); }
-.ms-hl-pink { background: linear-gradient(transparent 12%, var(--hl-pink) 12%, var(--hl-pink) 88%, transparent 88%); }
-.ms-hl-teal { background: linear-gradient(transparent 12%, var(--hl-teal) 12%, var(--hl-teal) 88%, transparent 88%); }
+.ms-hl-yellow { background-color: var(--hl-yellow); }
+.ms-hl-pink { background-color: var(--hl-pink); }
+.ms-hl-teal { background-color: var(--hl-teal); }
 
 .ms-circled {
   display: inline-block;
