@@ -75,6 +75,7 @@ if (file.exists("data/datasets.csv")) {
       r <- d[i, ]; id <- if (blank(r$dataset_id)) paste("row", i) else r$dataset_id
       for (f in dataset_required) if (blank(r[[f]])) err("datasets.csv %s: missing %s", id, f)
       if (!blank(r$status) && !r$status %in% dataset_statuses) err("datasets.csv %s: status must be one of %s", id, paste(dataset_statuses, collapse = ", "))
+      if (!identical(r$status, "planned") && blank(r$snapshot_date)) err("datasets.csv %s: missing snapshot_date for %s dataset", id, r$status)
       if (!blank(r$snapshot_date) && bad_date(r$snapshot_date)) err("datasets.csv %s: snapshot_date must be YYYY-MM-DD", id)
       if (!blank(r$source_id) && !r$source_id %in% s$source_id) err("datasets.csv %s: source_id '%s' is not in sources.csv", id, r$source_id)
       if (!blank(r$file_path) && !tolower(tools::file_ext(r$file_path)) %in% c("csv", "rds")) err("datasets.csv %s: file_path must end in .csv or .rds", id)
