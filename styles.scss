@@ -2308,6 +2308,149 @@ h3:hover .handout-save-inline,
   border-top: 1px solid var(--line-strong);
 }
 
+/* "Passed vs. Funded" Bond & Post-Vote Tracker */
+.bt-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  padding-bottom: 1rem;
+  margin-bottom: 1.25rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.bt-tab {
+  min-height: 44px;
+  padding: 0.4rem 0.9rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 0.35rem;
+  background-color: var(--marble);
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-size: 0.86rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.bt-tab:hover,
+.bt-tab.is-active {
+  border-color: var(--teal);
+  background-color: var(--teal);
+  color: var(--card);
+}
+
+.bt-kpi-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.9rem;
+  margin-bottom: 1rem;
+}
+
+.bt-kpi {
+  background-color: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 0.35rem;
+  padding: 0.9rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.bt-kpi-label {
+  font-family: var(--font-ui);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--teal);
+}
+
+.bt-kpi-val {
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  font-weight: 800;
+  line-height: 1.15;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.bt-kpi-sub {
+  font-family: var(--font-ui);
+  font-size: 0.78rem;
+  color: var(--ink-soft);
+}
+
+.bt-year-pills {
+  margin: 0.9rem 0 1.1rem;
+}
+
+.bt-cycle-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 1rem;
+}
+
+.bt-cycle-card {
+  background-color: var(--marble);
+  border: 1px solid var(--line);
+  border-radius: 0.4rem;
+  padding: 1rem 1.1rem;
+}
+
+.bt-cycle-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.55rem;
+}
+
+.bt-cycle-head h3 {
+  font-size: 1.12rem;
+  margin: 0;
+}
+
+.bt-cycle-total {
+  font-family: var(--font-ui);
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--teal);
+  font-variant-numeric: tabular-nums;
+}
+
+.bt-bar-track {
+  height: 0.5rem;
+  background-color: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  overflow: hidden;
+  margin-bottom: 0.75rem;
+}
+
+.bt-bar-fill {
+  display: block;
+  height: 100%;
+  background-color: var(--teal);
+}
+
+.bt-row-total td {
+  font-weight: 700;
+  background-color: var(--paper);
+}
+
+.bt-charter-wrap {
+  margin: 1.25rem 0 2rem;
+}
+
+.bt-charter-grid {
+  margin-top: 1rem;
+}
+
+@media (max-width: 720px) {
+  .bt-kpi-row {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* Print stylesheet for community meetings, classrooms, and handouts */
 @media print {
   .navbar,
@@ -2329,6 +2472,9 @@ h3:hover .handout-save-inline,
   .calc-presets,
   .calc-actions,
   .wd-controls,
+  .bt-tabs,
+  .bt-year-pills,
+  .bt-charter-wrap .wd-pills,
   .quarto-page-breadcrumbs,
   .nav-page {
     display: none !important;

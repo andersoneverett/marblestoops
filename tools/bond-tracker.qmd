@@ -1,0 +1,317 @@
+---
+title: "\"Passed vs. Funded\" Bond & Post-Vote Tracker"
+subtitle: "Follow Baltimore's voter-approved bond ceilings, annual GO budgets, unissued borrowing backlog, and major Charter amendments."
+description: "Track Baltimore City general obligation bond authorizations (2016–2026), annual capital appropriations, authorized-but-unissued balances, Capital Projects Fund spending, and post-vote Charter amendment milestones."
+page-layout: article
+body-classes: top-level
+---
+
+[← Civic Tools](index.qmd)
+
+Approving a Baltimore bond question on Election Day does **not** spend the money. A voter-approved bond only sets a legal borrowing ceiling. Before projects break ground, the Mayor and City Council must appropriate funds in an annual Capital Improvement Program (CIP), the City must issue bonds, and agencies must spend the proceeds.
+
+Because Baltimore's public financial reports do not tie individual projects back to a single election year, this tracker keeps four distinct public-finance measures strictly separate—**never combining them into a fabricated "% spent" score**:
+
+1. **Voter ceilings (2016–2026)** — Legal borrowing caps approved by voters on Questions A–D.
+2. **Annual GO budgets** — Dollars appropriated into the adopted annual capital budget.
+3. **Authorized-but-unissued backlog** — Legal borrowing capacity not yet issued as bonds.
+4. **Capital Projects Fund spending** — All-source annual capital expenditures and balances.
+
+```{r}
+#| results: asis
+source("R/publication.R")
+
+ev <- read_utf8_csv("research/post-vote-implementation/bond_evidence.csv")
+ev$amount_num <- suppressWarnings(as.numeric(ev$amount_usd))
+
+# 1) Voter-approved ceilings: 2016-2024 from bond_evidence.csv + 2026 live from data/measures.csv
+auth_hist <- ev[ev$stage == "authorized", , drop = FALSE]
+auth_hist$year <- sub("-general$", "", auth_hist$cycle_id)
+
+m26 <- filter_measures(cycle_id = "2026-general", type = "Bond")
+m26$amount_num <- parse_bond_dollars(m26$if_approved)
+auth_2026 <- data.frame(
+  cycle_id = m26$cycle_id,
+  year = rep("2026", nrow(m26)),
+  letter = m26$letter,
+  scope = m26$title,
+  amount_num = m26$amount_num,
+  stringsAsFactors = FALSE
+)
+
+auth_all <- rbind(
+  auth_hist[, c("cycle_id", "year", "letter", "scope", "amount_num")],
+  auth_2026
+)
+auth_all$year_num <- as.integer(auth_all$year)
+auth_all <- auth_all[order(-auth_all$year_num, auth_all$letter), , drop = FALSE]
+
+fmt_m <- function(x) {
+  m <- x / 1e6
+  if (abs(m - round(m)) < 0.05) {
+    sprintf("$%sM", format(round(m), big.mark = ",", trim = TRUE))
+  } else {
+    sprintf("$%sM", format(round(m, 1), big.mark = ",", trim = TRUE))
+  }
+}
+
+fmt_usd <- function(x) {
+  sprintf("$%s", format(round(x), big.mark = ",", scientific = FALSE, trim = TRUE))
+}
+
+published_years <- published_ballots()$year
+
+# Build Panel 1 rows (Voter Ceilings)
+years_desc <- sort(unique(auth_all$year_num), decreasing = TRUE)
+max_cycle_total <- max(tapply(auth_all$amount_num, auth_all$year_num, sum))
+
+cycle_cards <- vapply(years_desc, function(yr) {
+  sub <- auth_all[auth_all$year_num == yr, , drop = FALSE]
+  tot <- sum(sub$amount_num, na.rm = TRUE)
+  pct_w <- if (max_cycle_total > 0) round(100 * tot / max_cycle_total, 1) else 0
+  items <- vapply(seq_len(nrow(sub)), function(i) {
+    r <- sub[i, ]
+    q_label <- sprintf("Question %s: %s", r$letter, r$scope)
+    if (as.character(yr) %in% published_years) {
+      href <- sprintf("../ballots/%d/question-%s/index.html", yr, tolower(r$letter))
+      label_html <- sprintf('<a href="%s">%s</a>', html_escape(href), html_escape(q_label))
+    } else {
+      label_html <- html_escape(q_label)
+    }
+    sprintf('<div class="calc-row"><dt>%s</dt><dd>%s</dd></div>', label_html, html_escape(fmt_m(r$amount_num)))
+  }, "")
+  sprintf(
+    paste0(
+      '<article class="bt-cycle-card" data-bt-year="%d">',
+      '<div class="bt-cycle-head"><h3>%d General Election</h3><strong class="bt-cycle-total">%s authorized</strong></div>',
+      '<div class="bt-bar-track" aria-hidden="true"><span class="bt-bar-fill" style="width:%.1f%%"></span></div>',
+      '<dl class="calc-breakdown">%s</dl>',
+      '</article>'
+    ),
+    yr, yr, html_escape(fmt_m(tot)), pct_w, paste(items, collapse = "")
+  )
+}, "")
+
+total_all_m <- fmt_m(sum(auth_all$amount_num, na.rm = TRUE))
+total_2016_2024_m <- fmt_m(sum(auth_hist$amount_num, na.rm = TRUE))
+total_2026_m <- fmt_m(sum(auth_2026$amount_num, na.rm = TRUE))
+
+year_btns <- paste(
+  c(
+    '<button type="button" class="wd-pill is-active" data-bt-year-btn="" aria-pressed="true">All cycles (2016\u20132026)</button>',
+    vapply(years_desc, function(yr) {
+      sprintf('<button type="button" class="wd-pill" data-bt-year-btn="%d" aria-pressed="false">%d</button>', yr, yr)
+    }, "")
+  ),
+  collapse = "\n"
+)
+
+# Build Panel 2 (Annual GO Budgets)
+go_all <- ev[ev$record_id %in% c("budget-2022-go", "budget-2023-go", "budget-2024-go", "budget-2025-go", "budget-2026-go", "plan-2027-go"), , drop = FALSE]
+go_all <- go_all[order(as.integer(go_all$fiscal_year)), , drop = FALSE]
+go_rows <- vapply(seq_len(nrow(go_all)), function(i) {
+  r <- go_all[i, ]
+  status_txt <- if (identical(r$stage, "planned")) "Planned outer year (FY26 book)" else "Adopted annual GO budget"
+  sprintf(
+    '<tr><td>FY%s</td><td>%s</td><td>%s</td></tr>',
+    html_escape(r$fiscal_year),
+    html_escape(fmt_m(r$amount_num)),
+    html_escape(status_txt)
+  )
+}, "")
+
+# Build Panel 3 (Authorized-but-Unissued Backlog)
+un19 <- ev[startsWith(ev$record_id, "unissued-2019-"), , drop = FALSE]
+un24 <- ev[startsWith(ev$record_id, "unissued-2024-"), , drop = FALSE]
+scopes_order <- c("Schools", "Public buildings and facilities", "Urban renewal and development", "Recreation and parks", "All purposes in summary")
+un_rows <- vapply(scopes_order, function(sc) {
+  v19 <- un19$amount_num[un19$scope == sc][1]
+  v24 <- un24$amount_num[un24$scope == sc][1]
+  diff_v <- v24 - v19
+  diff_str <- sprintf("%s%s", if (diff_v >= 0) "+" else "\u2212", fmt_m(abs(diff_v)))
+  row_cls <- if (identical(sc, "All purposes in summary")) ' class="bt-row-total"' else ""
+  sprintf(
+    '<tr%s><td>%s</td><td>%s</td><td>%s</td><td>%s</td></tr>',
+    row_cls,
+    html_escape(sc),
+    html_escape(fmt_usd(v19)),
+    html_escape(fmt_usd(v24)),
+    html_escape(diff_str)
+  )
+}, "")
+
+# Build Panel 4 (Capital Projects Fund Spending & Balances)
+capex <- ev[ev$stage == "spent", , drop = FALSE]
+capex <- capex[order(as.integer(capex$fiscal_year)), , drop = FALSE]
+capex_rows <- vapply(seq_len(nrow(capex)), function(i) {
+  r <- capex[i, ]
+  sprintf(
+    '<tr><td>FY%s</td><td>%s</td><td>%s</td></tr>',
+    html_escape(r$fiscal_year),
+    html_escape(fmt_usd(r$amount_num)),
+    html_escape(r$as_of_date)
+  )
+}, "")
+
+bal24 <- ev$amount_num[ev$record_id == "capital-balance-2024"][1]
+com24 <- ev$amount_num[ev$record_id == "capital-commitments-2024"][1]
+
+html_out <- paste0(
+  '<div class="tool-shell" id="bond-tracker-app">',
+  '<div class="bt-tabs" role="tablist" aria-label="Bond tracking stages">',
+  '<button type="button" class="bt-tab is-active" role="tab" id="bt-tab-auth" aria-selected="true" aria-controls="bt-panel-auth" data-bt-tab="auth">1. Voter ceilings</button>',
+  '<button type="button" class="bt-tab" role="tab" id="bt-tab-budget" aria-selected="false" aria-controls="bt-panel-budget" data-bt-tab="budget">2. Annual GO budgets</button>',
+  '<button type="button" class="bt-tab" role="tab" id="bt-tab-unissued" aria-selected="false" aria-controls="bt-panel-unissued" data-bt-tab="unissued">3. Unissued backlog</button>',
+  '<button type="button" class="bt-tab" role="tab" id="bt-tab-capex" aria-selected="false" aria-controls="bt-panel-capex" data-bt-tab="capex">4. Capital spending</button>',
+  '</div>',
+
+  # Panel 1: Voter Ceilings
+  '<section class="bt-panel" id="bt-panel-auth" role="tabpanel" aria-labelledby="bt-tab-auth">',
+  '<div class="bt-kpi-row">',
+  '<div class="bt-kpi"><span class="bt-kpi-label">2016\u20132026 ceilings</span><strong class="bt-kpi-val">', html_escape(total_all_m), '</strong><span class="bt-kpi-sub">24 passed bond questions (A\u2013D)</span></div>',
+  '<div class="bt-kpi"><span class="bt-kpi-label">2016\u20132024 subtotal</span><strong class="bt-kpi-val">', html_escape(total_2016_2024_m), '</strong><span class="bt-kpi-sub">5 cycles in post-vote study</span></div>',
+  '<div class="bt-kpi"><span class="bt-kpi-label">2026 general election</span><strong class="bt-kpi-val">', html_escape(total_2026_m), '</strong><span class="bt-kpi-sub">Latest voter-approved ceiling</span></div>',
+  '</div>',
+  '<p class="calc-help">These totals are arithmetic sums of voter-approved legal borrowing caps, not bonds issued or cash spent. Published 2022\u20132026 questions link directly to full measure pages.</p>',
+  '<div class="wd-pills bt-year-pills" role="group" aria-label="Filter bond ceilings by election year">', year_btns, '</div>',
+  '<div class="bt-cycle-grid">', paste(cycle_cards, collapse = "\n"), '</div>',
+  '</section>',
+
+  # Panel 2: Annual GO Budgets
+  '<section class="bt-panel" id="bt-panel-budget" role="tabpanel" aria-labelledby="bt-tab-budget" hidden>',
+  '<div class="bt-kpi-row">',
+  '<div class="bt-kpi"><span class="bt-kpi-label">FY2022\u2013FY2025 annual GO</span><strong class="bt-kpi-val">$80M / yr</strong><span class="bt-kpi-sub">Adopted annual GO capital budget</span></div>',
+  '<div class="bt-kpi"><span class="bt-kpi-label">FY2026 adopted GO</span><strong class="bt-kpi-val">$125M</strong><span class="bt-kpi-sub">Includes $27.5M school subset</span></div>',
+  '<div class="bt-kpi"><span class="bt-kpi-label">FY2027 outer-year plan</span><strong class="bt-kpi-val">$125M</strong><span class="bt-kpi-sub">Planned only in FY26 budget book</span></div>',
+  '</div>',
+  '<p class="calc-help">Only the first year of a Six-Year Capital Improvement Program is adopted; outer years are revisited. School GO lines ($19M reported in FY2023; $27.5M in FY2026) are subsets of the annual GO total and must not be added on top of it.</p>',
+  '<table><thead><tr><th>Fiscal year</th><th>GO capital funding</th><th>Budget status</th></tr></thead><tbody>',
+  paste(go_rows, collapse = "\n"),
+  '</tbody></table>',
+  '<p class="calc-footnote">City budget books associate the 2020 vote with FY2022\u201323, the 2022 vote with FY2024\u201325, and the 2024 vote with FY2026\u201327, but those planning labels do not allocate actual bond proceeds to specific elections.</p>',
+  '</section>',
+
+  # Panel 3: Authorized-but-Unissued Backlog
+  '<section class="bt-panel" id="bt-panel-unissued" role="tabpanel" aria-labelledby="bt-tab-unissued" hidden>',
+  '<div class="bt-kpi-row">',
+  '<div class="bt-kpi"><span class="bt-kpi-label">June 30, 2019 backlog</span><strong class="bt-kpi-val">$435.5M</strong><span class="bt-kpi-sub">Authorized but unissued (FY19 CAFR)</span></div>',
+  '<div class="bt-kpi"><span class="bt-kpi-label">June 30, 2024 backlog</span><strong class="bt-kpi-val">$561.5M</strong><span class="bt-kpi-sub">Predates the Nov. 2024 vote</span></div>',
+  '<div class="bt-kpi"><span class="bt-kpi-label">5-year change</span><strong class="bt-kpi-val">+$126.0M</strong><span class="bt-kpi-sub">Net growth in unissued capacity</span></div>',
+  '</div>',
+  '<p class="calc-help">Authorized-but-unissued balances measure remaining legal borrowing capacity across multiple past elections—not unspent cash sitting in a bank account. Legacy ACFR purpose categories do not map one-to-one to ballot Questions A\u2013D.</p>',
+  '<table><thead><tr><th>ACFR purpose category</th><th>As of June 30, 2019</th><th>As of June 30, 2024</th><th>Change</th></tr></thead><tbody>',
+  paste(un_rows, collapse = "\n"),
+  '</tbody></table>',
+  '<p class="calc-footnote">Selected major categories are shown above alongside the ACFR "All purposes" total; smaller legacy categories account for the difference between the four rows and the grand total.</p>',
+  '</section>',
+
+  # Panel 4: Capital Projects Fund Spending & Balances
+  '<section class="bt-panel" id="bt-panel-capex" role="tabpanel" aria-labelledby="bt-tab-capex" hidden>',
+  '<div class="bt-kpi-row">',
+  '<div class="bt-kpi"><span class="bt-kpi-label">FY2024 capital spending</span><strong class="bt-kpi-val">$184.9M</strong><span class="bt-kpi-sub">All-source Capital Projects Fund</span></div>',
+  '<div class="bt-kpi"><span class="bt-kpi-label">Restricted fund balance</span><strong class="bt-kpi-val">', html_escape(fmt_m(bal24)), '</strong><span class="bt-kpi-sub">June 30, 2024 (all sources)</span></div>',
+  '<div class="bt-kpi"><span class="bt-kpi-label">Capital commitments</span><strong class="bt-kpi-val">', html_escape(fmt_m(com24)), '</strong><span class="bt-kpi-sub">Outstanding governmental contracts</span></div>',
+  '</div>',
+  '<p class="calc-help">Capital Projects Fund expenditures include state/federal grants, pay-as-you-go funding, and legacy projects alongside GO bonds. They are accounting expenditures, not referendum-specific GO spending.</p>',
+  '<table><thead><tr><th>Fiscal year</th><th>Capital Projects Fund expenditures</th><th>Period ended</th></tr></thead><tbody>',
+  paste(capex_rows, collapse = "\n"),
+  '</tbody></table>',
+  '</section>',
+
+  '</div>'
+)
+
+raw_html_block(html_out)
+```
+
+## Major Charter amendments: post-vote milestones
+
+Passing a Charter amendment changes Baltimore's legal framework, but implementation happens across later ordinances, budgets, Board of Estimates approvals, and audits. Below is the documented post-vote record for seven major 2016–2024 Charter amendments (as of December 2026):
+
+```{=html}
+<div class="bt-charter-wrap" id="bt-charter-status">
+  <div class="wd-pills" role="group" aria-label="Filter Charter amendment milestones">
+    <button type="button" class="wd-pill is-active" data-bt-cfilter="" aria-pressed="true">All 7 amendments</button>
+    <button type="button" class="wd-pill" data-bt-cfilter="funds" aria-pressed="false">Dedicated funds</button>
+    <button type="button" class="wd-pill" data-bt-cfilter="governance" aria-pressed="false">Governance &amp; police</button>
+    <button type="button" class="wd-pill" data-bt-cfilter="waterfront" aria-pressed="false">Water &amp; waterfront</button>
+  </div>
+
+  <div class="wd-grid bt-charter-grid">
+    <article class="wd-card" data-bt-ccat="funds">
+      <span class="wd-cat-tag">2016 Question E · Dedicated fund</span>
+      <h3 class="wd-title">Children and Youth Fund</h3>
+      <p class="wd-summary">Charter Article I, § 13 mandates an annual appropriation of at least $0.03 per $100 of taxable assessed value ($14.2M budgeted in FY2024; $15.2M in FY2025). BCYF Inc. serves as fiscal agent; City Code (including Ord. 26-114) requires quarterly grantee reporting and triennial Comptroller performance audits beginning FY2027. The Office of the Inspector General listed a November 2025 preliminary review and November 2026 follow-up.</p>
+      <p class="wd-more"><a href="../charter/article-01.html#s-13">Read Charter Article I, § 13 →</a></p>
+    </article>
+
+    <article class="wd-card" data-bt-ccat="funds">
+      <span class="wd-cat-tag">2016 Question J · Dedicated fund</span>
+      <h3 class="wd-title">Affordable Housing Trust Fund</h3>
+      <p class="wd-summary">Separate from affordable-housing GO bonds. Charter Article I, § 14 created a nonlapsing trust fund, and Ordinance 18-215 dedicated yield-excise-tax proceeds up to $16M (plus half above $16M) subject to annual appropriation. DHCD's FY2026 Community Land Trust awards list Eagles Nest ($600,000) and Harlem Park ($480,000) pending Board of Estimates approval.</p>
+      <p class="wd-more"><a href="../charter/article-01.html#s-14">Read Charter Article I, § 14 →</a></p>
+    </article>
+
+    <article class="wd-card" data-bt-ccat="waterfront">
+      <span class="wd-cat-tag">2018 Question E · Public utilities</span>
+      <h3 class="wd-title">Water &amp; sewer privatization ban</h3>
+      <p class="wd-summary">Established inalienability and franchise restrictions protecting Baltimore's water and sewer systems (not a capital appropriation). A Regional Water Governance Task Force voted recommendations in January 2024, and a subsequent Mayor's Work Group is studying regional-authority options; no system transfer has been executed.</p>
+      <p class="wd-more"><a href="../charter/article-08.html#s-1">Read Charter Article VIII, § 1 →</a></p>
+    </article>
+
+    <article class="wd-card" data-bt-ccat="governance">
+      <span class="wd-cat-tag">2020 Question F · Budget authority</span>
+      <h3 class="wd-title">City Council budget reallocation</h3>
+      <p class="wd-summary">Expanded City Council's authority to reallocate funds within Charter limits rather than only cutting proposed spending. The Department of Planning identifies FY2024 as the first fiscal year in which Council could both reduce and add general-fund capital projects.</p>
+      <p class="wd-more"><a href="../charter/article-06.html#s-7">Read Charter Article VI, § 7 →</a></p>
+    </article>
+
+    <article class="wd-card" data-bt-ccat="governance">
+      <span class="wd-cat-tag">2022 Question H &amp; 2024 Question E · Policing</span>
+      <h3 class="wd-title">Police Department local control</h3>
+      <p class="wd-summary">Implemented in two stages: an initial transfer into the City Charter took effect January 1, 2023 (2021 Ch. 133), and removal of remaining state legislative restrictions took effect January 1, 2025 following 2024 Ch. 947 and voter ratification of Question E. Expanded legal authority is distinct from subsequent policy or budget changes.</p>
+      <p class="wd-more"><a href="../ballots/2022/question-h/index.html">2022 Question H</a> · <a href="../ballots/2024/question-e/index.html">2024 Question E</a> · <a href="../charter/article-07.html#s-141">Charter Article VII, § 141</a></p>
+    </article>
+
+    <article class="wd-card" data-bt-ccat="waterfront">
+      <span class="wd-cat-tag">2024 Question F · Waterfront</span>
+      <h3 class="wd-title">Harborplace park-use amendment</h3>
+      <p class="wd-summary">Modified Inner Harbor Park use restrictions (not a bond authorization or construction contract). After the Supreme Court of Maryland allowed ballot certification (opinion issued January 28, 2025), the City reported Board of Estimates approval of agreement terms on December 2, 2026—including a reported 99-year lease at $50,000/year and a $10M developer community-fund commitment. Projected 2027 work and 2031 phase-one completion remain conditional.</p>
+      <p class="wd-more"><a href="../ballots/2024/question-f/index.html">2024 Question F</a> · <a href="../charter/article-01.html#s-9">Charter Article I, § 9</a></p>
+    </article>
+
+    <article class="wd-card" data-bt-ccat="funds">
+      <span class="wd-cat-tag">2024 Question G · Dedicated fund</span>
+      <h3 class="wd-title">Community Reinvestment &amp; Reparations Fund</h3>
+      <p class="wd-summary">Created a nonlapsing fund in Charter Article I, § 20 for State cannabis-tax disbursements and future appropriations, without fixing an annual dollar amount. The Commission lists an October 2026 report; February and April 2026 Maryland Attorney General opinion requests are posted publicly (not an AG opinion or court ruling), and state reporting guidance set October 1, 2026 for initial local distribution plans.</p>
+      <p class="wd-more"><a href="../ballots/2024/question-g/index.html">2024 Question G</a></p>
+    </article>
+  </div>
+</div>
+```
+
+## What public reports still do not show
+
+Even with full ACFRs and adopted budget books, three records are missing from public summaries and would require dedicated Finance/BBMR schedules or Maryland Public Information Act (MPIA) requests:
+
+- **Election-to-project crosswalks** tying each approved bond question (A–D) and enabling ordinance to individual bond series and capital projects.
+- **Source-coded payment ledgers** separating GO bond proceeds from state/federal grants and pay-as-you-go cash inside the Capital Projects Fund.
+- **Reconciled grant disbursement schedules** distinguishing budgeted appropriations and pending Board of Estimates awards from actual cash paid out under dedicated Charter funds.
+
+## Sources
+
+```{r}
+#| results: asis
+source("R/publication.R")
+src <- read_utf8_csv("research/post-vote-implementation/sources.csv")
+items <- vapply(seq_len(nrow(src)), function(i) {
+  r <- src[i, ]
+  sprintf(
+    '<li><a href="%s">%s</a>, %s</li>',
+    html_escape(r$url),
+    html_escape(r$title),
+    html_escape(r$publisher)
+  )
+}, "")
+raw_html_block(paste0('<div class="sources-quiet"><ul>', paste(items, collapse = ""), "</ul></div>"))
+```

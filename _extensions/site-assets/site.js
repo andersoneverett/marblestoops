@@ -1713,6 +1713,61 @@ document.addEventListener("DOMContentLoaded", function () {
     updatePetitionCalc();
   }
 
+  // "Passed vs. Funded" Bond & Post-Vote Tracker (tools/bond-tracker.qmd)
+  var btApp = document.getElementById("bond-tracker-app");
+  if (btApp) {
+    var btTabs = Array.prototype.slice.call(btApp.querySelectorAll("[data-bt-tab]"));
+    var btPanels = Array.prototype.slice.call(btApp.querySelectorAll(".bt-panel"));
+    btTabs.forEach(function (tab) {
+      tab.addEventListener("click", function () {
+        var target = tab.getAttribute("data-bt-tab");
+        btTabs.forEach(function (t) {
+          var active = t === tab;
+          t.classList.toggle("is-active", active);
+          t.setAttribute("aria-selected", active ? "true" : "false");
+        });
+        btPanels.forEach(function (panel) {
+          panel.hidden = panel.id !== "bt-panel-" + target;
+        });
+      });
+    });
+
+    var btYearBtns = Array.prototype.slice.call(btApp.querySelectorAll("[data-bt-year-btn]"));
+    var btCycleCards = Array.prototype.slice.call(btApp.querySelectorAll(".bt-cycle-card"));
+    btYearBtns.forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var yr = btn.getAttribute("data-bt-year-btn") || "";
+        btYearBtns.forEach(function (b) {
+          var active = b === btn;
+          b.classList.toggle("is-active", active);
+          b.setAttribute("aria-pressed", active ? "true" : "false");
+        });
+        btCycleCards.forEach(function (card) {
+          card.hidden = Boolean(yr && card.getAttribute("data-bt-year") !== yr);
+        });
+      });
+    });
+  }
+
+  var btCharter = document.getElementById("bt-charter-status");
+  if (btCharter) {
+    var btCFilters = Array.prototype.slice.call(btCharter.querySelectorAll("[data-bt-cfilter]"));
+    var btCCards = Array.prototype.slice.call(btCharter.querySelectorAll("[data-bt-ccat]"));
+    btCFilters.forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var cat = btn.getAttribute("data-bt-cfilter") || "";
+        btCFilters.forEach(function (b) {
+          var active = b === btn;
+          b.classList.toggle("is-active", active);
+          b.setAttribute("aria-pressed", active ? "true" : "false");
+        });
+        btCCards.forEach(function (card) {
+          card.hidden = Boolean(cat && card.getAttribute("data-bt-ccat") !== cat);
+        });
+      });
+    });
+  }
+
   // Selective Offline PWA Service Worker registration
   if (
     "serviceWorker" in navigator &&
