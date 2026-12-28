@@ -40,7 +40,7 @@ glossary:
 website:
   title: "Marble Stoops"
   site-url: "https://andersoneverett.github.io/marblestoops"
-  description: "Baltimore's ballot questions in plain language, a searchable City Charter, and a plain-language civic glossary."
+  description: "Baltimore civic tools, plain-language ballot records, a searchable City Charter, and a civic glossary."
   favicon: images/favicon.svg
   image: images/og-stoops.jpg
   open-graph: true

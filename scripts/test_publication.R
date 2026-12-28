@@ -97,7 +97,7 @@ lnk_ch <- measure_link("2026-general", "A")
 lnk_root <- measure_link("2024-general", "H", label = "2024 Question H", from = "root")
 lnk_bal <- measure_link("2026-general", "I", from = "ballots")
 stopifnot(
-  identical(lnk_ch, "[2026 Question A: Affordable housing](../ballots/2026/question-a/index.qmd)"),
+  identical(lnk_ch, "[2026 Question A: Affordable Housing](../ballots/2026/question-a/index.qmd)"),
   identical(lnk_root, "[2024 Question H](ballots/2024/question-h/index.qmd)"),
   identical(lnk_bal, "[2026 Question I: Baltimore Baby Fund](2026/question-i/index.qmd)")
 )

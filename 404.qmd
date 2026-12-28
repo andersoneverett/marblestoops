@@ -1,5 +1,5 @@
 ---
-title: "Page not found"
+title: "Page Not Found"
 subtitle: "That address is not part of Marble Stoops."
 description: "Page not found on Marble Stoops."
 page-layout: article

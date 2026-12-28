@@ -1,5 +1,5 @@
 ---
-title: "Privacy policy"
+title: "Privacy Policy"
 subtitle: "What this project collects and why."
 description: "Marble Stoops is a non-commercial civic project that does not use analytics trackers, advertising scripts, or tracking cookies."
 page-layout: article
@@ -16,7 +16,7 @@ Marble Stoops does not use analytics trackers, advertising scripts, or tracking 
 
 ## Browser storage and offline cache
 
-When you save ballot measures, Charter sections, or glossary terms to a **Meeting handout**, that list is stored only in your own browser (`localStorage`) and is never sent to any server. To let residents read the City Charter, Ballot Archive, and Civic Glossary offline, your browser may also cache reference pages and fonts locally via a standard service worker. You can clear both at any time in your browser settings or by clicking **Clear** inside the handout tray.
+When you save ballot measures, Charter sections, or glossary terms to a **Meeting Handout**, that list is stored only in your own browser (`localStorage`) and is never sent to any server. To let residents read the City Charter, Ballot Archive, and Civic Glossary offline, your browser may also cache reference pages and fonts locally via a standard service worker. You can clear both at any time in your browser settings or by clicking **Clear** inside the handout tray.
 
 ## Hosting logs
 

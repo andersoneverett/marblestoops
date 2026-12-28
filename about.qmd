@@ -1,15 +1,16 @@
 ---
 title: "About Marble Stoops"
-subtitle: "Plain-language Baltimore ballot records, the City Charter, and civic definitions."
-description: "What Marble Stoops is, how to use the Ballot Archive, City Charter, and Civic Glossary, who built it, and how sources and corrections are handled."
+subtitle: "Plain-language Baltimore civic tools, ballot records, the City Charter, and civic definitions."
+description: "What Marble Stoops is, how to use its Civic Tools, Ballot Archive, City Charter, and Civic Glossary, who built it, and how sources and corrections are handled."
 page-layout: article
 body-classes: top-level
 ---
 
 **Marble Stoops** is an independent civic reference for Baltimore City residents, grounded in asset-based community development—starting from the public institutions, shared property, and governing rules neighborhoods already hold.
 
-## How to use the three tools
+## What's inside
 
+- **[Civic Tools](tools/index.qmd)** — Five browser-based calculators and navigators grounded in Baltimore City and Maryland law: the Ground Rent Redemption Calculator, "Who Decides This?" Charter Navigator, Citizen Petition Threshold Calculator, "Passed vs. Funded" Bond Tracker, and Bond & Household Tax-Impact Explorer.
 - **[Ballot Archive](ballots/index.qmd)** — Baltimore City ballot questions from recent general elections. Every question page opens with what the measure does in plain language, followed by the verbatim ballot wording, sourced arguments from public media and officials, certified vote counts, and links to original records. Statewide questions and candidate races are outside this archive.
 - **[Baltimore City Charter](charter/index.qmd)** — All eleven articles of Baltimore's governing charter compiled directly from the City of Baltimore Law Library's published XML release, organized by article and section so residents can read and search specific rules.
 - **[Civic Glossary](glossary.qmd)** — Plain-language definitions for legal, financial, housing, and election terms, with click-to-read popups linked directly inside ballot summaries and City Charter articles.

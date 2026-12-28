@@ -295,7 +295,7 @@ search_box <- paste0(
   "</div>\n```\n"
 )
 landing <- c(
-  front("Charter of Baltimore City", 'description: "All eleven articles of the Baltimore City Charter in a readable, searchable edition."\npage-navigation: true\n'),
+  front("Baltimore City Charter", 'description: "All eleven articles of the Baltimore City Charter in a readable, searchable edition."\npage-navigation: true\n'),
   source_note(CITY),
   "The Charter is Baltimore's governing document, often described as the City's constitution. Search every section below or browse by article.\n",
   search_box,

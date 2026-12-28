@@ -1,5 +1,5 @@
 ---
-title: "\"Passed vs. Funded\" Bond & Post-Vote Tracker"
+title: "\"Passed vs. Funded\" Bond Tracker"
 subtitle: "Follow Baltimore's voter-approved bond ceilings, annual GO budgets, unissued borrowing backlog, and major Charter amendments."
 description: "Track Baltimore City general obligation bond authorizations (2016–2026), annual capital appropriations, authorized-but-unissued balances, Capital Projects Fund spending, and post-vote Charter amendment milestones."
 page-layout: article

@@ -8,8 +8,6 @@ body-classes: top-level
 
 Every tool here runs entirely in your browser. Nothing you enter is saved to a server or shared with anyone.
 
-## Available now
-
 ```{=html}
 <div class="tool-grid">
   <a class="tool-card tool-card-teal" href="ground-rent.html">
