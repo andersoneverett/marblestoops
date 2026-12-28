@@ -135,6 +135,14 @@ a:hover {
   text-decoration-thickness: 2px;
 }
 
+/* Cross-reference and source-note links sit on tinted/highlighted
+   backgrounds where --teal falls below AA; use the darker teal. */
+a.xref,
+.note-cite a,
+.note-src a {
+  color: var(--teal-hover);
+}
+
 :focus-visible {
   outline: 3px solid var(--gold-text);
   outline-offset: 3px;
@@ -1117,7 +1125,7 @@ button.glossary {
   margin: 0;
   border: 0;
   border-bottom: 2px dotted var(--gold);
-  background: linear-gradient(transparent 55%, var(--hl-yellow) 55%);
+  background: transparent;
   color: var(--ink);
   font: inherit;
   line-height: inherit;
