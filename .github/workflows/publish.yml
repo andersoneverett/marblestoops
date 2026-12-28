@@ -49,6 +49,8 @@ jobs:
         uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
           node-version: '22'
+      - name: Run calculator unit tests
+        run: node scripts/test_calculators.js
       - name: Check rendered site accessibility (axe / WCAG 2.1 AA)
         env:
           PUPPETEER_EXECUTABLE_PATH: /usr/bin/google-chrome
@@ -57,7 +59,7 @@ jobs:
           SERVER_PID=$!
           trap 'kill "$SERVER_PID" 2>/dev/null || true' EXIT
           sleep 2
-          npx --yes pa11y-ci --config .pa11yci.json
+          npx --yes pa11y-ci@5.0.0 --config .pa11yci.json
       - name: Upload rendered preview
         if: github.event_name == 'pull_request'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

@@ -1046,7 +1046,6 @@ document.addEventListener("DOMContentLoaded", function () {
       };
       window.addEventListener("afterprint", cleanup);
       window.print();
-      window.setTimeout(cleanup, 1500);
     });
 
     var copyListBtn = document.createElement("button");
@@ -1303,10 +1302,10 @@ document.addEventListener("DOMContentLoaded", function () {
     var grPresets = Array.prototype.slice.call(grRoot.querySelectorAll("[data-gr-preset]"));
 
     var grEraConfig = {
-      "1982-2007": { rate: 0.12, label: "12% capitalization rate (8.33\u00d7 annual rent)", eraName: "July 2, 1982 \u2013 January 21, 2007" },
-      "1888-1982": { rate: 0.06, label: "6% capitalization rate (16.67\u00d7 annual rent)", eraName: "April 6, 1888 \u2013 July 1, 1982" },
-      "1884-1888": { rate: 0.04, label: "4% capitalization rate (25.00\u00d7 annual rent)", eraName: "April 9, 1884 \u2013 April 5, 1888" },
-      "pre-1884": { rate: 0.06, label: "6% statutory cap rate (if no renewal preserved irredeemability)", eraName: "Before April 9, 1884" }
+      "1982-2007": { multiplier: 8.33, label: "8.33 statutory multiplier (12% capitalization rate)", eraName: "July 2, 1982 \u2013 January 21, 2007" },
+      "1888-1982": { multiplier: 16.66, label: "16.66 statutory multiplier (6% capitalization rate)", eraName: "April 6, 1888 \u2013 July 1, 1982" },
+      "1884-1888": { multiplier: 25, label: "25 statutory multiplier (4% capitalization rate)", eraName: "April 8, 1884 \u2013 April 5, 1888" },
+      "pre-1884": { multiplier: 16.66, label: "16.66 statutory multiplier (6% cap rate if not renewed)", eraName: "Before April 9, 1884" }
     };
 
     function formatUsd(amount) {
@@ -1328,7 +1327,7 @@ document.addEventListener("DOMContentLoaded", function () {
       var fee = method === "sdat-expedited" ? 70 : method === "sdat-regular" ? 20 : 0;
       var cappedYears = reg === "no" ? 0 : Math.min(unpaidYears, 3);
       var backRent = rent * cappedYears;
-      var buyout = isIrredeemable ? NaN : rent / cfg.rate;
+      var buyout = isIrredeemable ? NaN : Math.round(rent * cfg.multiplier * 100) / 100;
       var total = isIrredeemable ? NaN : buyout + backRent + fee;
       return {
         rent: rent,
@@ -1365,7 +1364,7 @@ document.addEventListener("DOMContentLoaded", function () {
         if (grTotalEl) grTotalEl.textContent = "Depends on negotiated price";
       } else {
         if (grPriceEl) grPriceEl.textContent = formatUsd(st.buyout);
-        if (grFormulaEl) grFormulaEl.textContent = formatUsd(st.rent) + " \u00f7 " + st.cfg.label;
+        if (grFormulaEl) grFormulaEl.textContent = formatUsd(st.rent) + " \u00d7 " + st.cfg.label;
         if (grBuyoutEl) grBuyoutEl.textContent = formatUsd(st.buyout);
         if (grTotalEl) grTotalEl.textContent = formatUsd(st.total);
       }
@@ -1403,7 +1402,7 @@ document.addEventListener("DOMContentLoaded", function () {
         alerts.push("Pre-1884 irredeemable notice: Confirm the renewal filing in SDAT's Ground Rent Registry and consult a Maryland real estate attorney or title company before negotiating.");
       }
       if (st.reg === "no") {
-        alerts.push("Unregistered ground rent: Under Md. Code, Real Property \u00a7 8-806, a holder cannot legally collect ground rent unless the lease is registered with SDAT.");
+        alerts.push("Unregistered ground rent: Under Md. Code, Real Property \u00a7 8-707, a holder cannot legally collect ground rent unless the lease is registered with SDAT.");
       } else if (st.reg === "unsure") {
         alerts.push("Check SDAT first: Verify registration in SDAT's Ground Rent Registry before paying any back rent or filing a redemption application.");
       }

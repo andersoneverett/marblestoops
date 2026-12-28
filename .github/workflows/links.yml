@@ -32,4 +32,6 @@ jobs:
             glossary.qmd
             ballots/index.qmd
             charter/index.qmd
-            '_ballot_text/*.md'
+            '_ballot_text/**/*.qmd'
+            'tools/*.qmd'
+            research/post-vote-implementation/sources.csv

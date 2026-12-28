@@ -18,6 +18,14 @@
     "http://127.0.0.1:4173/charter/index.html",
     "http://127.0.0.1:4173/glossary.html",
     "http://127.0.0.1:4173/about.html",
-    "http://127.0.0.1:4173/404.html"
+    "http://127.0.0.1:4173/404.html",
+    "http://127.0.0.1:4173/tools/index.html",
+    "http://127.0.0.1:4173/tools/ground-rent.html",
+    "http://127.0.0.1:4173/tools/who-decides.html",
+    "http://127.0.0.1:4173/tools/petition-threshold.html",
+    "http://127.0.0.1:4173/tools/bond-tracker.html",
+    "http://127.0.0.1:4173/tools/tax-impact.html",
+    "http://127.0.0.1:4173/ballots/2026/question-a/index.html",
+    "http://127.0.0.1:4173/charter/article-01.html"
   ]
 }

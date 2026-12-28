@@ -8,7 +8,7 @@ body-classes: top-level
 
 [← Civic Tools](index.qmd)
 
-Many Baltimore rowhouses are still subject to [ground rent](../glossary.qmd#term-ground-rent)—an annual payment to the owner of the land beneath the house. Under Maryland law (`Md. Code, Real Property § 8-110`), most residential homeowners have the legal right to **redeem** (buy out) their ground rent at a fixed capitalization rate and own both the house and the land in fee simple.
+Many Baltimore rowhouses are still subject to [ground rent](../glossary.qmd#term-ground-rent)—an annual payment to the owner of the land beneath the house. Under Maryland law (`Md. Code, Real Property § 8-804`), most residential homeowners have the legal right to **redeem** (buy out) their ground rent using a statutory multiplier and own both the house and the land in fee simple.
 
 ```{=html}
 <div class="tool-shell" id="ground-rent-calc">
@@ -29,12 +29,12 @@ Many Baltimore rowhouses are still subject to [ground rent](../glossary.qmd#term
       <div class="calc-field">
         <label class="calc-label" for="gr-era">When was the ground lease created?</label>
         <select id="gr-era" class="calc-select" aria-describedby="gr-era-help">
-          <option value="1888-1982" selected>April 6, 1888 – July 1, 1982 (6% cap rate · most rowhouses)</option>
-          <option value="1982-2007">July 2, 1982 – January 21, 2007 (12% cap rate)</option>
-          <option value="1884-1888">April 9, 1884 – April 5, 1888 (4% cap rate)</option>
+          <option value="1888-1982" selected>April 6, 1888 – July 1, 1982 (16.66× · 6% cap rate · most rowhouses)</option>
+          <option value="1982-2007">July 2, 1982 – January 21, 2007 (8.33× · 12% cap rate)</option>
+          <option value="1884-1888">April 8, 1884 – April 5, 1888 (25× · 4% cap rate)</option>
           <option value="pre-1884">Before April 9, 1884 (check irredeemability status)</option>
         </select>
-        <p class="calc-help" id="gr-era-help">Check your deed or SDAT's Ground Rent Registry for the original lease date. New residential ground leases were banned starting January 22, 2007.</p>
+        <p class="calc-help" id="gr-era-help">Check your deed or SDAT's Ground Rent Registry for the original lease date. New residential ground leases were banned starting January 22, 2007 (§ 8-803).</p>
       </div>
 
       <div class="calc-field calc-checkbox-field" id="gr-pre1884-wrap" hidden>
@@ -42,7 +42,7 @@ Many Baltimore rowhouses are still subject to [ground rent](../glossary.qmd#term
           <input type="checkbox" id="gr-irredeemable" class="calc-checkbox">
           <span>Owner filed a renewal notice with SDAT on or before April 1, 2023 to preserve irredeemability</span>
         </label>
-        <p class="calc-help">If no timely renewal notice was filed, a pre-1884 lease became redeemable under Maryland law.</p>
+        <p class="calc-help">If no timely renewal notice was filed, a pre-1884 lease converted to redeemable at 16.66× annual rent (§ 8-805).</p>
       </div>
 
       <div class="calc-field">
@@ -52,7 +52,7 @@ Many Baltimore rowhouses are still subject to [ground rent](../glossary.qmd#term
           <option value="no">No — not registered with SDAT</option>
           <option value="unsure">Not sure — haven't checked yet</option>
         </select>
-        <p class="calc-help" id="gr-reg-help">Under § 8-806, a ground rent holder cannot collect rent unless the lease is registered with SDAT and notice is mailed at least 60 days before payment is due.</p>
+        <p class="calc-help" id="gr-reg-help">Under § 8-707 and § 8-809, a ground rent holder cannot collect rent unless the lease is registered with SDAT and notice is mailed at least 60 days before payment is due.</p>
       </div>
 
       <div class="calc-field">
@@ -73,13 +73,13 @@ Many Baltimore rowhouses are still subject to [ground rent](../glossary.qmd#term
 
     <section class="calc-output" aria-live="polite" aria-label="Estimated ground rent redemption breakdown">
       <p class="calc-output-eyebrow">Estimated statutory buyout</p>
-      <p class="calc-big-number" id="gr-redemption-price">$1,500.00</p>
-      <p class="calc-formula-note" id="gr-formula-note">$90.00 ÷ 6% capitalization rate (16.67× annual rent)</p>
+      <p class="calc-big-number" id="gr-redemption-price">$1,499.40</p>
+      <p class="calc-formula-note" id="gr-formula-note">$90.00 × 16.66 statutory multiplier (6% capitalization rate)</p>
 
       <dl class="calc-breakdown">
         <div class="calc-row">
           <dt>Statutory redemption lump sum</dt>
-          <dd id="gr-out-buyout">$1,500.00</dd>
+          <dd id="gr-out-buyout">$1,499.40</dd>
         </div>
         <div class="calc-row">
           <dt>Collectible back rent</dt>
@@ -91,11 +91,11 @@ Many Baltimore rowhouses are still subject to [ground rent](../glossary.qmd#term
         </div>
         <div class="calc-row calc-row-total">
           <dt>Estimated cash needed</dt>
-          <dd id="gr-out-total">$1,520.00</dd>
+          <dd id="gr-out-total">$1,519.40</dd>
         </div>
       </dl>
 
-      <p class="calc-context-note" id="gr-context-note">Paying $90.00 a year adds up to $1,500.00 in 16.7 years—and $2,700.00 over 30 years. Redeeming eliminates the annual payment permanently.</p>
+      <p class="calc-context-note" id="gr-context-note">Paying $90.00 a year adds up to $1,499.40 in 16.7 years—and $2,700.00 over 30 years. Redeeming eliminates the annual payment permanently.</p>
 
       <div class="calc-alert" id="gr-status-callout" hidden></div>
 
@@ -109,33 +109,33 @@ Many Baltimore rowhouses are still subject to [ground rent](../glossary.qmd#term
 </div>
 
 <noscript>
-  <p class="source-note">JavaScript is turned off, so the interactive calculator is inactive. Use the statutory capitalization table below: divide your annual ground rent by the capitalization rate for your lease era (for example, $90 ÷ 0.06 = $1,500).</p>
+  <p class="source-note">JavaScript is turned off, so the interactive calculator is inactive. Use the statutory multiplier table below: multiply your annual ground rent by the statutory factor for your lease era (for example, $90 × 16.66 = $1,499.40).</p>
 </noscript>
 ```
 
-## Statutory capitalization rates
+## Statutory redemption multipliers
 
-Under `Md. Code, Real Property § 8-110`, the maximum statutory redemption price equals the annual ground rent divided by the capitalization rate for the date the lease was created:
+Under `Md. Code, Real Property § 8-804(b)(2)` (and `§ 8-805(f)` for converted pre-1884 leases), the maximum statutory redemption price equals the annual ground rent **multiplied by** the statutory factor for the date the lease was created:
 
-| Lease creation period | Capitalization rate | Multiplier | Example (\$90/yr rent) |
+| Lease creation period | Statutory multiplier | Capitalization rate | Example (\$90/yr rent) |
 | :--- | :--- | :--- | :--- |
-| July 2, 1982 – January 21, 2007 | 12% | 8.33× | \$750.00 |
-| April 6, 1888 – July 1, 1982 | 6% | 16.67× | \$1,500.00 |
-| April 9, 1884 – April 5, 1888 | 4% | 25.00× | \$2,250.00 |
-| Before April 9, 1884 | Negotiable if renewed; otherwise redeemable | Varies | Check SDAT renewal |
+| July 2, 1982 – January 21, 2007 | 8.33× | 12% | \$749.70 |
+| April 6, 1888 – July 1, 1982 | 16.66× | 6% | \$1,499.40 |
+| April 8, 1884 – April 5, 1888 | 25× | 4% | \$2,250.00 |
+| Before April 9, 1884 | 16.66× if not renewed; negotiable if preserved | 6% (if converted) | Check SDAT renewal |
 
-Maryland prohibited creating new residential ground leases on or after **January 22, 2007**.
+Maryland prohibited creating new residential ground leases on or after **January 22, 2007** (`Md. Code, Real Property § 8-803`).
 
 ## How to redeem your ground rent
 
 1. **Look up your property in SDAT's Ground Rent Registry.** Confirm whether the ground rent is registered, who holds it, and the lease creation date shown in land records.
-2. **Check whether any bill is legally collectible.** A ground rent holder cannot collect rent unless the lease is registered with SDAT and written notice was mailed at least **60 days** before payment was due (`§ 8-806`). Even when registered, collectible back rent is capped at **3 years**.
-3. **Choose direct redemption or SDAT's redemption program.** You can contact the ground rent holder directly—some owners accept less than the statutory formula—or apply through the State Department of Assessments and Taxation (`§ 8-805`), which is especially useful if the owner cannot be located or has not communicated in 3 years.
+2. **Check whether any bill is legally collectible.** A ground rent holder cannot collect rent unless the lease is registered with SDAT (`§ 8-707`) and written notice on the statutory form was mailed at least **60 days** before payment was due (`§ 8-809`). Even when registered, collectible back rent is capped at **3 years** (`§ 8-806`).
+3. **Choose direct redemption or SDAT's redemption program.** You can contact the ground rent holder directly—some owners accept less than the statutory formula—or apply through the State Department of Assessments and Taxation (`§ 8-804(f)`), which is especially useful if the owner cannot be located or has not communicated in 3 years.
 4. **File the SDAT application and fee.** Mail the Redemption Application with a check or money order for **\$20** (regular processing, roughly 9 weeks) or **\$70** (expedited processing, roughly 5 weeks) to SDAT, 700 East Pratt Street, 2nd Floor, Suite 2700, Baltimore, MD 21202.
-5. **Complete payment after the 100-day waiting period.** No sooner than **100 days** after SDAT approves your application, mail the Affidavit of Certificate of Redemption and a certified check for the lump-sum redemption amount to SDAT.
+5. **Complete payment after the waiting period.** No sooner than **100 days** after SDAT approves your application (and at least 90 days after SDAT posts the application online under `§ 8-804(f)`), mail the Affidavit of Certificate of Redemption and a certified check for the lump-sum redemption amount to SDAT.
 6. **Record your Certificate of Redemption.** Once SDAT issues the Certificate of Redemption, record it in Baltimore City Circuit Court land records so your deed reflects fee-simple ownership.
 
-Income-eligible homeowners may qualify for assistance through the Maryland Department of Housing and Community Development (DHCD) Ground Rent Redemption Loan Program (`Md. Code, Real Property § 8-804`) or free legal guidance from Maryland Volunteer Lawyers Service (MVLS).
+Income-eligible homeowners may qualify for 0%-interest financing through the Maryland Department of Housing and Community Development (DHCD) Ground Rent Redemption Loan Program or free legal guidance from Maryland Volunteer Lawyers Service (MVLS).
 
 ## Sources and legal note
 
@@ -158,10 +158,12 @@ if (nrow(sdat) == 1L) {
 }
 items <- c(
   items,
-  "<li>Statutory capitalization rates and redemption right: Maryland Code, Real Property &sect; 8-110</li>",
-  "<li>Ground Rent Redemption Loan Program: Maryland Code, Real Property &sect; 8-804</li>",
-  "<li>SDAT Ground Rent Redemption Program: Maryland Code, Real Property &sect; 8-805</li>",
-  "<li>Registration requirement, 60-day notice, and 3-year back-rent cap: Maryland Code, Real Property &sect; 8-806</li>"
+  "<li>Statutory redemption multipliers, direct redemption, and SDAT redemption program: Maryland Code, Real Property &sect; 8-804</li>",
+  "<li>Conversion of pre-April 9, 1884 irredeemable ground rents (16.66&times; upon conversion): Maryland Code, Real Property &sect; 8-805</li>",
+  "<li>Ban on creating new residential ground leases (January 22, 2007+): Maryland Code, Real Property &sect; 8-803</li>",
+  "<li>Bar on collecting unregistered ground rent: Maryland Code, Real Property &sect; 8-707</li>",
+  "<li>3-year cap on collectible past-due ground rent: Maryland Code, Real Property &sect; 8-806</li>",
+  "<li>60-day advance statutory billing notice requirement: Maryland Code, Real Property &sect; 8-809</li>"
 )
 raw_html_block(paste0('<div class="sources-quiet"><ul>', paste(items, collapse = ""), "</ul></div>"))
 ```
