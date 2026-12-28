@@ -68,12 +68,12 @@ stopifnot(
 # Narrative query helper checks: filter_measures()
 stopifnot(
   nrow(filter_measures()) == nrow(m),
-  nrow(filter_measures(type = "Bond")) == 8L,
-  nrow(filter_measures(type = "Charter Change")) == 9L,
-  nrow(filter_measures(proposer = "Citizen Petition")) == 2L,
-  nrow(filter_measures(proposer = "City Council")) == 15L,
+  nrow(filter_measures(type = "Bond")) == sum(m$type == "Bond"),
+  nrow(filter_measures(type = "Charter Change")) == sum(m$type == "Charter Change"),
+  nrow(filter_measures(proposer = "Citizen Petition")) == sum(m$proposer == "Citizen Petition"),
+  nrow(filter_measures(proposer = "City Council")) == sum(m$proposer == "City Council"),
   nrow(filter_measures(cycle_id = "2026-general", type = "Bond")) == 4L,
-  nrow(filter_measures(outcome = "Failed")) == 1L,
+  nrow(filter_measures(outcome = "Failed")) == sum(m$outcome == "Failed"),
   nrow(filter_measures(topic = "Housing")) >= 3L
 )
 
