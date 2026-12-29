@@ -12,6 +12,22 @@ jobs:
     steps:
       - name: Check out publication
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - name: Extract clean URLs from source CSVs
+        run: |
+          python3 - << 'EOF'
+          import csv, os
+          out = os.path.join(os.environ["RUNNER_TEMP"], "csv-urls.txt")
+          urls = []
+          for path in ("data/sources.csv", "research/post-vote-implementation/sources.csv"):
+              with open(path, encoding="utf-8", newline="") as f:
+                  for row in csv.DictReader(f):
+                      u = (row.get("url") or "").strip()
+                      if u:
+                          urls.append(u)
+          with open(out, "w", encoding="utf-8") as f:
+              f.write("\n".join(sorted(set(urls))) + "\n")
+          print(f"Extracted {len(set(urls))} unique URLs to {out}")
+          EOF
       - name: Check external links with lychee
         uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
         with:
@@ -21,10 +37,11 @@ jobs:
             --no-progress
             --scheme http
             --scheme https
+            --timeout 30
             --max-retries 2
             --retry-wait-time 2
             --exclude '^https://andersoneverett\.github\.io/marblestoops'
-            data/sources.csv
+            ${{ runner.temp }}/csv-urls.txt
             glossary.yml
             index.qmd
             about/index.qmd
@@ -36,4 +53,3 @@ jobs:
             tools/index.qmd
             'tools/*/index.qmd'
             scripts/build_charter.R
-            research/post-vote-implementation/sources.csv
